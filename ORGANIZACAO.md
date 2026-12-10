@@ -7,7 +7,7 @@
 > **Última atualização:** 2026-12-10
 > **Estado:** Fase 3 concluída — `BASE_URL` única e caminhos portáveis.
 > **Versão original inventariada:** 193 arquivos / 29,57 MB
-> **Estado atual:** 119 arquivos ativos / 12,58 MB + 79 arquivos arquivados / 17,01 MB em `_arquivo/`
+> **Estado atual:** 121 arquivos ativos / 12,59 MB + 79 arquivos arquivados / 17,01 MB em `_arquivo/`
 
 ---
 
