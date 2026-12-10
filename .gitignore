@@ -1,0 +1,4 @@
+﻿_arquivo/
+node_modules/
+*.log
+.env

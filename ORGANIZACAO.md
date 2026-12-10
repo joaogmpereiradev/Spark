@@ -1,0 +1,310 @@
+# Guia de Organização do SPARK
+
+> **Documento central de organização.** Atualize este arquivo ao final de cada sessão,
+> marcando o que foi feito e o que ficou pendente. As outras pessoas (ou outra sessão de IA)
+> devem começar por aqui.
+>
+> **Última atualização:** 2026-12-10
+> **Estado:** Fase 2 concluída — conexão com o banco centralizada.
+> **Versão original inventariada:** 193 arquivos / 29,57 MB
+> **Estado atual:** 119 arquivos ativos / 12,58 MB + 79 arquivos arquivados / 17,01 MB em `_arquivo/`
+
+---
+
+## 1. Regras desta organização
+
+1. **Nada é apagado sem registro.** Arquivos removidos da área ativa vão para `_arquivo/`, mantendo o caminho original.
+2. **Uma fonte de verdade por recurso.** Banco oficial em `database/banco-oficial.sql`; conexão oficial em `conexao.php`; estilo global em `style.css`.
+3. **A pasta `_arquivo/` não faz parte da aplicação.** Ela está bloqueada por `.htaccess` e não deve ser referenciada por nenhum código.
+4. **Caminhos absolutos atuais usam `/Spark-main/`.** Isso é uma dívida técnica conhecida; não espalhe novos caminhos fixos.
+5. **Antes de renomear ou mover algo, procure referências** com os comandos da seção 9.
+6. **Não existe git neste diretório ainda.** Até o `git init`, o `_arquivo/` é a única rede de segurança.
+
+---
+
+## 2. Estrutura atual (área ativa)
+
+```text
+Spark-main/
+├── index.php                    # roteador: sessão -> tela principal ou login
+├── conexao.php                  # conexão oficial com o banco Spark
+├── style.css                    # estilo global compartilhado
+├── pagina-erro.html             # página de erro canônica
+├── README.md
+├── CNAME
+│
+├── assets/
+│   ├── images/                  # avatar padrão, logo e mapa SVG
+│   └── uploads/avatars/         # avatares enviados por usuários
+│
+├── database/
+│   ├── banco-oficial.sql        # schema + dados iniciais (fonte oficial)
+│   ├── seeds/eventos-teste.sql  # gerador de 100 eventos de teste
+│   └── seeds/dados-teste.sql    # usuários/eventos/avaliações de teste
+│
+├── formulario-cadastro-login/
+│   ├── verificacao.php          # guard de sessão (require nas telas privadas)
+│   ├── formulario-login/        # login.php, processa_login.php, logout.php, style.css
+│   └── formulario-cadastro-instituicao/
+│       ├── cadastro-instituicao.html/.php
+│       └── src/                 # verificar_cnpj.php, script-instituicao.js, styles
+│
+├── formulario-cadastro-usuario/ # cadastro-usuario.html, cadastro.php, verificar_*.php, src/
+│
+├── esqueciSenha/                # esqueciSenha.html, confirmaEmail.php (fluxo incompleto)
+│
+├── splash/                      # tela-de-carregamento.html + logo + estilo
+├── tela-principal/              # telaprincipal.php/css/js + carregar_eventos.php + busca_rapida.php
+├── tela-atividades/             # atividades.php/css + avaliacoes.css + excluir-evento.php
+├── tela-evento/                 # tela-evento.php/css/js + ações de presença/avaliação
+├── TelaPerfils/                 # perfil.php + src/perfil.css/js + endpoints de amizade
+├── teladeusuario/               # área do usuário, perfil público, edição, senha, contato
+├── telaFavoritos/               # index.html + style.css
+├── telas-mapas/                 # index.html + src/{javascript,styles,assets}
+├── cadastro-evento/             # criar_evento.html + cadastro_evento.php + style.css
+├── uploads/                     # imagens de runtime (categorias, avatares, eventos)
+│
+└── _arquivo/                    # material fora da área ativa (ver _arquivo/LEIA-ME.md)
+```
+
+---
+
+## 3. Mapa das telas ativas
+
+| Tela | Entrada | Arquivos de apoio |
+|---|---|---|
+| Login | `formulario-cadastro-login/formulario-login/login.php` | `processa_login.php`, `logout.php`, `style.css` |
+| Cadastro de usuário | `formulario-cadastro-usuario/cadastro-usuario.html` | `cadastro.php`, `verificar_cpf/email/username.php`, `src/javascript/script.js`, `src/styles/styles.css` |
+| Cadastro de instituição | `formulario-cadastro-login/formulario-cadastro-instituicao/cadastro-instituicao.html` | `cadastro-instituicao.php`, `src/verificar_cnpj.php`, `src/javascript/script-instituicao.js` |
+| Recuperar senha | `esqueciSenha/esqueciSenha.html` | `confirmaEmail.php` — **fluxo incompleto**, ver pendências |
+| Splash | `splash/tela-de-carregamento.html` | `sparklogo.svg`, `style.css` |
+| Principal | `tela-principal/telaprincipal.php` | `telaprincipal.css/js`, `carregar_eventos.php`, `busca_rapida.php` |
+| Atividades | `tela-atividades/atividades.php` | `atividades.css`, `excluir-evento.php`, `avaliacoes.css` (usado por `minhas_avaliacoes.php`) |
+| Evento | `tela-evento/tela-evento.php` | `tela-evento.css/js`, `confirmar_presenca.php`, `avaliar_evento.php`, `excluir_avaliacao.php`, `iniciar_evento.php` |
+| Perfil / amigos | `TelaPerfils/perfil.php` | `src/perfil.css`, `src/perfil.js`, `buscar_usuarios.php`, `adicionar_amigo.php`, `seguir.php`, `enviar/responder_solicitacao.php` |
+| Minha conta | `teladeusuario/teladeusuario.php` | `teladeusuario.css`, `editar_perfil.php/css`, `alterar_senha.php/css`, `contato.php/css`, `minhas_avaliacoes.php`, `avaliacoes.css` |
+| Perfil público | `teladeusuario/usuario.php` | `usuario.css` |
+| Favoritos | `telaFavoritos/index.html` | `style.css` |
+| Mapas | `telas-mapas/index.html` | `src/javascript/script.js`, `park_amenities.php`, `park_reviews.php`, `salvar_evento_mapa.php`, `src/styles/style.css` |
+| Criar evento | `cadastro-evento/criar_evento.html` | `cadastro_evento.php`, `style.css` |
+| Erro | `pagina-erro.html` | inline CSS |
+
+---
+
+## 4. O que já foi feito
+
+### Fase 0 — diagnóstico (2026-12-10)
+
+- [x] Inventário completo de arquivos e tamanhos.
+- [x] Comparação por hash MD5 para localizar duplicatas exatas.
+- [x] Mapeamento de `include`/`require`, links absolutos e referências de CSS/JS.
+- [x] Identificação das telas ativas, protótipos estáticos e cópias antigas.
+
+### Fase 1 — deduplicação e primeiros consertos (2026-12-10)
+
+**Duplicatas exatas**
+
+- [x] Removidas da área ativa todas as duplicatas exatas (verificação por hash no fim da sessão).
+- [x] Arquivadas cópias aninhadas: `teladeusuario/teladeusuario/`, `esqueciSenha/esqueciSenha/`, `formulario-cadastro-login/formulario-cadastro-usuario/`.
+- [x] Arquivadas telas repetidas: `tela-carregamento/`, `tela-de-erro/`, `telas` estáticas de perfil e avaliações, `login.html`, `dashboard.html`, `cadastroEventoInst/`.
+- [x] Arquivadas cópias antigas de CSS (`atividades.css`, `tela-evento.css`) e SQL (`Banco_Oficial(2)`, `Banco-Spark.sql`).
+- [x] Arquivadas imagens sem referência e versões `.jpg` de categorias que o banco não usa.
+- [x] Removidos arquivos vazios: `splash/teladeconectaramigos.css`, `splash/teladeconectaramigos.html`, `tela-atividades/atividades.js`.
+
+**Banco de dados**
+
+- [x] Criada a pasta `database/`.
+- [x] Banco oficial movido para `database/banco-oficial.sql`.
+- [x] Seeds movidos para `database/seeds/eventos-teste.sql` e `database/seeds/dados-teste.sql`.
+- [x] `database/.htaccess` bloqueia acesso web aos SQL.
+
+**Conexão e autenticação**
+
+- [x] `conexao.php` da raiz confirmado como conexão oficial.
+- [x] Removida a conexão duplicada `formulario-cadastro-login/conexao.php`.
+- [x] `processa_login.php` passou a usar `__DIR__ . '/../../conexao.php'`.
+- [x] `cadastro-instituicao.php` e `src/verificar_cnpj.php` passaram a usar a conexão da raiz.
+- [x] `esqueciSenha/confirmaEmail.php` passou a usar `__DIR__ . '/../conexao.php'`.
+- [x] Corrigido o redirecionamento de sessão expirada em `verificacao.php`, `perfil.php`, `usuario.php` e `cadastro_evento.php`: `/Spark-main/formulario-login/...` → `/Spark-main/formulario-cadastro-login/formulario-login/...`.
+
+**Links e caminhos**
+
+- [x] Pasta `formulario cadastro eventos/` renomeada para `cadastro-evento/` (sem espaços).
+- [x] Link do botão “+” em `atividades.php` atualizado para `cadastro-evento/criar_evento.html`.
+- [x] Link “Cadastrar-se” do login atualizado para a cópia canônica `formulario-cadastro-usuario/`.
+- [x] Links do cadastro de instituição para o cadastro de usuário, CSS e endpoints JS corrigidos.
+- [x] Link “Instituição” no cadastro de usuário corrigido.
+- [x] Links para `TelaPerfils/perfil.html` trocados por `TelaPerfils/perfil.php` em `tela-evento.php` e `telaFavoritos/index.html`.
+- [x] Fallback `uploads/avatars/default_avatar.png` corrigido para `.jpg`.
+- [x] Fallback de categoria inexistente (`uploads/categorias/default.png`) trocado por `outros.png` em `telaprincipal.php`.
+- [x] Removido o `include('../header.php')` de `alterar_senha.php` (o header antigo duplicava `<html>`, `<head>` e `<body>`).
+- [x] Botão de voltar da tela de recuperação de senha aponta para o login real.
+
+**Documentação e segurança**
+
+- [x] Criado este guia central.
+- [x] Criado `_arquivo/LEIA-ME.md` com o manifesto do que foi arquivado.
+- [x] Criado `_arquivo/.htaccess` para bloquear acesso web ao material arquivado.
+- [x] Logo da raiz movido para `assets/images/logo-spark.png`.
+- [x] `README.md` atualizado: link para este guia, PHP/MySQL na tabela de tecnologias e instrução de importação do banco.
+
+> **Verificação da sessão:** a busca por hashes iguais na área ativa retornou **zero duplicatas exatas**. Os links corrigidos foram checados com `Test-Path` e o JS editado passou em `node --check`. O lint de PHP continua pendente porque o ambiente não tem PHP instalado.
+
+### Fase 2 — conexão única com o banco (2026-12-10)
+
+- [x] `conexao.php` agora expõe `$conn` e o alias `$conexao`, e aplica `utf8mb4` uma única vez.
+- [x] Removidos os blocos locais de conexão dos 24 arquivos ativos que ainda criavam `new mysqli(...)`.
+- [x] Todos os pontos passaram a usar `require_once __DIR__ . '/../conexao.php'` (ou `../../../` nos endpoints de `telas-mapas`).
+- [x] Removidos `set_charset` locais; a configuração existe apenas em `conexao.php`.
+- [x] Verificação: busca por `new mysqli` retorna somente `conexao.php`; busca por `set_charset` também.
+- [x] Corrigidos redirecionamentos restantes em `formulario-cadastro-usuario/cadastro.php` e `teladeusuario/minhas_avaliacoes.php`.
+- [x] Backups dos 24 arquivos alterados salvos fora do projeto, em `%TEMP%\opencode\spark-backup-conexao`, antes da substituição.
+- [x] Checagem automática dos `require_once` com `__DIR__`: 33 caminhos resolvidos, 0 quebrados.
+
+---
+
+## 5. O que foi arquivado
+
+O manifesto completo está em [`_arquivo/LEIA-ME.md`](_arquivo/LEIA-ME.md).
+
+Resumo:
+
+| Grupo | Itens principais |
+|---|---|
+| Cópias aninhadas | `teladeusuario/teladeusuario/`, `esqueciSenha/esqueciSenha/`, `formulario-cadastro-login/formulario-cadastro-usuario/` |
+| Telas antigas | `tela-carregamento/`, `tela-de-erro/`, `perfil.html`, `telaPerfils.html`, `login.html`, `dashboard.html`, `cadastroEventoInst/` |
+| CSS/SQL antigos | `atividades.css` da raiz, `tela-evento.css` da raiz, `Banco_Oficial(2)`, `Banco-Spark.sql` |
+| Imagens sem uso | `gabiru.jpg`, `capoeira.jpg`, `show-ibirapuera.png`, `images.jpg`, categorias `.jpg`, `avatar-default.jpg` |
+
+---
+
+## 6. Pendências priorizadas
+
+### P0 — validar antes de qualquer nova mudança
+
+- [ ] **Abrir o projeto em um servidor com PHP/MySQL** (XAMPP, Laragon etc.). Não há PHP instalado no ambiente usado nesta sessão, então nenhum `php -l` foi executado.
+- [ ] Testar o fluxo completo: `index.php` → login → principal → atividades → evento → perfil → minha conta.
+- [ ] Testar cadastro de usuário e de instituição (incluindo as verificações AJAX de CPF/e-mail/username/CNPJ).
+- [ ] Testar upload de avatar e de imagem de evento.
+- [ ] **Inicializar git** e commitar o estado atual como baseline (ver seção 7).
+
+### P1 — configuração única e portabilidade
+
+- [ ] Trocar os `require` de `verificacao.php` e os demais includes relativos por `__DIR__`.
+- [ ] Substituir os caminhos fixos `/Spark-main/` por uma constante única (`BASE_URL`) ou detecção automática.
+- [ ] Mover a chave do Google Maps de `telas-mapas/index.html` para configuração e restringir a chave no console do Google.
+- [ ] Remover credenciais de banco do código versionado (`conexao.php`) usando variáveis de ambiente ou arquivo local ignorado.
+
+### P2 — consolidação de estrutura
+
+- [ ] Padronizar nomes das pastas: `TelaPerfils` → `tela-perfil`, `teladeusuario` → `tela-usuario`, `telaFavoritos` → `tela-favoritos`, `telas-mapas` → `tela-mapas`, `esqueciSenha` → `recuperar-senha`.
+- [ ] Agrupar autenticação em uma pasta `auth/` (login, cadastro de usuário, cadastro de instituição, recuperação de senha).
+- [ ] Avaliar unificação de `teladeusuario/` + `TelaPerfils/` (área do usuário e perfil social).
+- [ ] Padronizar um único avatar padrão (hoje existem `assets/images/avatar_padrao.png` e `uploads/avatars/default_avatar.jpg`).
+- [ ] Revisar `formulario-cadastro-login/formulario-cadastro-instituicao/src/styles/styles.css` (aparentemente não é carregado pela página).
+- [ ] Mover CSS/JS compartilhados para `assets/css/` e `assets/js/` somente depois de padronizar os caminhos.
+
+### P3 — funcionalidades e segurança
+
+- [ ] **Recuperação de senha está incompleta:** `confirmaEmail.php` consulta a tabela `usuarios` (a correta é `Usuario`), redireciona para `redefinir-senha.php`/`recuperar-senha.php` inexistentes e a tela não está linkada no login.
+- [ ] Validar uploads (extensão, tamanho, MIME) em `processar_edicao_perfil.php`, `avaliar_evento.php` e `cadastro_evento.php`.
+- [ ] Revisar consultas que usam `real_escape_string` em vez de prepared statements.
+- [ ] Adicionar proteção CSRF nos formulários de escrita.
+- [ ] Revisar seeds com senhas em texto puro (`dados-teste.sql` contém `senha123`).
+- [ ] Adicionar `404.html` ou configurar `ErrorDocument` (hoje só existe `pagina-erro.html`).
+
+---
+
+## 7. Como continuar em outra sessão
+
+1. Leia este arquivo até o fim.
+2. Confira a seção 6 e escolha **um** bloco de pendências (recomendado: P0 antes de P1).
+3. Se for mexer em código, comece inicializando o git:
+
+```powershell
+git init
+git add .
+git commit -m "baseline: projeto inventariado e deduplicado"
+```
+
+4. Faça uma mudança pequena, procure referências antes de mover arquivos e rode as verificações da seção 9.
+5. Atualize a seção 4 com o que foi feito, a seção 6 com o que sobrou e a data no topo.
+6. Registre qualquer arquivamento novo em `_arquivo/LEIA-ME.md`.
+
+**Próxima tarefa sugerida:** criar uma `BASE_URL` única (constante ou detecção automática) e substituir os caminhos fixos `/Spark-main/`. Antes disso, rodar o projeto no XAMPP/Laragon para validar a refatoração de conexão.
+
+---
+
+## 8. Convenções propostas
+
+- **Pastas de tela:** `tela-<nome>` em minúsculas e kebab-case.
+- **Arquivos de tela:** `<nome>.php`, `<nome>.css`, `<nome>.js` dentro da própria pasta.
+- **Endpoints/actions:** verbos claros (`confirmar_presenca.php`, `excluir-evento.php`).
+- **Configuração:** apenas `conexao.php` na raiz; constantes em um futuro `config.php`.
+- **Banco:** `database/` para schema e seeds; nunca duplicar SQL dentro de pastas de formulário.
+- **Assets:** imagens fixas em `assets/images/`; uploads de runtime em `uploads/{avatars,categorias,eventos,avaliacoes}/`.
+- **Descarte:** sempre `_arquivo/` com o caminho original preservado.
+- **Includes:** preferir `require_once __DIR__ . '/...'` a caminhos relativos ao diretório de trabalho.
+
+---
+
+## 9. Comandos úteis (PowerShell)
+
+**Contar arquivos ativos e arquivados**
+
+```powershell
+(Get-ChildItem -Recurse -File | Where-Object { $_.FullName -notmatch '\\_arquivo\\' }).Count
+(Get-ChildItem '_arquivo' -Recurse -File).Count
+```
+
+**Procurar duplicatas exatas na área ativa**
+
+```powershell
+Get-ChildItem -Recurse -File |
+  Where-Object { $_.FullName -notmatch '\\_arquivo\\' } |
+  Get-FileHash -Algorithm MD5 |
+  Group-Object Hash |
+  Where-Object Count -gt 1
+```
+
+**Procurar referências a um caminho/nome antes de mover**
+
+```powershell
+$busca = 'nome-ou-caminho'
+Get-ChildItem -Recurse -Include *.php,*.html,*.js,*.css -File |
+  Where-Object { $_.FullName -notmatch '\\_arquivo\\' } |
+  Select-String -Pattern $busca
+```
+
+**Listar todas as conexões duplicadas**
+
+```powershell
+Get-ChildItem -Recurse -Filter *.php -File |
+  Where-Object { $_.FullName -notmatch '\\_arquivo\\' } |
+  Select-String -Pattern 'new mysqli|mysqli_connect'
+```
+
+**Listar caminhos absolutos `/Spark-main/`**
+
+```powershell
+Get-ChildItem -Recurse -Include *.php,*.html,*.js -File |
+  Where-Object { $_.FullName -notmatch '\\_arquivo\\' } |
+  Select-String -Pattern '/Spark-main/'
+```
+
+**Validar sintaxe PHP (quando o PHP estiver instalado)**
+
+```powershell
+Get-ChildItem -Recurse -Filter *.php -File |
+  Where-Object { $_.FullName -notmatch '\\_arquivo\\' } |
+  ForEach-Object { php -l $_.FullName }
+```
+
+---
+
+## 10. Histórico de sessões
+
+| Data | Sessão | Resultado |
+|---|---|---|
+| 2026-12-10 | Organização inicial | Inventário, 77 arquivos arquivados, banco movido para `database/`, duplicatas exatas zeradas, links principais corrigidos, guia criado. |
+| 2026-12-10 | Conexão única | 24 arquivos migrados para `conexao.php`; `new mysqli` e `set_charset` agora existem apenas na configuração central. |
