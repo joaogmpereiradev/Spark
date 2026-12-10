@@ -13,6 +13,7 @@ $idUsuario = $_SESSION['id_usuario'];
 
 // 1. Configurações do Banco de Dados
 require_once __DIR__ . '/../conexao.php';
+require_once __DIR__ . '/../upload.php';
 // 3. Receber os dados do formulário
 $nomeParque = $_POST['nomeParque'];
 $enderecoParque = $_POST['enderecoParque'];
@@ -33,8 +34,12 @@ if (isset($_FILES['imagemEvento']) && $_FILES['imagemEvento']['error'] === UPLOA
         die("ERRO CRÍTICO: O servidor não tem permissão para escrever na pasta '{$diretorio_uploads}'.");
     }
 
-    $info_arquivo = pathinfo($_FILES['imagemEvento']['name']);
-    $extensao = strtolower($info_arquivo['extension']);
+    $validacao = spark_validar_upload_imagem($_FILES['imagemEvento']);
+    if (!$validacao['ok']) {
+        die(htmlspecialchars($validacao['erro']) . ' <a href="criar_evento.html">Voltar ao formulário</a>.');
+    }
+
+    $extensao = $validacao['extensao'];
     $nome_unico = uniqid('evento_', true) . '.' . $extensao;
     $caminho_completo = $diretorio_uploads . $nome_unico;
     

@@ -1,19 +1,17 @@
 <?php
+require_once __DIR__ . '/../config.php';
+
 session_start();
 if (!isset($_SESSION['id_usuario'])) {
-    header('Location: ../formulario-login/formulario-login.php');
+    header('Location: ' . BASE_URL . 'formulario-cadastro-login/formulario-login/login.php?erro=restrito');
     exit();
 }
 
 $idUsuarioLogado = $_SESSION['id_usuario'];
 
 require_once __DIR__ . '/../conexao.php';
-// ====================================================================================
-// DEFINA A SUA URL BASE CORRETA AQUI
-// A URL base do projeto é definida em config.php (constante BASE_URL).
-require_once __DIR__ . '/../config.php';
+require_once __DIR__ . '/../upload.php';
 $url_base = BASE_URL;
-// ====================================================================================
 
 $nome = $_POST['nome'];
 $username = $_POST['username'];
@@ -30,7 +28,17 @@ if (isset($_FILES['avatar']) && $_FILES['avatar']['error'] == UPLOAD_ERR_OK) {
         mkdir($target_dir, 0777, true);
     }
 
-    $file_extension = pathinfo($_FILES['avatar']['name'], PATHINFO_EXTENSION);
+    $validacao = spark_validar_upload_imagem($_FILES['avatar']);
+    if (!$validacao['ok']) {
+        $_SESSION['message'] = $validacao['erro'];
+        $voltar = isset($_SERVER['HTTP_REFERER']) && $_SERVER['HTTP_REFERER'] !== ''
+            ? $_SERVER['HTTP_REFERER']
+            : BASE_URL . 'teladeusuario/editar_perfil.php';
+        header('Location: ' . $voltar);
+        exit();
+    }
+
+    $file_extension = $validacao['extensao'];
     $new_file_name = uniqid('avatar_') . '.' . $file_extension;
     $target_file = $target_dir . $new_file_name;
 

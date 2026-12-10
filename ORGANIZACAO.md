@@ -5,9 +5,9 @@
 > devem começar por aqui.
 >
 > **Última atualização:** 2026-12-10
-> **Estado:** Fase 5 concluída — recuperação de senha funcional.
+> **Estado:** Fase 6 concluída — uploads validados e redirecionamentos corrigidos.
 > **Versão original inventariada:** 193 arquivos / 29,57 MB
-> **Estado atual:** 122 arquivos ativos / 12,59 MB + 79 arquivos arquivados / 17,01 MB em `_arquivo/`
+> **Estado atual:** 123 arquivos ativos / 12,60 MB + 79 arquivos arquivados / 17,01 MB em `_arquivo/`
 
 ---
 
@@ -29,6 +29,7 @@ Spark-main/
 ├── index.php                    # roteador: sessão -> tela principal ou login
 ├── conexao.php                  # conexão oficial com o banco Spark
 ├── config.php                   # constantes globais (BASE_URL)
+├── upload.php                   # validação compartilhada de uploads
 ├── style.css                    # estilo global compartilhado
 ├── pagina-erro.html             # página de erro canônica
 ├── README.md
@@ -197,6 +198,14 @@ Spark-main/
 
 > **Limitação conhecida:** o fluxo confirma apenas a existência do e-mail, sem enviar token por e-mail. Para produção, o ideal é gerar um token com validade e enviar o link por e-mail.
 
+### Fase 6 — validação de uploads e redirecionamentos (2026-12-10)
+
+- [x] Criado `upload.php` com `spark_validar_upload_imagem()`: extensão permitida (JPG, PNG, GIF, WEBP), limite de 5 MB e verificação real com `getimagesize`.
+- [x] Validação aplicada em `processar_edicao_perfil.php`, `avaliar_evento.php` e `cadastro_evento.php`.
+- [x] Corrigido redirecionamento quebrado de `processar_edicao_perfil.php` (`../formulario-login/formulario-login.php` não existia).
+- [x] Corrigido redirecionamento quebrado de `processar_alteracao_senha.php` (faltava a pasta `formulario-login`).
+- [x] Verificação: 45 arquivos PHP sem erro no `php-parser`; nenhum redirecionamento aponta para caminho inexistente.
+
 ---
 
 ## 5. O que foi arquivado
@@ -243,7 +252,7 @@ Resumo:
 ### P3 — funcionalidades e segurança
 
 - [x] **Recuperação de senha corrigida:** consulta `Usuario.idUsuario`, valida e-mail/confirmação no servidor, cria sessão de recuperação, atualiza a senha com `password_hash` e está linkada no login. **Evolução recomendada:** token por e-mail com validade.
-- [ ] Validar uploads (extensão, tamanho, MIME) em `processar_edicao_perfil.php`, `avaliar_evento.php` e `cadastro_evento.php`.
+- [x] Validar uploads (extensão, tamanho e imagem real) em `processar_edicao_perfil.php`, `avaliar_evento.php` e `cadastro_evento.php` via `upload.php`.
 - [ ] Revisar consultas que usam `real_escape_string` em vez de prepared statements.
 - [ ] Adicionar proteção CSRF nos formulários de escrita.
 - [ ] Revisar seeds com senhas em texto puro (`dados-teste.sql` contém `senha123`).
@@ -267,7 +276,7 @@ git commit -m "estado antes da proxima mudanca"
 5. Atualize a seção 4 com o que foi feito, a seção 6 com o que sobrou e a data no topo.
 6. Registre qualquer arquivamento novo em `_arquivo/LEIA-ME.md`.
 
-**Próxima tarefa sugerida:** rodar o projeto no XAMPP/Laragon para validar as fases 2 a 5. Depois, atacar validação de uploads e CSRF (P3).
+**Próxima tarefa sugerida:** rodar o projeto no XAMPP/Laragon para validar as fases 2 a 6. Depois, adicionar proteção CSRF nos formulários de escrita e revisar as consultas que ainda usam `real_escape_string`.
 
 ---
 
@@ -347,3 +356,4 @@ Get-ChildItem -Recurse -Filter *.php -File |
 | 2026-12-10 | `BASE_URL` única | `config.php` com detecção automática; 43 caminhos fixos removidos, 12 requires convertidos para `__DIR__`, JS/HTML ajustados e git inicializado. |
 | 2026-12-10 | Configuração sensível | Credenciais do banco via ambiente; chave do Maps em `config.php`; mapa convertido para `index.php`. |
 | 2026-12-10 | Recuperação de senha | Fluxo consertado e `redefinir-senha.php` criado; login com link e mensagem de sucesso. |
+| 2026-12-10 | Uploads | `upload.php` criado e aplicado nos 3 pontos de upload; redirecionamentos quebrados corrigidos. |

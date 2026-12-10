@@ -2,6 +2,8 @@
 session_start();
 if (!isset($_SESSION['id_usuario'])) { die("Acesso negado."); }
 
+require_once __DIR__ . '/../upload.php';
+
 $idUsuario = $_SESSION['id_usuario'];
 $idEvento = $_POST['idEvento'];
 $nota = $_POST['nota'];
@@ -13,8 +15,13 @@ if (isset($_FILES['imagemAvaliacao']) && $_FILES['imagemAvaliacao']['error'] ===
     $diretorio_uploads = "../uploads/avaliacoes/";
     if (!is_dir($diretorio_uploads)) { @mkdir($diretorio_uploads, 0777, true); }
     
-    $info_arquivo = pathinfo($_FILES['imagemAvaliacao']['name']);
-    $extensao = strtolower($info_arquivo['extension']);
+    $validacao = spark_validar_upload_imagem($_FILES['imagemAvaliacao']);
+    if (!$validacao['ok']) {
+        header("Location: tela-evento.php?id=" . $idEvento . "&status=erro_upload");
+        exit();
+    }
+
+    $extensao = $validacao['extensao'];
     $nome_unico = uniqid('avaliacao_', true) . '.' . $extensao;
     $caminho_completo = $diretorio_uploads . $nome_unico;
 

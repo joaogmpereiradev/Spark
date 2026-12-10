@@ -4,7 +4,7 @@ session_start();
 
 // Verifica se o usuário está logado...
 if (!isset($_SESSION['id_usuario'])) {
-    header('Location: ../formulario-cadastro-login/formulario-login.php');
+    header('Location: ../formulario-cadastro-login/formulario-login/login.php?erro=restrito');
     exit();
 }
 
