@@ -3,7 +3,8 @@ session_start();
 
 // --- CONEXÃO ---
 require_once __DIR__ . '/../conexao.php';
-$url_base = '/Spark-main/'; 
+require_once __DIR__ . '/../config.php';
+$url_base = BASE_URL;
 
 // 1. SEGURANÇA
 if (!isset($_SESSION['id_usuario'])) {

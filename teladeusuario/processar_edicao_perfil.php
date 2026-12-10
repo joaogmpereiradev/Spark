@@ -10,8 +10,9 @@ $idUsuarioLogado = $_SESSION['id_usuario'];
 require_once __DIR__ . '/../conexao.php';
 // ====================================================================================
 // DEFINA A SUA URL BASE CORRETA AQUI
-// Substitua '/Spark-main/' pelo valor exato que o seu script 'teste_caminho.php' mostrou.
-$url_base = '/Spark-main/';
+// A URL base do projeto é definida em config.php (constante BASE_URL).
+require_once __DIR__ . '/../config.php';
+$url_base = BASE_URL;
 // ====================================================================================
 
 $nome = $_POST['nome'];

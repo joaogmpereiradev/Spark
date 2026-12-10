@@ -1,9 +1,10 @@
 <?php
 // Inclui o nosso guardião para verificar se o usuário está logado.
-require_once('../formulario-cadastro-login/verificacao.php');
+require_once __DIR__ . '/../formulario-cadastro-login/verificacao.php';
 
 // Define a URL base do projeto para links corretos.
-$url_base = '/Spark-main/';
+require_once __DIR__ . '/../config.php';
+$url_base = BASE_URL;
 
 // Define a URL para onde o formulário enviará os dados.
 $processar_alteracao_url = $url_base . 'teladeusuario/processar_alteracao_senha.php';

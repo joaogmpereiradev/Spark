@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../../config.php';
 // 1. Inicia a sessão
 session_start();
 
@@ -10,6 +11,6 @@ session_destroy();
 
 // 4. Redireciona o usuário para a página de login
 // Use o caminho absoluto que funciona para o seu projeto
-header("Location: /Spark-main/formulario-cadastro-login/formulario-login/login.php");
+header("Location: " . BASE_URL . "formulario-cadastro-login/formulario-login/login.php");
 exit();
 ?>

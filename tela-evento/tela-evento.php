@@ -3,14 +3,15 @@
 date_default_timezone_set('America/Sao_Paulo');
 
 // Inclui o guardião de sessão
-require_once('../formulario-cadastro-login/verificacao.php');
+require_once __DIR__ . '/../formulario-cadastro-login/verificacao.php';
 if (!isset($_GET['id']) || !is_numeric($_GET['id'])) { die("Erro: ID de evento inválido."); }
 $idEvento = $_GET['id'];
 $idUsuarioLogado = $_SESSION['id_usuario'];
 
 // Conexão com o Banco de Dados
 require_once __DIR__ . '/../conexao.php';
-$url_base = '/Spark-main/';
+require_once __DIR__ . '/../config.php';
+$url_base = BASE_URL;
 
 // Busca os detalhes do Evento
 $stmt_evento = $conexao->prepare("SELECT e.*, p.nome AS nome_parque FROM Evento AS e JOIN Parque AS p ON e.idParque = p.idParque WHERE e.idEvento = ?");
@@ -91,12 +92,12 @@ $data_inicio_evento_js = date('c', $data_inicio_ts);
     <main>
         <div class="event-container">
             <?php 
-                $img_path = !empty($evento['imagem_path']) ? '/Spark-main/'.htmlspecialchars($evento['imagem_path']) : '/Spark-main/uploads/eventos/default_event.jpg';
+                $img_path = !empty($evento['imagem_path']) ? $url_base . htmlspecialchars($evento['imagem_path']) : $url_base . 'uploads/eventos/default_event.jpg';
             ?>
             <img src="<?php echo $img_path; ?>" 
                  alt="Imagem do Evento" 
                  class="event-image-header"
-                 onerror="this.onerror=null;this.src='/Spark-main/uploads/eventos/default_event.jpg';">
+                 onerror="this.onerror=null;this.src='<?php echo $url_base; ?>uploads/eventos/default_event.jpg';">
 
             <div class="event-info">
                 <h1 class="event-title"><?php echo htmlspecialchars($evento['nome']); ?></h1>
@@ -162,10 +163,10 @@ $data_inicio_evento_js = date('c', $data_inicio_ts);
                     <?php while($participante = $resultado_participantes->fetch_assoc()): 
                         $avatar_participante = !empty($participante['avatar_path']) ? $participante['avatar_path'] : 'assets/images/avatar_padrao.png';
                     ?>
-                        <img src="/Spark-main/<?php echo htmlspecialchars($avatar_participante); ?>" 
+                        <img src="<?php echo $url_base; ?><?php echo htmlspecialchars($avatar_participante); ?>" 
                              title="<?php echo htmlspecialchars($participante['nome']); ?> (@<?php echo htmlspecialchars($participante['username']); ?>)"
                              class="participant-avatar"
-                             onerror="this.onerror=null;this.src='/Spark-main/assets/images/avatar_padrao.png';">
+                             onerror="this.onerror=null;this.src='<?php echo $url_base; ?>assets/images/avatar_padrao.png';">
                     <?php endwhile; ?>
                 </div>
             <?php else: ?>
@@ -181,10 +182,10 @@ $data_inicio_evento_js = date('c', $data_inicio_ts);
                     $isMinhaAvaliacao = ($avaliacao['idUsuario'] == $idUsuarioLogado);
                 ?>
                 <div class="review-card" id="avaliacao-<?php echo $avaliacao['idAvaliacao']; ?>">
-                    <img src="/Spark-main/<?php echo htmlspecialchars($avatar_avaliacao); ?>" 
+                    <img src="<?php echo $url_base; ?><?php echo htmlspecialchars($avatar_avaliacao); ?>" 
                          alt="avatar" 
                          class="avatar"
-                         onerror="this.onerror=null;this.src='/Spark-main/assets/images/avatar_padrao.png';">
+                         onerror="this.onerror=null;this.src='<?php echo $url_base; ?>assets/images/avatar_padrao.png';">
                     
                     <div class="review-content">
                         <div class="review-header">
@@ -219,7 +220,7 @@ $data_inicio_evento_js = date('c', $data_inicio_ts);
                         <p><?php echo htmlspecialchars($avaliacao['comentario']); ?></p>
                         
                         <?php if (!empty($avaliacao['imagem_path'])): ?>
-                            <img src="/Spark-main/<?php echo htmlspecialchars($avaliacao['imagem_path']); ?>" alt="Imagem da avaliação">
+                            <img src="<?php echo $url_base; ?><?php echo htmlspecialchars($avaliacao['imagem_path']); ?>" alt="Imagem da avaliação">
                         <?php endif; ?>
                     </div>
                 </div>
@@ -231,11 +232,11 @@ $data_inicio_evento_js = date('c', $data_inicio_ts);
     </main>
     
     <nav class="bottombar">
-        <button class="nav-btn" onclick="window.location.href='/Spark-main/TelaPerfils/perfil.php'"><i class="fa-solid fa-users"></i><span></span></button>
+        <button class="nav-btn" onclick="window.location.href='<?php echo $url_base; ?>TelaPerfils/perfil.php'"><i class="fa-solid fa-users"></i><span></span></button>
         <button class="nav-btn active"><i class="fa-solid fa-person-walking"></i><span></span></button>
-        <button class="nav-btn" onclick="window.location.href='/Spark-main/tela-principal/telaprincipal.php'"><i class="fa-solid fa-house"></i><span></span></button>
+        <button class="nav-btn" onclick="window.location.href='<?php echo $url_base; ?>tela-principal/telaprincipal.php'"><i class="fa-solid fa-house"></i><span></span></button>
         <button class="nav-btn"><i class="fa-solid fa-star"></i><span></span></button>
-        <button class="nav-btn" onclick="window.location.href='/Spark-main/teladeusuario/teladeusuario.php'"><i class="fa-solid fa-user"></i><span></span></button>
+        <button class="nav-btn" onclick="window.location.href='<?php echo $url_base; ?>teladeusuario/teladeusuario.php'"><i class="fa-solid fa-user"></i><span></span></button>
     </nav>
 
     <div id="evaluation-modal" class="modal-overlay">

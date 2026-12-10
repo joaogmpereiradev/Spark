@@ -24,7 +24,7 @@ function sendJson($success, $message, $data = []) {
 try {
     // Inclui e limpa o buffer gerado pelo arquivo de verificação
     ob_start();
-    require_once('../../../formulario-cadastro-login/verificacao.php');
+    require_once __DIR__ . '/../../../formulario-cadastro-login/verificacao.php';
     ob_end_clean();
 
     if (!isset($_SESSION['id_usuario'])) {

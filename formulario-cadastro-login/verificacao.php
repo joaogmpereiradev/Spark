@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../config.php';
 // 1. Inicia a sessão
 // Esta função precisa ser a PRIMEIRA coisa no script, antes de qualquer HTML.
 session_start();
@@ -12,7 +13,7 @@ if (!isset($_SESSION['id_usuario'])) {
     
     // 4. Redireciona para a página de login com uma mensagem de erro (opcional)
     // Usando o caminho absoluto para garantir que sempre funcione.
-    header("Location: /Spark-main/formulario-cadastro-login/formulario-login/login.php?erro=restrito");
+    header("Location: " . BASE_URL . "formulario-cadastro-login/formulario-login/login.php?erro=restrito");
     exit(); // Encerra o script para garantir que o redirecionamento aconteça
 }
 

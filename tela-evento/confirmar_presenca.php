@@ -1,14 +1,15 @@
 <?php
+require_once __DIR__ . '/../config.php';
 session_start();
 if (!isset($_SESSION['id_usuario'])) {
     // Se o usuário não estiver logado, não pode confirmar presença
-    header("Location: /Spark-main/formulario-cadastro-login/formulario-login/login.php?erro=restrito");
+    header("Location: " . BASE_URL . "formulario-cadastro-login/formulario-login/login.php?erro=restrito");
     exit();
 }
 
 if (!isset($_POST['idEvento']) || !is_numeric($_POST['idEvento'])) {
     // Se o ID do evento não for enviado, volta para a página de atividades
-    header("Location: /Spark-main/tela-atividades/atividades.php");
+    header("Location: " . BASE_URL . "tela-atividades/atividades.php");
     exit();
 }
 

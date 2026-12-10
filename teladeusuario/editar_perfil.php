@@ -1,5 +1,5 @@
 <?php
-require_once('../formulario-cadastro-login/verificacao.php');
+require_once __DIR__ . '/../formulario-cadastro-login/verificacao.php';
 
 $idUsuarioLogado = $_SESSION['id_usuario'];
 
@@ -21,7 +21,8 @@ $avatarAtual = !empty($usuario['avatar_path']) ? $usuario['avatar_path'] : 'asse
 
 // ====================================================================================
 // DEFINA A SUA URL BASE CORRETA AQUI
-$url_base = '/Spark-main/';
+require_once __DIR__ . '/../config.php';
+$url_base = BASE_URL;
 // ====================================================================================
 
 $processar_edicao_url = $url_base . 'teladeusuario/processar_edicao_perfil.php';
@@ -93,16 +94,16 @@ $processar_edicao_url = $url_base . 'teladeusuario/processar_edicao_perfil.php';
 
     <nav class="bottombar">
         <!-- Ajustado para .php para manter consistência -->
-        <button class="nav-btn" onclick="window.location.href='/Spark-main/TelaPerfils/perfil.php'">
+        <button class="nav-btn" onclick="window.location.href='<?php echo $url_base; ?>TelaPerfils/perfil.php'">
             <i class="fa-solid fa-users"></i>
         </button>
-        <button class="nav-btn" onclick="window.location.href='/Spark-main/tela-atividades/atividades.php'">
+        <button class="nav-btn" onclick="window.location.href='<?php echo $url_base; ?>tela-atividades/atividades.php'">
             <i class="fa-solid fa-person-walking"></i>
         </button>
-        <button class="nav-btn" onclick="window.location.href='/Spark-main/tela-principal/telaprincipal.php'">
+        <button class="nav-btn" onclick="window.location.href='<?php echo $url_base; ?>tela-principal/telaprincipal.php'">
             <i class="fa-solid fa-house"></i>
         </button>
-        <button class="nav-btn" onclick="window.location.href='/Spark-main/telaFavoritos/index.html'">
+        <button class="nav-btn" onclick="window.location.href='<?php echo $url_base; ?>telaFavoritos/index.html'">
             <i class="fa-solid fa-star"></i>
         </button>
         <button class="nav-btn active">

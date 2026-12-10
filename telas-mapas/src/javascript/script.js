@@ -1,3 +1,6 @@
+// Base do projeto derivada da URL da página (funciona em qualquer pasta)
+const SPARK_BASE_URL = window.location.pathname.replace(/telas-mapas\/.*$/, '');
+
 // ====================================================
 // VARIÁVEIS GLOBAIS E FUNÇÕES GLOBAIS DE EVENTO (TOPO DO ARQUIVO)
 // ====================================================
@@ -29,7 +32,7 @@ let currentParkLocation = "";
 let currentParkName = "";
 
 window.currentParkPlaceId = ""; // NOVO: Armazena o ID único do Google Maps (definido como window global)
-const PARK_AMENITIES_URL = '/Spark-main/telas-mapas/src/javascript/park_amenities.php'; // NOVO ENDPOINT
+const PARK_AMENITIES_URL = `${SPARK_BASE_URL}telas-mapas/src/javascript/park_amenities.php`; // NOVO ENDPOINT
 let parkAmenityCounts = {}; // NOVO: Armazenará as contagens de votos vindas do backend
 
 // Variáveis de controle de arrasto
@@ -41,8 +44,8 @@ const DRAG_THRESHOLD = 5;
 let detailsContainer = document.getElementById("park-details");
 const PLACEHOLDER_AVATAR_URL = "src/assets/avatar.png";
 
-const SAVE_EVENT_URL = '/Spark-main/telas-mapas/src/javascript/salvar_evento_mapa.php';
-const PARK_REVIEWS_URL = '/Spark-main/telas-mapas/src/javascript/park_reviews.php'; // NOVO ENDPOINT
+const SAVE_EVENT_URL = `${SPARK_BASE_URL}telas-mapas/src/javascript/salvar_evento_mapa.php`;
+const PARK_REVIEWS_URL = `${SPARK_BASE_URL}telas-mapas/src/javascript/park_reviews.php`; // NOVO ENDPOINT
 
 // ====================================================
 // FUNÇÕES GLOBAIS DE EVENTO E AVALIAÇÕES
@@ -267,7 +270,7 @@ window.handleSaveEvent = function() {
         if (data.success) {
             console.log("Evento salvo com sucesso!");
             window.closeCreateEventScreen();
-            window.location.href = '/Spark-main/tela-atividades/atividades.php?aba=meus-eventos';
+            window.location.href = `${SPARK_BASE_URL}tela-atividades/atividades.php?aba=meus-eventos`;
         } else {
             alert("Erro ao salvar o evento: " + data.message);
         }
@@ -973,7 +976,7 @@ function showDetailsPane(placeId, title) {
  * @returns {Promise<Object>} Um objeto contendo a contagem de votos, ex: { 'Bebedouro': 5, 'Banheiro': 2 }
  */
 function fetchAmenityCounts(placeId) {
-    // A URL é o seu endpoint PHP: /Spark-main/telas-mapas/src/javascript/park_amenities.php
+    // A URL é o seu endpoint PHP: ${SPARK_BASE_URL}telas-mapas/src/javascript/park_amenities.php
     return fetch(`${PARK_AMENITIES_URL}?place_id=${placeId}`, { method: 'GET' })
         .then(response => {
             // Verifica se a resposta HTTP é OK (200)

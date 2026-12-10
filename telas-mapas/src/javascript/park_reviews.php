@@ -94,7 +94,7 @@ try {
             if (!empty($row['user_photo'])) {
                 // Se a foto já tem um caminho completo, mantém
                 if (strpos($row['user_photo'], 'http') === false && strpos($row['user_photo'], '/') !== 0) {
-                    $row['user_photo'] = '/Spark-main/formulario-cadastro-login/' . $row['user_photo'];
+                    $row['user_photo'] = BASE_URL . 'formulario-cadastro-login/' . $row['user_photo'];
                 }
             }
             

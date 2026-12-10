@@ -1,5 +1,6 @@
 <?php
-// Detalhes de conexão com o banco de dados
+// Configuração global (BASE_URL) e detalhes de conexão com o banco de dados
+require_once __DIR__ . '/config.php';
 $servername = "localhost";
 $username = "root"; 
 $password = ""; 

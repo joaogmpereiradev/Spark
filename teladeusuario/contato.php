@@ -1,9 +1,10 @@
 <?php
 // Inclui o nosso guardião para verificar se o usuário está logado.
-require_once('../formulario-cadastro-login/verificacao.php');
+require_once __DIR__ . '/../formulario-cadastro-login/verificacao.php';
 
 // Define a URL base do projeto para links corretetos.
-$url_base = '/Spark-main/';
+require_once __DIR__ . '/../config.php';
+$url_base = BASE_URL;
 
 // O avatar na imagem de contato é um operador, vamos definir o path.
 $avatar_path = 'operador-de-telemarketing.png'; 

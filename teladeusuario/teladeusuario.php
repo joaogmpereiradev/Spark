@@ -1,6 +1,6 @@
 <?php
 // Inclui o nosso guardião, que já faz o session_start() e a verificação.
-require_once('../formulario-cadastro-login/verificacao.php');
+require_once __DIR__ . '/../formulario-cadastro-login/verificacao.php';
 
 // Pega o ID do usuário da sessão
 $idUsuarioLogado = $_SESSION['id_usuario'];
@@ -16,7 +16,8 @@ $usuario = $resultado->fetch_assoc();
 $stmt->close();
 $conexao->close();
 
-$url_base = '/Spark-main/';
+require_once __DIR__ . '/../config.php';
+$url_base = BASE_URL;
 
 // Define as variáveis para usar no HTML
 // --- CORREÇÃO AQUI: Lógica do Avatar com Verificação Física ---

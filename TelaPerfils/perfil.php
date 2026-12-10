@@ -1,15 +1,17 @@
 <?php
+require_once __DIR__ . '/../config.php';
 session_start();
 
 // --- 1. VERIFICAÇÃO DE LOGIN ---
 if (!isset($_SESSION['id_usuario'])) {
-    header("Location: /Spark-main/formulario-cadastro-login/formulario-login/login.php?erro=restrito");
+    header("Location: " . BASE_URL . "formulario-cadastro-login/formulario-login/login.php?erro=restrito");
     exit();
 }
 
 $meuId = $_SESSION['id_usuario'];
 require_once __DIR__ . '/../conexao.php';
-$url_base = '/Spark-main/'; 
+require_once __DIR__ . '/../config.php';
+$url_base = BASE_URL;
 
 // --- 2. BUSCAR QUEM EU SIGO ---
 $listaSeguindo = [];
@@ -318,7 +320,7 @@ $jsonEventos = json_encode($listaEventosAmigos);
         .then(data => { if(!data.success) alert(data.msg); });
     }
 
-    function goBack() { window.location.href = '/Spark-main/tela-principal/telaprincipal.php'; }
+    function goBack() { window.location.href = '<?php echo $url_base; ?>tela-principal/telaprincipal.php'; }
     function verPerfil(id) { window.location.href = `../teladeusuario/usuario.php?id=${id}`; }
     function navegar(url) { window.location.href = url; }
     function verEvento(id) { window.location.href = `../tela-evento/tela-evento.php?id=${id}`; }

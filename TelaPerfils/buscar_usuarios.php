@@ -8,7 +8,8 @@ require_once __DIR__ . '/../conexao.php';
 if (!isset($_SESSION['id_usuario'])) { echo json_encode([]); exit; }
 $meuId = (int)$_SESSION['id_usuario']; // <--- CORRIGIDO
 
-$url_base = '/Spark-main/';
+require_once __DIR__ . '/../config.php';
+$url_base = BASE_URL;
 $termo = isset($_GET['q']) ? trim($_GET['q']) : '';
 
 if (strlen($termo) < 1) { echo json_encode([]); exit; }

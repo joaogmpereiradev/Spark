@@ -7,11 +7,12 @@
 date_default_timezone_set('America/Sao_Paulo');
 
 // Inclui o guardião de sessão
-require_once('../formulario-cadastro-login/verificacao.php');
+require_once __DIR__ . '/../formulario-cadastro-login/verificacao.php';
 $idUsuarioLogado = $_SESSION['id_usuario'];
 
 // URL Base
-$url_base = '/Spark-main/';
+require_once __DIR__ . '/../config.php';
+$url_base = BASE_URL;
 
 // ------------------------------------
 // CONEXÃO COM O BANCO DE DADOS

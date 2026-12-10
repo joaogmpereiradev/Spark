@@ -3,11 +3,12 @@
 date_default_timezone_set('America/Sao_Paulo');
 
 // Inclui o guardião de sessão
-require_once('../formulario-cadastro-login/verificacao.php');
+require_once __DIR__ . '/../formulario-cadastro-login/verificacao.php';
 $idUsuarioLogado = $_SESSION['id_usuario'];
 
 // URL Base
-$url_base = '/Spark-main/';
+require_once __DIR__ . '/../config.php';
+$url_base = BASE_URL;
 
 // Conexão com o Banco de Dados
 require_once __DIR__ . '/../conexao.php';
@@ -85,7 +86,7 @@ function renderEventCard($evento, $showYear = false, $isOwner = false) {
     echo "<div class='card-container'>";
     
     // O Card (Link)
-    echo "<a href='/Spark-main/tela-evento/tela-evento.php?id={$evento['idEvento']}' class='post-link' data-search='{$textoBusca}'>";
+    echo "<a href='{$url_base}tela-evento/tela-evento.php?id={$evento['idEvento']}' class='post-link' data-search='{$textoBusca}'>";
     echo "<section class='post'>";
     echo "<div class='post-header'><img src='{$avatar}' class='avatar'><div class='user-info'><h3>" . htmlspecialchars($evento['nome_usuario']) . "</h3><p>@" . htmlspecialchars($evento['username']) . "</p></div></div>";
     echo "<img src='$img_final' class='post-img'>";
@@ -175,7 +176,7 @@ function renderEventCard($evento, $showYear = false, $isOwner = false) {
         <div id="meus-eventos" class="tab-content">
             <?php if ($resultado_meus_eventos && $resultado_meus_eventos->num_rows > 0) { while($e = $resultado_meus_eventos->fetch_assoc()) renderEventCard($e, false, true); } else { echo "<p class='empty-message'>Nenhum evento criado.</p>"; } ?>
             
-            <a href="/Spark-main/cadastro-evento/criar_evento.html" class="fab">
+            <a href="<?php echo $url_base; ?>cadastro-evento/criar_evento.html" class="fab">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" ><path fill="rgb(255,255,255)" d="M352 128C352 110.3 337.7 96 320 96C302.3 96 288 110.3 288 128L288 288L128 288C110.3 288 96 302.3 96 320C96 337.7 110.3 352 128 352L288 352L288 512C288 529.7 302.3 544 320 544C337.7 544 352 529.7 352 512L352 352L512 352C529.7 352 544 337.7 544 320C544 302.3 529.7 288 512 288L352 288L352 128z"/></svg>
             </a>
         </div>
@@ -319,7 +320,7 @@ function renderEventCard($evento, $showYear = false, $isOwner = false) {
         event.stopPropagation();
         if(confirm("Tem certeza que deseja excluir este evento?")) {
             // Redireciona para o PHP de exclusão
-            window.location.href = `/Spark-main/tela-atividades/excluir-evento.php?id=${id}`;
+            window.location.href = `<?php echo $url_base; ?>tela-atividades/excluir-evento.php?id=${id}`;
         }
     }
 

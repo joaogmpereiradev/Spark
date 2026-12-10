@@ -1,3 +1,6 @@
+// Base do projeto derivada da URL da página (funciona em qualquer pasta)
+const SPARK_BASE_URL = window.location.pathname.replace(/TelaPerfils\/.*$/, '');
+
 // Função para trocar as abas
 function showTab(tabName) {
     document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
@@ -47,7 +50,7 @@ document.addEventListener('DOMContentLoaded', () => {
             resultsContainer.innerHTML = '';
             if (data.length > 0) {
                 data.forEach(user => {
-                    const avatar = user.avatar_path ? `/Spark-main/${user.avatar_path}` : '/Spark-main/assets/images/avatar_padrao.png';
+                    const avatar = user.avatar_path ? `${SPARK_BASE_URL}${user.avatar_path}` : `${SPARK_BASE_URL}assets/images/avatar_padrao.png`;
                     resultsContainer.innerHTML += `
                         <div class="friend-card search-result">
                             <img src="${avatar}" alt="Avatar" class="avatar">

@@ -5,7 +5,7 @@
 > devem começar por aqui.
 >
 > **Última atualização:** 2026-12-10
-> **Estado:** Fase 2 concluída — conexão com o banco centralizada.
+> **Estado:** Fase 3 concluída — `BASE_URL` única e caminhos portáveis.
 > **Versão original inventariada:** 193 arquivos / 29,57 MB
 > **Estado atual:** 119 arquivos ativos / 12,58 MB + 79 arquivos arquivados / 17,01 MB em `_arquivo/`
 
@@ -16,9 +16,9 @@
 1. **Nada é apagado sem registro.** Arquivos removidos da área ativa vão para `_arquivo/`, mantendo o caminho original.
 2. **Uma fonte de verdade por recurso.** Banco oficial em `database/banco-oficial.sql`; conexão oficial em `conexao.php`; estilo global em `style.css`.
 3. **A pasta `_arquivo/` não faz parte da aplicação.** Ela está bloqueada por `.htaccess` e não deve ser referenciada por nenhum código.
-4. **Caminhos absolutos atuais usam `/Spark-main/`.** Isso é uma dívida técnica conhecida; não espalhe novos caminhos fixos.
+4. **Links internos usam `BASE_URL`.** A constante é definida em `config.php` por detecção automática; não use caminhos fixos como `/Spark-main/`.
 5. **Antes de renomear ou mover algo, procure referências** com os comandos da seção 9.
-6. **Não existe git neste diretório ainda.** Até o `git init`, o `_arquivo/` é a única rede de segurança.
+6. **Git inicializado em 2026-12-10** com o baseline da organização. `_arquivo/` fica fora do versionamento (`.gitignore`).
 
 ---
 
@@ -28,6 +28,7 @@
 Spark-main/
 ├── index.php                    # roteador: sessão -> tela principal ou login
 ├── conexao.php                  # conexão oficial com o banco Spark
+├── config.php                   # constantes globais (BASE_URL)
 ├── style.css                    # estilo global compartilhado
 ├── pagina-erro.html             # página de erro canônica
 ├── README.md
@@ -161,6 +162,19 @@ Spark-main/
 - [x] Backups dos 24 arquivos alterados salvos fora do projeto, em `%TEMP%\opencode\spark-backup-conexao`, antes da substituição.
 - [x] Checagem automática dos `require_once` com `__DIR__`: 33 caminhos resolvidos, 0 quebrados.
 
+### Fase 3 — `BASE_URL` única e caminhos portáveis (2026-12-10)
+
+- [x] Criado `config.php` na raiz com detecção automática de `BASE_URL` (funciona em subpasta ou na raiz do domínio).
+- [x] `conexao.php` carrega `config.php`, então toda página que abre o banco já tem `BASE_URL`.
+- [x] Os 14 arquivos que definiam `$url_base = '/Spark-main/'` agora usam `$url_base = BASE_URL`.
+- [x] As 43 referências fixas a `/Spark-main/` em 20 arquivos PHP foram trocadas por `BASE_URL`/`$url_base`.
+- [x] `TelaPerfils/src/perfil.js` e `telas-mapas/src/javascript/script.js` calculam a base pela URL da página.
+- [x] `telaFavoritos/index.html` passou a usar links relativos (`../tela-...`).
+- [x] Todos os `require_once('..')` restantes foram convertidos para `require_once __DIR__ . '/...'` (12 ocorrências).
+- [x] Verificação: nenhuma referência a `Spark-main` na área ativa; 65 requires `__DIR__` resolvidos, 0 quebrados; 42 arquivos PHP sem erro no `php-parser`.
+- [x] `node --check` aprovado em `perfil.js` e `script.js`.
+- [x] Git inicializado antes das mudanças; baseline no commit `2c81c0e`.
+
 ---
 
 ## 5. O que foi arquivado
@@ -186,12 +200,12 @@ Resumo:
 - [ ] Testar o fluxo completo: `index.php` → login → principal → atividades → evento → perfil → minha conta.
 - [ ] Testar cadastro de usuário e de instituição (incluindo as verificações AJAX de CPF/e-mail/username/CNPJ).
 - [ ] Testar upload de avatar e de imagem de evento.
-- [ ] **Inicializar git** e commitar o estado atual como baseline (ver seção 7).
+- [x] **Git inicializado** e baseline commitado (`2c81c0e`, ver seção 7).
 
 ### P1 — configuração única e portabilidade
 
-- [ ] Trocar os `require` de `verificacao.php` e os demais includes relativos por `__DIR__`.
-- [ ] Substituir os caminhos fixos `/Spark-main/` por uma constante única (`BASE_URL`) ou detecção automática.
+- [x] Trocar os `require` de `verificacao.php` e os demais includes relativos por `__DIR__` (12 requires convertidos).
+- [x] Substituir os caminhos fixos `/Spark-main/` por `BASE_URL` em `config.php` (43 referências em 20 arquivos PHP; JS/HTML ajustados).
 - [ ] Mover a chave do Google Maps de `telas-mapas/index.html` para configuração e restringir a chave no console do Google.
 - [ ] Remover credenciais de banco do código versionado (`conexao.php`) usando variáveis de ambiente ou arquivo local ignorado.
 
@@ -219,19 +233,19 @@ Resumo:
 
 1. Leia este arquivo até o fim.
 2. Confira a seção 6 e escolha **um** bloco de pendências (recomendado: P0 antes de P1).
-3. Se for mexer em código, comece inicializando o git:
+3. O git já está inicializado (baseline no commit `2c81c0e`). Antes de mexer em código, garanta um estado limpo:
 
 ```powershell
-git init
-git add .
-git commit -m "baseline: projeto inventariado e deduplicado"
+git status
+git add -A
+git commit -m "estado antes da proxima mudanca"
 ```
 
 4. Faça uma mudança pequena, procure referências antes de mover arquivos e rode as verificações da seção 9.
 5. Atualize a seção 4 com o que foi feito, a seção 6 com o que sobrou e a data no topo.
 6. Registre qualquer arquivamento novo em `_arquivo/LEIA-ME.md`.
 
-**Próxima tarefa sugerida:** criar uma `BASE_URL` única (constante ou detecção automática) e substituir os caminhos fixos `/Spark-main/`. Antes disso, rodar o projeto no XAMPP/Laragon para validar a refatoração de conexão.
+**Próxima tarefa sugerida:** rodar o projeto no XAMPP/Laragon para validar as fases 2 e 3. Depois, tirar as credenciais do banco de `conexao.php` (variáveis de ambiente ou arquivo local ignorado) e mover a chave do Google Maps para configuração.
 
 ---
 
@@ -240,7 +254,7 @@ git commit -m "baseline: projeto inventariado e deduplicado"
 - **Pastas de tela:** `tela-<nome>` em minúsculas e kebab-case.
 - **Arquivos de tela:** `<nome>.php`, `<nome>.css`, `<nome>.js` dentro da própria pasta.
 - **Endpoints/actions:** verbos claros (`confirmar_presenca.php`, `excluir-evento.php`).
-- **Configuração:** apenas `conexao.php` na raiz; constantes em um futuro `config.php`.
+- **Configuração:** `config.php` (constantes como `BASE_URL`) e `conexao.php` (banco) na raiz; as telas não devem duplicar credenciais.
 - **Banco:** `database/` para schema e seeds; nunca duplicar SQL dentro de pastas de formulário.
 - **Assets:** imagens fixas em `assets/images/`; uploads de runtime em `uploads/{avatars,categorias,eventos,avaliacoes}/`.
 - **Descarte:** sempre `_arquivo/` com o caminho original preservado.
@@ -308,3 +322,4 @@ Get-ChildItem -Recurse -Filter *.php -File |
 |---|---|---|
 | 2026-12-10 | Organização inicial | Inventário, 77 arquivos arquivados, banco movido para `database/`, duplicatas exatas zeradas, links principais corrigidos, guia criado. |
 | 2026-12-10 | Conexão única | 24 arquivos migrados para `conexao.php`; `new mysqli` e `set_charset` agora existem apenas na configuração central. |
+| 2026-12-10 | `BASE_URL` única | `config.php` com detecção automática; 43 caminhos fixos removidos, 12 requires convertidos para `__DIR__`, JS/HTML ajustados e git inicializado. |

@@ -35,7 +35,7 @@ try {
     // Ajuste o caminho conforme a sua estrutura
     /*
     ob_start();
-    require_once('../../../formulario-cadastro-login/verificacao.php');
+    require_once __DIR__ . '/../../../formulario-cadastro-login/verificacao.php';
     ob_end_clean();
     */
 

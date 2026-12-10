@@ -2,10 +2,11 @@
 session_start();
 
 require_once __DIR__ . '/../conexao.php';
-$url_base = '/Spark-main/'; 
+require_once __DIR__ . '/../config.php';
+$url_base = BASE_URL;
 
 if (!isset($_SESSION['id_usuario'])) {
-    header("Location: /Spark-main/formulario-cadastro-login/formulario-login/login.php?erro=restrito");
+    header("Location: " . $url_base . "formulario-cadastro-login/formulario-login/login.php?erro=restrito");
     exit();
 }
 

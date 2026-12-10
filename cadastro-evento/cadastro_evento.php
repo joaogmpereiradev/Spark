@@ -1,10 +1,11 @@
 <?php
+require_once __DIR__ . '/../config.php';
 // Inicia a sessão
 session_start();
 
 // Verifica se o usuário está logado
 if (!isset($_SESSION['id_usuario'])) {
-    $login_url = '/Spark-main/formulario-cadastro-login/formulario-login/login.php?erro=restrito';
+    $login_url = BASE_URL . 'formulario-cadastro-login/formulario-login/login.php?erro=restrito';
     header("Location: " . $login_url);
     exit();
 }
@@ -92,7 +93,7 @@ if ($idParque) {
         $conexao->commit();
 
         // Redireciona para a página de atividades
-        $redirect_url = '/Spark-main/tela-atividades/atividades.php';
+        $redirect_url = BASE_URL . 'tela-atividades/atividades.php';
         echo "<!DOCTYPE html><html><head><title>Sucesso!</title><meta http-equiv='refresh' content='3;url={$redirect_url}'><style>body{font-family:sans-serif;text-align:center;padding-top:50px;}h1{color:green;}</style></head><body><h1>Evento cadastrado com sucesso!</h1><p>Você foi automaticamente inscrito no evento.</p><p>Redirecionando...</p></body></html>";
 
     } catch (mysqli_sql_exception $exception) {

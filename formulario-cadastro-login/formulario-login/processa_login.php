@@ -35,7 +35,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             // ====================================================================
             // CORREÇÃO APLICADA AQUI: Redireciona para o caminho absoluto correto
             // ====================================================================
-            header("Location: /Spark-main/tela-principal/telaprincipal.php");
+            header("Location: " . BASE_URL . "tela-principal/telaprincipal.php");
             exit();
 
         }

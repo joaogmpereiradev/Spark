@@ -1,7 +1,8 @@
 <?php
 // --- 1. CONEXÃO ---
 require_once __DIR__ . '/../conexao.php';
-$url_base = '/Spark-main/';
+require_once __DIR__ . '/../config.php';
+$url_base = BASE_URL;
 // --- 1B. FILTROS ---
 $filtros_ativos = [];
 if (isset($_GET['categoria']) && is_array($_GET['categoria'])) {
