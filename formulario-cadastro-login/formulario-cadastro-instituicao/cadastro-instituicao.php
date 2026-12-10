@@ -4,16 +4,15 @@ require_once __DIR__ . '/../../conexao.php';
 
 // Verifica se o formulário foi submetido
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    // Recupera os dados do formulário
-    $nome_instituicao = $conn->real_escape_string($_POST['nome_instituicao']);
-    $username = $conn->real_escape_string($_POST['username']);
-    $cnpj = $conn->real_escape_string($_POST['cnpj']);
-    $email = $conn->real_escape_string($_POST['email']);
+    // Recupera os dados do formulário (os prepared statements já escapam os valores)
+    $nome_instituicao = trim($_POST['nome_instituicao']);
+    $username = trim($_POST['username']);
+    $email = trim($_POST['email']);
     $senha = $_POST['password'];
     $confirm_senha = $_POST['confirm_password'];
 
-    $cnpj_raw = $_POST['cnpj'] ?? '';
-    $cnpj = !empty($cnpj_raw) ? $conn->real_escape_string($cnpj_raw) : NULL;
+    $cnpj_raw = trim($_POST['cnpj'] ?? '');
+    $cnpj = $cnpj_raw !== '' ? $cnpj_raw : null;
     
     // Valida se as senhas coincidem
     if ($senha !== $confirm_senha) {

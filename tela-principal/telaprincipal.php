@@ -40,20 +40,35 @@ $sql_eventos = "
         TIMESTAMP(e.dia, e.horario_termino) >= NOW()
 ";
 
+$tipos_eventos = '';
+$parametros_eventos = [];
+
 if (!empty($filtros_ativos)) {
-    $lista_de_ids = implode(',', $filtros_ativos);
-    $sql_eventos .= " AND e.idCategoria IN ($lista_de_ids)";
+    $placeholders = implode(',', array_fill(0, count($filtros_ativos), '?'));
+    $sql_eventos .= " AND e.idCategoria IN ($placeholders)";
+    $tipos_eventos .= str_repeat('i', count($filtros_ativos));
+    foreach ($filtros_ativos as $idCategoria) {
+        $parametros_eventos[] = $idCategoria;
+    }
 }
 
 if (!empty($termo_busca)) {
-    $busca_segura = $conexao->real_escape_string($termo_busca);
-    $sql_eventos .= " AND (LOWER(e.nome) LIKE LOWER('%$busca_segura%') OR LOWER(p.nome) LIKE LOWER('%$busca_segura%'))";
+    $sql_eventos .= " AND (LOWER(e.nome) LIKE LOWER(?) OR LOWER(p.nome) LIKE LOWER(?))";
+    $tipos_eventos .= 'ss';
+    $like = '%' . $termo_busca . '%';
+    $parametros_eventos[] = $like;
+    $parametros_eventos[] = $like;
 }
 
 // MUDANÇA: Adicionado LIMIT 5 para o carregamento inicial ser rápido
-$sql_eventos .= " ORDER BY e.dia ASC, e.horario_inicio ASC LIMIT 5;";
+$sql_eventos .= " ORDER BY e.dia ASC, e.horario_inicio ASC LIMIT 5";
 
-$result_eventos = $conexao->query($sql_eventos);
+$stmt_eventos = $conexao->prepare($sql_eventos);
+if ($tipos_eventos !== '') {
+    $stmt_eventos->bind_param($tipos_eventos, ...$parametros_eventos);
+}
+$stmt_eventos->execute();
+$result_eventos = $stmt_eventos->get_result();
 
 // --- 3. CATEGORIAS ---
 $sql_categorias = "SELECT * FROM Categorias LIMIT 8";
@@ -182,9 +197,12 @@ $result_categorias = $conexao->query($sql_categorias);
                 // ... (Lógica de "Nenhum evento encontrado" ou sugestões) ...
                 if (!empty($termo_busca)) {
                      // ... (Lógica de sugestões mantida igual) ...
-                     $busca_segura = $conexao->real_escape_string($termo_busca);
-                     $sql_sugestoes = "SELECT e.idEvento, e.nome AS evento_nome, e.imagem_path AS evento_imagem, p.nome AS parque_nome, COALESCE(u_criador.nome, i.nome) AS host_nome, COALESCE(u_criador.avatar_path, u_inst.avatar_path) AS host_avatar FROM Evento AS e JOIN Parque AS p ON e.idParque = p.idParque LEFT JOIN Usuario AS u_criador ON e.idUsuario = u_criador.idUsuario LEFT JOIN Instituicao AS i ON e.idInstituicao = i.idInstituicao LEFT JOIN Usuario AS u_inst ON i.idUsuario = u_inst.idUsuario WHERE TIMESTAMP(e.dia, e.horario_termino) >= NOW() AND (LOWER(e.nome) LIKE LOWER('%$busca_segura%') OR LOWER(p.nome) LIKE LOWER('%$busca_segura%')) ORDER BY e.dia ASC LIMIT 3";
-                     $result_sugestoes = $conexao->query($sql_sugestoes);
+                     $sql_sugestoes = "SELECT e.idEvento, e.nome AS evento_nome, e.imagem_path AS evento_imagem, p.nome AS parque_nome, COALESCE(u_criador.nome, i.nome) AS host_nome, COALESCE(u_criador.avatar_path, u_inst.avatar_path) AS host_avatar FROM Evento AS e JOIN Parque AS p ON e.idParque = p.idParque LEFT JOIN Usuario AS u_criador ON e.idUsuario = u_criador.idUsuario LEFT JOIN Instituicao AS i ON e.idInstituicao = i.idInstituicao LEFT JOIN Usuario AS u_inst ON i.idUsuario = u_inst.idUsuario WHERE TIMESTAMP(e.dia, e.horario_termino) >= NOW() AND (LOWER(e.nome) LIKE LOWER(?) OR LOWER(p.nome) LIKE LOWER(?)) ORDER BY e.dia ASC LIMIT 3";
+                     $stmt_sugestoes = $conexao->prepare($sql_sugestoes);
+                     $like = '%' . $termo_busca . '%';
+                     $stmt_sugestoes->bind_param('ss', $like, $like);
+                     $stmt_sugestoes->execute();
+                     $result_sugestoes = $stmt_sugestoes->get_result();
                      echo "<div style='padding: 0 12px; margin-bottom: 20px;'>";
                      if ($result_sugestoes && $result_sugestoes->num_rows > 0 && !empty($filtros_ativos)) {
                          echo "<h3>Não encontramos \"".htmlspecialchars($termo_busca)."\" nas categorias selecionadas.</h3>";

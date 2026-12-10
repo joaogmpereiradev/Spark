@@ -4,12 +4,11 @@ require_once __DIR__ . '/../conexao.php';
 
 // Verifica se o formulário foi submetido
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    // Filtra e recupera os dados do formulário
-    $nome = $conn->real_escape_string($_POST['name']);
-    $username = $conn->real_escape_string($_POST['username']); // NOVO CAMPO
-    $cpf = $conn->real_escape_string($_POST['cpf']) ?: null;
-    $data_nasc = $conn->real_escape_string($_POST['birthdate']);
-    $email = $conn->real_escape_string($_POST['email']);
+    // Recupera os dados do formulário (os prepared statements já escapam os valores)
+    $nome = trim($_POST['name']);
+    $username = trim($_POST['username']); // NOVO CAMPO
+    $data_nasc = $_POST['birthdate'];
+    $email = trim($_POST['email']);
     $senha = $_POST['password'];
     $confirm_senha = $_POST['confirm_password'];
     $genero = $_POST['gender'] ?? 'Não informado';

@@ -9,28 +9,34 @@ require_once __DIR__ . '/../conexao.php';
 
 $termo = "";
 if (isset($_GET['termo'])) {
-    $termo = $conexao->real_escape_string($_GET['termo']);
+    $termo = trim($_GET['termo']);
 }
 
 $resultados = [];
 
-if (!empty($termo)) {
-    // MUDANÇA AQUI: Usamos LOWER() para ignorar maiúsculas/minúsculas
+if ($termo !== '') {
+    // Consulta preparada: o termo não é interpolado na SQL.
     $sql = "
-        SELECT idEvento, nome 
-        FROM Evento 
-        WHERE (LOWER(nome) LIKE LOWER('%$termo%')) 
+        SELECT idEvento, nome
+        FROM Evento
+        WHERE (LOWER(nome) LIKE LOWER(?))
         AND TIMESTAMP(dia, horario_termino) >= NOW()
         LIMIT 5
     ";
 
-    $query = $conexao->query($sql);
+    $stmt = $conexao->prepare($sql);
+    $like = '%' . $termo . '%';
+    $stmt->bind_param('s', $like);
+    $stmt->execute();
+    $query = $stmt->get_result();
 
     if ($query && $query->num_rows > 0) {
         while ($row = $query->fetch_assoc()) {
             $resultados[] = $row;
         }
     }
+
+    $stmt->close();
 }
 
 echo json_encode($resultados);

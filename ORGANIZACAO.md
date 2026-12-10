@@ -5,7 +5,7 @@
 > devem começar por aqui.
 >
 > **Última atualização:** 2026-12-10
-> **Estado:** Fase 6 concluída — uploads validados e redirecionamentos corrigidos.
+> **Estado:** Fase 7 concluída — consultas preparadas e fim do `real_escape_string`.
 > **Versão original inventariada:** 193 arquivos / 29,57 MB
 > **Estado atual:** 123 arquivos ativos / 12,60 MB + 79 arquivos arquivados / 17,01 MB em `_arquivo/`
 
@@ -31,7 +31,7 @@ Spark-main/
 ├── config.php                   # constantes globais (BASE_URL)
 ├── upload.php                   # validação compartilhada de uploads
 ├── style.css                    # estilo global compartilhado
-├── pagina-erro.html             # página de erro canônica
+├── 404.html                     # página de erro canônica
 ├── README.md
 ├── CNAME
 │
@@ -89,7 +89,7 @@ Spark-main/
 | Favoritos | `telaFavoritos/index.html` | `style.css` |
 | Mapas | `telas-mapas/index.php` | `src/javascript/script.js`, `park_amenities.php`, `park_reviews.php`, `salvar_evento_mapa.php`, `src/styles/style.css` |
 | Criar evento | `cadastro-evento/criar_evento.html` | `cadastro_evento.php`, `style.css` |
-| Erro | `pagina-erro.html` | inline CSS |
+| Erro | `404.html` | inline CSS |
 
 ---
 
@@ -206,6 +206,15 @@ Spark-main/
 - [x] Corrigido redirecionamento quebrado de `processar_alteracao_senha.php` (faltava a pasta `formulario-login`).
 - [x] Verificação: 45 arquivos PHP sem erro no `php-parser`; nenhum redirecionamento aponta para caminho inexistente.
 
+### Fase 7 — consultas preparadas (2026-12-10)
+
+- [x] Removido `real_escape_string` dos cadastros e do login: os valores já passam por prepared statements e o escape duplo corrompia nomes com apóstrofo/barra.
+- [x] `busca_rapida.php` convertido para consulta preparada com `LIKE`.
+- [x] `carregar_eventos.php` convertido para prepared statement dinâmico (categorias, busca, limite e offset).
+- [x] As duas consultas de busca de `telaprincipal.php` também usam prepared statements.
+- [x] Verificação: nenhuma ocorrência de `real_escape_string` na área ativa; 45 arquivos PHP sem erro no `php-parser`.
+- [x] `pagina-erro.html` renomeado para `404.html`; configure `ErrorDocument 404 /404.html` (ou ajuste para a pasta do projeto) no Apache.
+
 ---
 
 ## 5. O que foi arquivado
@@ -253,10 +262,10 @@ Resumo:
 
 - [x] **Recuperação de senha corrigida:** consulta `Usuario.idUsuario`, valida e-mail/confirmação no servidor, cria sessão de recuperação, atualiza a senha com `password_hash` e está linkada no login. **Evolução recomendada:** token por e-mail com validade.
 - [x] Validar uploads (extensão, tamanho e imagem real) em `processar_edicao_perfil.php`, `avaliar_evento.php` e `cadastro_evento.php` via `upload.php`.
-- [ ] Revisar consultas que usam `real_escape_string` em vez de prepared statements.
+- [x] Revisar consultas: `real_escape_string` eliminado; buscas e listagens usam prepared statements.
 - [ ] Adicionar proteção CSRF nos formulários de escrita.
 - [ ] Revisar seeds com senhas em texto puro (`dados-teste.sql` contém `senha123`).
-- [ ] Adicionar `404.html` ou configurar `ErrorDocument` (hoje só existe `pagina-erro.html`).
+- [x] `404.html` criado (renomeado de `pagina-erro.html`); falta configurar o `ErrorDocument` no Apache.
 
 ---
 
@@ -276,7 +285,7 @@ git commit -m "estado antes da proxima mudanca"
 5. Atualize a seção 4 com o que foi feito, a seção 6 com o que sobrou e a data no topo.
 6. Registre qualquer arquivamento novo em `_arquivo/LEIA-ME.md`.
 
-**Próxima tarefa sugerida:** rodar o projeto no XAMPP/Laragon para validar as fases 2 a 6. Depois, adicionar proteção CSRF nos formulários de escrita e revisar as consultas que ainda usam `real_escape_string`.
+**Próxima tarefa sugerida:** rodar o projeto no XAMPP/Laragon para validar as fases 2 a 7. Depois, adicionar proteção CSRF nos formulários de escrita (P3).
 
 ---
 
@@ -357,3 +366,4 @@ Get-ChildItem -Recurse -Filter *.php -File |
 | 2026-12-10 | Configuração sensível | Credenciais do banco via ambiente; chave do Maps em `config.php`; mapa convertido para `index.php`. |
 | 2026-12-10 | Recuperação de senha | Fluxo consertado e `redefinir-senha.php` criado; login com link e mensagem de sucesso. |
 | 2026-12-10 | Uploads | `upload.php` criado e aplicado nos 3 pontos de upload; redirecionamentos quebrados corrigidos. |
+| 2026-12-10 | Consultas preparadas | `real_escape_string` removido; buscas e listagens migradas para prepared statements. |

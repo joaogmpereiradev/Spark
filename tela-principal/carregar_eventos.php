@@ -25,10 +25,10 @@ if (isset($_GET['categoria']) && is_array($_GET['categoria'])) {
 
 $termo_busca = "";
 if (isset($_GET['busca'])) {
-    $termo_busca = trim($conexao->real_escape_string($_GET['busca']));
+    $termo_busca = trim($_GET['busca']);
 }
 
-// --- 2. CONSTRÓI A CONSULTA ---
+// --- 2. CONSTRÓI A CONSULTA (com parâmetros preparados) ---
 $sql = "
     SELECT
         e.idEvento, 
@@ -51,21 +51,38 @@ $sql = "
         TIMESTAMP(e.dia, e.horario_termino) >= NOW()
 ";
 
+$tipos = '';
+$parametros = [];
+
 // Aplica Filtros de Categoria
 if (!empty($filtros_ativos)) {
-    $lista_de_ids = implode(',', $filtros_ativos);
-    $sql .= " AND e.idCategoria IN ($lista_de_ids)";
+    $placeholders = implode(',', array_fill(0, count($filtros_ativos), '?'));
+    $sql .= " AND e.idCategoria IN ($placeholders)";
+    $tipos .= str_repeat('i', count($filtros_ativos));
+    foreach ($filtros_ativos as $idCategoria) {
+        $parametros[] = $idCategoria;
+    }
 }
 
 // Aplica Busca (Texto)
-if (!empty($termo_busca)) {
-    $sql .= " AND (LOWER(e.nome) LIKE LOWER('%$termo_busca%') OR LOWER(p.nome) LIKE LOWER('%$termo_busca%'))";
+if ($termo_busca !== '') {
+    $sql .= " AND (LOWER(e.nome) LIKE LOWER(?) OR LOWER(p.nome) LIKE LOWER(?))";
+    $tipos .= 'ss';
+    $like = '%' . $termo_busca . '%';
+    $parametros[] = $like;
+    $parametros[] = $like;
 }
 
-// Ordenação e Paginação (O SEGREDO ESTÁ AQUI)
-$sql .= " ORDER BY e.dia ASC, e.horario_inicio ASC LIMIT $limite OFFSET $offset";
+// Ordenação e Paginação
+$sql .= " ORDER BY e.dia ASC, e.horario_inicio ASC LIMIT ? OFFSET ?";
+$tipos .= 'ii';
+$parametros[] = $limite;
+$parametros[] = $offset;
 
-$result = $conexao->query($sql);
+$stmt = $conexao->prepare($sql);
+$stmt->bind_param($tipos, ...$parametros);
+$stmt->execute();
+$result = $stmt->get_result();
 $eventos = [];
 
 if ($result && $result->num_rows > 0) {
@@ -102,6 +119,8 @@ if ($result && $result->num_rows > 0) {
         ];
     }
 }
+
+$stmt->close();
 
 echo json_encode($eventos);
 $conexao->close();
