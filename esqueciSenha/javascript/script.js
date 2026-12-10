@@ -1,5 +1,15 @@
 // Aguarda o carregamento completo do DOM para garantir que os elementos existem
 document.addEventListener('DOMContentLoaded', function() {
+    // Mensagem de erro vinda do servidor (e-mail não cadastrado).
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('erro') === 'email') {
+        const erroServidor = document.getElementById('erro-servidor');
+        if (erroServidor) {
+            erroServidor.textContent = 'O e-mail informado não está cadastrado em nosso sistema.';
+            erroServidor.style.display = 'block';
+        }
+    }
+
     // 1. Pega os elementos do formulário
     const form = document.getElementById('form');
     const emailInput = document.getElementById('email');

@@ -17,6 +17,16 @@
             font-weight: 500;
             margin-bottom: 20px; /* Espaço antes do botão */
         }
+        .success-message {
+            color: #1B5E20;
+            background-color: #C8E6C9;
+            padding: 10px;
+            border-radius: 5px;
+            text-align: center;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 20px;
+        }
     </style>
 </head>
 <body>
@@ -48,9 +58,17 @@
                     // Se sim, exibe o span com a mensagem de erro
                     echo '<span class="error-message">Usuário ou senha incorretos</span>';
                 }
+
+                if (isset($_GET['senha']) && $_GET['senha'] === 'alterada') {
+                    echo '<span class="success-message">Senha alterada com sucesso. Faça login com a nova senha.</span>';
+                }
             ?>
 
             <button type="submit" class="btn-default">Entrar</button>
+
+            <p class="mt-3 text-center">
+                <a href="../../esqueciSenha/esqueciSenha.html">Esqueci minha senha</a>
+            </p>
 
             <p class="mt-3 text-center">
                 Ainda não tem conta? <a href="../../formulario-cadastro-usuario/cadastro-usuario.html">Cadastrar-se</a>

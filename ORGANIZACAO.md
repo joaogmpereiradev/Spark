@@ -5,9 +5,9 @@
 > devem começar por aqui.
 >
 > **Última atualização:** 2026-12-10
-> **Estado:** Fase 4 concluída — credenciais e chave do Google Maps centralizadas.
+> **Estado:** Fase 5 concluída — recuperação de senha funcional.
 > **Versão original inventariada:** 193 arquivos / 29,57 MB
-> **Estado atual:** 121 arquivos ativos / 12,59 MB + 79 arquivos arquivados / 17,01 MB em `_arquivo/`
+> **Estado atual:** 122 arquivos ativos / 12,59 MB + 79 arquivos arquivados / 17,01 MB em `_arquivo/`
 
 ---
 
@@ -52,7 +52,7 @@ Spark-main/
 │
 ├── formulario-cadastro-usuario/ # cadastro-usuario.html, cadastro.php, verificar_*.php, src/
 │
-├── esqueciSenha/                # esqueciSenha.html, confirmaEmail.php (fluxo incompleto)
+├── esqueciSenha/                # esqueciSenha.html, confirmaEmail.php, redefinir-senha.php
 │
 ├── splash/                      # tela-de-carregamento.html + logo + estilo
 ├── tela-principal/              # telaprincipal.php/css/js + carregar_eventos.php + busca_rapida.php
@@ -77,7 +77,7 @@ Spark-main/
 | Login | `formulario-cadastro-login/formulario-login/login.php` | `processa_login.php`, `logout.php`, `style.css` |
 | Cadastro de usuário | `formulario-cadastro-usuario/cadastro-usuario.html` | `cadastro.php`, `verificar_cpf/email/username.php`, `src/javascript/script.js`, `src/styles/styles.css` |
 | Cadastro de instituição | `formulario-cadastro-login/formulario-cadastro-instituicao/cadastro-instituicao.html` | `cadastro-instituicao.php`, `src/verificar_cnpj.php`, `src/javascript/script-instituicao.js` |
-| Recuperar senha | `esqueciSenha/esqueciSenha.html` | `confirmaEmail.php` — **fluxo incompleto**, ver pendências |
+| Recuperar senha | `esqueciSenha/esqueciSenha.html` | `confirmaEmail.php`, `redefinir-senha.php` (fluxo simplificado, sem token por e-mail) |
 | Splash | `splash/tela-de-carregamento.html` | `sparklogo.svg`, `style.css` |
 | Principal | `tela-principal/telaprincipal.php` | `telaprincipal.css/js`, `carregar_eventos.php`, `busca_rapida.php` |
 | Atividades | `tela-atividades/atividades.php` | `atividades.css`, `excluir-evento.php`, `avaliacoes.css` (usado por `minhas_avaliacoes.php`) |
@@ -185,6 +185,18 @@ Spark-main/
 - [x] Verificação: 43 arquivos PHP sem erro no `php-parser`; `node --check` aprovado.
 - [ ] **Ação manual:** restringir a chave no console do Google (domínios/referrers permitidos) e, se necessário, definir a chave de produção via `SPARK_GOOGLE_MAPS_KEY`.
 
+### Fase 5 — recuperação de senha (2026-12-10)
+
+- [x] `confirmaEmail.php` corrigido: consulta `Usuario.idUsuario` (antes usava a tabela inexistente `usuarios`).
+- [x] Validação de e-mail no servidor e confirmação de e-mail no POST.
+- [x] Sessão de recuperação guarda `idUsuario` e e-mail; sem sessão, `redefinir-senha.php` volta ao formulário.
+- [x] Criado `esqueciSenha/redefinir-senha.php` com nova senha + confirmação, mínimo de 6 caracteres e `password_hash`.
+- [x] Login ganhou o link “Esqueci minha senha” e mensagem de sucesso `?senha=alterada`.
+- [x] Formulário de recuperação exibe erro quando o e-mail não está cadastrado (`?erro=email`).
+- [x] Verificação: 44 arquivos PHP sem erro no `php-parser`; JS do formulário aprovado no `node --check`.
+
+> **Limitação conhecida:** o fluxo confirma apenas a existência do e-mail, sem enviar token por e-mail. Para produção, o ideal é gerar um token com validade e enviar o link por e-mail.
+
 ---
 
 ## 5. O que foi arquivado
@@ -230,7 +242,7 @@ Resumo:
 
 ### P3 — funcionalidades e segurança
 
-- [ ] **Recuperação de senha está incompleta:** `confirmaEmail.php` consulta a tabela `usuarios` (a correta é `Usuario`), redireciona para `redefinir-senha.php`/`recuperar-senha.php` inexistentes e a tela não está linkada no login.
+- [x] **Recuperação de senha corrigida:** consulta `Usuario.idUsuario`, valida e-mail/confirmação no servidor, cria sessão de recuperação, atualiza a senha com `password_hash` e está linkada no login. **Evolução recomendada:** token por e-mail com validade.
 - [ ] Validar uploads (extensão, tamanho, MIME) em `processar_edicao_perfil.php`, `avaliar_evento.php` e `cadastro_evento.php`.
 - [ ] Revisar consultas que usam `real_escape_string` em vez de prepared statements.
 - [ ] Adicionar proteção CSRF nos formulários de escrita.
@@ -255,7 +267,7 @@ git commit -m "estado antes da proxima mudanca"
 5. Atualize a seção 4 com o que foi feito, a seção 6 com o que sobrou e a data no topo.
 6. Registre qualquer arquivamento novo em `_arquivo/LEIA-ME.md`.
 
-**Próxima tarefa sugerida:** rodar o projeto no XAMPP/Laragon para validar as fases 2 a 4. Depois, corrigir o fluxo de recuperação de senha (P3), que hoje aponta para páginas inexistentes.
+**Próxima tarefa sugerida:** rodar o projeto no XAMPP/Laragon para validar as fases 2 a 5. Depois, atacar validação de uploads e CSRF (P3).
 
 ---
 
@@ -334,3 +346,4 @@ Get-ChildItem -Recurse -Filter *.php -File |
 | 2026-12-10 | Conexão única | 24 arquivos migrados para `conexao.php`; `new mysqli` e `set_charset` agora existem apenas na configuração central. |
 | 2026-12-10 | `BASE_URL` única | `config.php` com detecção automática; 43 caminhos fixos removidos, 12 requires convertidos para `__DIR__`, JS/HTML ajustados e git inicializado. |
 | 2026-12-10 | Configuração sensível | Credenciais do banco via ambiente; chave do Maps em `config.php`; mapa convertido para `index.php`. |
+| 2026-12-10 | Recuperação de senha | Fluxo consertado e `redefinir-senha.php` criado; login com link e mensagem de sucesso. |
