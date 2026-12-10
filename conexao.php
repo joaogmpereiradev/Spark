@@ -1,10 +1,18 @@
 <?php
 // Configuração global (BASE_URL) e detalhes de conexão com o banco de dados
 require_once __DIR__ . '/config.php';
-$servername = "localhost";
-$username = "root"; 
-$password = ""; 
-$dbname = "Spark";
+
+// Credenciais do banco. Variáveis de ambiente têm prioridade; os valores
+// padrão mantêm o funcionamento local no XAMPP (root sem senha).
+$servername = getenv('SPARK_DB_HOST');
+$username = getenv('SPARK_DB_USER');
+$password = getenv('SPARK_DB_PASS');
+$dbname = getenv('SPARK_DB_NAME');
+
+$servername = ($servername !== false && $servername !== '') ? $servername : 'localhost';
+$username = ($username !== false && $username !== '') ? $username : 'root';
+$password = ($password !== false) ? $password : '';
+$dbname = ($dbname !== false && $dbname !== '') ? $dbname : 'Spark';
 
 // Cria a conexão
 $conn = new mysqli($servername, $username, $password, $dbname);

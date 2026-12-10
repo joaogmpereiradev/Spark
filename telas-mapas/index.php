@@ -1,3 +1,4 @@
+<?php require_once __DIR__ . '/../config.php'; ?>
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
@@ -50,7 +51,7 @@
   <button class="nav-btn" onclick="window.location.href='../tela-principal/telaprincipal.php'">
   <i class="fa-solid fa-house"></i>
   </button>
-  <button class="nav-btn active" onclick="window.location.href='../telas-mapas/index.html'">
+  <button class="nav-btn active" onclick="window.location.href='../telas-mapas/index.php'">
   <svg version="1.0" xmlns="http://www.w3.org/2000/svg"
   width="28px" height="28px" viewBox="0 0 512.000000 512.000000"
   preserveAspectRatio="xMidYMid meet">
@@ -81,7 +82,7 @@
 
 <script type="module" src="src/javascript/script.js"></script>
 <script
-  src="https://maps.googleapis.com/maps/api/js?key=AIzaSyCvybJ8_lYl97YMjbT2l3G36rGI8wF8S1Y&libraries=places&callback=initMap"
+  src="https://maps.googleapis.com/maps/api/js?key=<?php echo urlencode(GOOGLE_MAPS_API_KEY); ?>&libraries=places&callback=initMap"
   async
   defer>
   </script>

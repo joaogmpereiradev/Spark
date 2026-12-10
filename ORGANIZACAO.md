@@ -5,7 +5,7 @@
 > devem começar por aqui.
 >
 > **Última atualização:** 2026-12-10
-> **Estado:** Fase 3 concluída — `BASE_URL` única e caminhos portáveis.
+> **Estado:** Fase 4 concluída — credenciais e chave do Google Maps centralizadas.
 > **Versão original inventariada:** 193 arquivos / 29,57 MB
 > **Estado atual:** 121 arquivos ativos / 12,59 MB + 79 arquivos arquivados / 17,01 MB em `_arquivo/`
 
@@ -61,7 +61,7 @@ Spark-main/
 ├── TelaPerfils/                 # perfil.php + src/perfil.css/js + endpoints de amizade
 ├── teladeusuario/               # área do usuário, perfil público, edição, senha, contato
 ├── telaFavoritos/               # index.html + style.css
-├── telas-mapas/                 # index.html + src/{javascript,styles,assets}
+├── telas-mapas/                 # index.php + src/{javascript,styles,assets}
 ├── cadastro-evento/             # criar_evento.html + cadastro_evento.php + style.css
 ├── uploads/                     # imagens de runtime (categorias, avatares, eventos)
 │
@@ -86,7 +86,7 @@ Spark-main/
 | Minha conta | `teladeusuario/teladeusuario.php` | `teladeusuario.css`, `editar_perfil.php/css`, `alterar_senha.php/css`, `contato.php/css`, `minhas_avaliacoes.php`, `avaliacoes.css` |
 | Perfil público | `teladeusuario/usuario.php` | `usuario.css` |
 | Favoritos | `telaFavoritos/index.html` | `style.css` |
-| Mapas | `telas-mapas/index.html` | `src/javascript/script.js`, `park_amenities.php`, `park_reviews.php`, `salvar_evento_mapa.php`, `src/styles/style.css` |
+| Mapas | `telas-mapas/index.php` | `src/javascript/script.js`, `park_amenities.php`, `park_reviews.php`, `salvar_evento_mapa.php`, `src/styles/style.css` |
 | Criar evento | `cadastro-evento/criar_evento.html` | `cadastro_evento.php`, `style.css` |
 | Erro | `pagina-erro.html` | inline CSS |
 
@@ -175,6 +175,16 @@ Spark-main/
 - [x] `node --check` aprovado em `perfil.js` e `script.js`.
 - [x] Git inicializado antes das mudanças; baseline no commit `2c81c0e`.
 
+### Fase 4 — credenciais e chave do Maps centralizadas (2026-12-10)
+
+- [x] `conexao.php` lê `SPARK_DB_HOST`, `SPARK_DB_USER`, `SPARK_DB_PASS` e `SPARK_DB_NAME` do ambiente, com fallback para o padrão local do XAMPP.
+- [x] Chave do Google Maps movida para `config.php` como `GOOGLE_MAPS_API_KEY`, com override por `SPARK_GOOGLE_MAPS_KEY` ou `config.local.php`.
+- [x] `telas-mapas/index.html` renomeado para `telas-mapas/index.php` (agora carrega `config.php` e injeta a chave).
+- [x] As 6 referências a `telas-mapas/index.html` foram atualizadas para `index.php`.
+- [x] `config.local.php` adicionado ao `.gitignore` para overrides locais.
+- [x] Verificação: 43 arquivos PHP sem erro no `php-parser`; `node --check` aprovado.
+- [ ] **Ação manual:** restringir a chave no console do Google (domínios/referrers permitidos) e, se necessário, definir a chave de produção via `SPARK_GOOGLE_MAPS_KEY`.
+
 ---
 
 ## 5. O que foi arquivado
@@ -206,8 +216,8 @@ Resumo:
 
 - [x] Trocar os `require` de `verificacao.php` e os demais includes relativos por `__DIR__` (12 requires convertidos).
 - [x] Substituir os caminhos fixos `/Spark-main/` por `BASE_URL` em `config.php` (43 referências em 20 arquivos PHP; JS/HTML ajustados).
-- [ ] Mover a chave do Google Maps de `telas-mapas/index.html` para configuração e restringir a chave no console do Google.
-- [ ] Remover credenciais de banco do código versionado (`conexao.php`) usando variáveis de ambiente ou arquivo local ignorado.
+- [x] Chave do Google Maps centralizada em `config.php` (`GOOGLE_MAPS_API_KEY`); falta apenas restringir a chave no console do Google.
+- [x] Credenciais do banco lidas de variáveis de ambiente, com fallback local; `config.local.php` ignorado pelo git.
 
 ### P2 — consolidação de estrutura
 
@@ -245,7 +255,7 @@ git commit -m "estado antes da proxima mudanca"
 5. Atualize a seção 4 com o que foi feito, a seção 6 com o que sobrou e a data no topo.
 6. Registre qualquer arquivamento novo em `_arquivo/LEIA-ME.md`.
 
-**Próxima tarefa sugerida:** rodar o projeto no XAMPP/Laragon para validar as fases 2 e 3. Depois, tirar as credenciais do banco de `conexao.php` (variáveis de ambiente ou arquivo local ignorado) e mover a chave do Google Maps para configuração.
+**Próxima tarefa sugerida:** rodar o projeto no XAMPP/Laragon para validar as fases 2 a 4. Depois, corrigir o fluxo de recuperação de senha (P3), que hoje aponta para páginas inexistentes.
 
 ---
 
@@ -323,3 +333,4 @@ Get-ChildItem -Recurse -Filter *.php -File |
 | 2026-12-10 | Organização inicial | Inventário, 77 arquivos arquivados, banco movido para `database/`, duplicatas exatas zeradas, links principais corrigidos, guia criado. |
 | 2026-12-10 | Conexão única | 24 arquivos migrados para `conexao.php`; `new mysqli` e `set_charset` agora existem apenas na configuração central. |
 | 2026-12-10 | `BASE_URL` única | `config.php` com detecção automática; 43 caminhos fixos removidos, 12 requires convertidos para `__DIR__`, JS/HTML ajustados e git inicializado. |
+| 2026-12-10 | Configuração sensível | Credenciais do banco via ambiente; chave do Maps em `config.php`; mapa convertido para `index.php`. |

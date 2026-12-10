@@ -197,7 +197,7 @@ function renderEventCard($evento, $showYear = false, $isOwner = false) {
         <a href="<?php echo $url_base; ?>tela-principal/telaprincipal.php" class="nav-btn">
             <i class="fa-solid fa-house"></i>
         </a>
-        <a href="../telas-mapas/index.html" class="nav-btn">
+        <a href="../telas-mapas/index.php" class="nav-btn">
         <svg version="1.0" xmlns="http://www.w3.org/2000/svg" width="28px" height="28px" viewBox="0 0 512.000000 512.000000" preserveAspectRatio="xMidYMid meet">
             <g transform="translate(0.000000,512.000000) scale(0.100000,-0.100000)" fill="#333" stroke="none">
                 <path d="M3880 5114 c-253 -46 -368 -91 -527 -203 -320 -226 -515 -647 -464 -1002 50 -348 378 -896 903 -1510 135 -159 185 -185 274 -143 54 26 304 324 523 624 372 510 549 910 528 1190 -40 510 -395 920 -892 1025 -77 17 -294 28 -345 19z m221 -648 c94 -20 164 -59 236 -132 188 -187 187 -481 -1 -670 -189 -189 -483 -189 -672 0 -188 189 -189 483 -1 670 121 122 271 167 438 132z"/>

@@ -91,7 +91,7 @@ $result_categorias = $conexao->query($sql_categorias);
                     <div id="sugestoes-lista" class="suggestions-dropdown"></div>
                 </form>
                 
-                <a href="<?php echo $url_base; ?>telas-mapas/index.html" class="search-icon-link">
+                <a href="<?php echo $url_base; ?>telas-mapas/index.php" class="search-icon-link">
                     <i class="fas fa-search"></i>
                 </a>
             </div>
@@ -260,7 +260,7 @@ $result_categorias = $conexao->query($sql_categorias);
         <a href="<?php echo $url_base; ?>tela-principal/telaprincipal.php" class="nav-btn active">
             <i class="fa-solid fa-house"></i>
         </a>
-        <a href="../telas-mapas/index.html" class="nav-btn">
+        <a href="../telas-mapas/index.php" class="nav-btn">
         <svg version="1.0" xmlns="http://www.w3.org/2000/svg"
         width="28px" height="28px" viewBox="0 0 512.000000 512.000000"
         preserveAspectRatio="xMidYMid meet">
