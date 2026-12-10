@@ -5,9 +5,9 @@
 > devem começar por aqui.
 >
 > **Última atualização:** 2026-12-10
-> **Estado:** Fase 8 concluída — proteção CSRF em formulários e endpoints de escrita.
+> **Estado:** Fase 9 concluída — cabeçalhos de segurança e bloqueio de scripts nos uploads.
 > **Versão original inventariada:** 193 arquivos / 29,57 MB
-> **Estado atual:** 126 arquivos ativos / 12,61 MB + 79 arquivos arquivados / 17,01 MB em `_arquivo/`
+> **Estado atual:** 129 arquivos ativos / 12,61 MB + 79 arquivos arquivados / 17,01 MB em `_arquivo/`
 
 ---
 
@@ -34,6 +34,7 @@ Spark-main/
 ├── upload.php                   # validação compartilhada de uploads
 ├── style.css                    # estilo global compartilhado
 ├── 404.html                     # página de erro canônica
+├── .htaccess                    # cabeçalhos de segurança (Apache)
 ├── README.md
 ├── CNAME
 │
@@ -230,6 +231,13 @@ Spark-main/
 - [x] Senhas dos usuários de exemplo em `database/banco-oficial.sql` passaram a ser hash bcrypt; credenciais documentadas em `database/README.md`. A linha antiga de `Instituicao.senha` também foi corrigida.
 - [x] Verificação: 47 arquivos PHP sem erro no `php-parser`; `node --check` aprovado em `csrf.js`, `tela-evento.js`, `perfil.js` e `script.js` do mapa.
 
+### Fase 9 — endurecimento de uploads e cabeçalhos (2026-12-10)
+
+- [x] `uploads/.htaccess` e `assets/uploads/.htaccess` bloqueiam execução de PHP/PHTML/PHAR e outros scripts em arquivos enviados por usuários.
+- [x] `.htaccess` raiz adiciona `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` e `Permissions-Policy` quando `mod_headers` está disponível.
+- [x] Exemplo de `ErrorDocument 404` deixado comentado no `.htaccess` (o caminho depende da pasta de publicação).
+- [x] Observação: as diretivas `.htaccess` só valem em Apache com `AllowOverride` habilitado; em Nginx ou PHP embutido, replique no servidor.
+
 ---
 
 ## 5. O que foi arquivado
@@ -280,7 +288,7 @@ Resumo:
 - [x] Revisar consultas: `real_escape_string` eliminado; buscas e listagens usam prepared statements.
 - [x] **Proteção CSRF** aplicada em formulários e endpoints de escrita; `excluir-evento.php` não aceita mais GET.
 - [x] Seeds com senhas em hash bcrypt (`database/banco-oficial.sql`) e credenciais de demonstração documentadas.
-- [x] `404.html` criado (renomeado de `pagina-erro.html`); falta configurar o `ErrorDocument` no Apache.
+- [x] `404.html` criado (renomeado de `pagina-erro.html`); exemplo de `ErrorDocument 404` comentado no `.htaccess` — descomente e ajuste o caminho conforme a publicação.
 
 ---
 
@@ -300,7 +308,7 @@ git commit -m "estado antes da proxima mudanca"
 5. Atualize a seção 4 com o que foi feito, a seção 6 com o que sobrou e a data no topo.
 6. Registre qualquer arquivamento novo em `_arquivo/LEIA-ME.md`.
 
-**Próxima tarefa sugerida:** rodar o projeto no XAMPP/Laragon para validar as fases 2 a 8 (o teste funcional continua sendo o bloqueio principal). Depois, configurar `ErrorDocument 404` e revisar os pontos de P3 restantes (token de recuperação por e-mail e endurecimento de sessão).
+**Próxima tarefa sugerida:** rodar o projeto no XAMPP/Laragon para validar as fases 2 a 9 (o teste funcional continua sendo o bloqueio principal). Depois, configurar `ErrorDocument 404` no Apache e evoluir a recuperação de senha para token por e-mail.
 
 ---
 
@@ -384,3 +392,4 @@ Get-ChildItem -Recurse -Filter *.php -File |
 | 2026-12-10 | Consultas preparadas | `real_escape_string` removido; buscas e listagens migradas para prepared statements. |
 | 2026-12-10 | CSRF | `csrf.php`, `csrf-token.php` e `assets/js/csrf.js`; formulários e endpoints de escrita protegidos; exclusão de evento e avaliação migradas para POST. |
 | 2026-12-10 | Seeds | Senhas de exemplo em hash bcrypt e credenciais documentadas em `database/README.md`. |
+| 2026-12-10 | Endurecimento | `.htaccess` bloqueia scripts nos uploads e adiciona cabeçalhos de segurança. |

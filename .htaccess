@@ -1,0 +1,10 @@
+# Cabeçalhos de segurança básicos (ignorados se o Apache não tiver mod_headers).
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-Frame-Options "SAMEORIGIN"
+    Header set Referrer-Policy "strict-origin-when-cross-origin"
+    Header set Permissions-Policy "geolocation=(self), camera=(), microphone=()"
+</IfModule>
+
+# Página de erro canônica. Ajuste o caminho se o projeto não estiver na raiz.
+# ErrorDocument 404 /404.html
