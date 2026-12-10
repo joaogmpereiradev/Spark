@@ -13,6 +13,9 @@ if (!isset($_POST['id_avaliacao'])) {
     exit;
 }
 
+require_once __DIR__ . '/../csrf.php';
+spark_csrf_exigir(true);
+
 $idUsuario = $_SESSION['id_usuario'];
 $idAvaliacao = intval($_POST['id_avaliacao']);
 

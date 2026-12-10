@@ -24,6 +24,7 @@
             </div>
     </main>
     
+    <script src="../assets/js/csrf.js"></script>
     <script src="src/perfil.js"></script>
 </body>
 </html>

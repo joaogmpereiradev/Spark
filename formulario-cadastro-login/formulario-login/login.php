@@ -1,3 +1,4 @@
+<?php require_once __DIR__ . '/../../csrf.php'; ?>
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
@@ -35,6 +36,7 @@
             <h1 id="form_title">Login</h1>
         </div>
         <form id="form" action="processa_login.php" method="POST">
+            <?php echo spark_csrf_field(); ?>
             <div id="input_container">
                 <div class="input-box">
                     <label class="form-label" for="email">E-mail:</label>

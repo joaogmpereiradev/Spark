@@ -14,6 +14,9 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit();
 }
 
+require_once __DIR__ . '/../csrf.php';
+spark_csrf_exigir();
+
 // =======================================================================
 //  INCLUI O ARQUIVO DE CONEXÃO COM O BANCO DE DADOS (CORREÇÃO)
 //  Esta linha estava faltando. Ela define a variável $conexao.

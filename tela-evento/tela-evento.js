@@ -36,8 +36,24 @@ window.onclick = function(event) {
 // Funções placeholders para as ações (você implementará a lógica depois)
 function excluirAvaliacao(id) {
     if(confirm('Tem certeza que deseja excluir sua avaliação?')) {
-        // Redirecionar para script de exclusão ou chamada AJAX
-        window.location.href = 'excluir_avaliacao.php?id=' + id;
+        const dados = new FormData();
+        dados.append('id_avaliacao', id);
+
+        window.sparkCsrfToken().then(function (token) {
+            fetch('excluir_avaliacao.php', {
+                method: 'POST',
+                body: dados,
+                headers: token ? { 'X-CSRF-Token': token } : {}
+            })
+                .then(response => response.json())
+                .then(function (data) {
+                    if (data.success) {
+                        window.location.reload();
+                    } else {
+                        alert(data.msg || 'Não foi possível excluir a avaliação.');
+                    }
+                });
+        });
     }
 }
 
@@ -77,24 +93,27 @@ function iniciarEvento(idEvento) {
     formData.append('idEvento', idEvento);
 
     // Envia os dados para o script PHP em segundo plano
-    fetch('iniciar_evento.php', {
-        method: 'POST',
-        body: formData
-    })
-    .then(response => response.json())
-    .then(data => {
-        if (data.success) {
-            // Se o PHP responder com sucesso, recarrega a página para mostrar o novo botão "Finalizar Evento"
-            window.location.reload();
-        } else {
-            alert('Erro: ' + (data.message || 'Não foi possível iniciar o evento.'));
-            btn.textContent = 'Tente Novamente';
-            btn.disabled = false;
-        }
-    })
-    .catch(error => {
-        console.error('Erro de conexão:', error);
-        alert('Ocorreu um erro de conexão.');
+    window.sparkCsrfToken().then(function (token) {
+        fetch('iniciar_evento.php', {
+            method: 'POST',
+            body: formData,
+            headers: token ? { 'X-CSRF-Token': token } : {}
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Se o PHP responder com sucesso, recarrega a página para mostrar o novo botão "Finalizar Evento"
+                window.location.reload();
+            } else {
+                alert('Erro: ' + (data.message || 'Não foi possível iniciar o evento.'));
+                btn.textContent = 'Tente Novamente';
+                btn.disabled = false;
+            }
+        })
+        .catch(error => {
+            console.error('Erro de conexão:', error);
+            alert('Ocorreu um erro de conexão.');
+        });
     });
 }
 

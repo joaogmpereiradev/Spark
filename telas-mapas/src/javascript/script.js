@@ -47,6 +47,20 @@ const PLACEHOLDER_AVATAR_URL = "src/assets/avatar.png";
 const SAVE_EVENT_URL = `${SPARK_BASE_URL}telas-mapas/src/javascript/salvar_evento_mapa.php`;
 const PARK_REVIEWS_URL = `${SPARK_BASE_URL}telas-mapas/src/javascript/park_reviews.php`; // NOVO ENDPOINT
 
+/**
+ * Cabeçalho CSRF para as requisições POST da página.
+ * @returns {Promise<Object>}
+ */
+function sparkCsrfHeaders() {
+    if (typeof window.sparkCsrfToken !== 'function') {
+        return Promise.resolve({});
+    }
+
+    return window.sparkCsrfToken().then(function (token) {
+        return token ? { 'X-CSRF-Token': token } : {};
+    });
+}
+
 // ====================================================
 // FUNÇÕES GLOBAIS DE EVENTO E AVALIAÇÕES
 // ====================================================
@@ -201,9 +215,12 @@ window.handleSubmitReview = function() {
     formData.append('park_address', currentParkLocation);
     formData.append('park_cep', window.currentParkPostalCode || '');
 
-    fetch(PARK_REVIEWS_URL, {
-        method: 'POST',
-        body: formData
+    sparkCsrfHeaders().then(function (headers) {
+        return fetch(PARK_REVIEWS_URL, {
+            method: 'POST',
+            body: formData,
+            headers: headers
+        });
     })
     .then(response => response.json())
     .then(data => {
@@ -261,9 +278,12 @@ window.handleSaveEvent = function() {
     formData.append('park_name', parkName);
     formData.append('park_cep', window.currentParkPostalCode || "");
 
-    fetch(SAVE_EVENT_URL, {
-        method: 'POST',
-        body: formData
+    sparkCsrfHeaders().then(function (headers) {
+        return fetch(SAVE_EVENT_URL, {
+            method: 'POST',
+            body: formData,
+            headers: headers
+        });
     })
     .then(response => response.json())
     .then(data => {
@@ -1081,9 +1101,12 @@ window.handleSaveAmenities = function() {
 
         console.log(`Votando em: ${amenityName}`);
 
-        return fetch(PARK_AMENITIES_URL, {
-            method: 'POST',
-            body: formData
+        return sparkCsrfHeaders().then(function (headers) {
+            return fetch(PARK_AMENITIES_URL, {
+                method: 'POST',
+                body: formData,
+                headers: headers
+            });
         })
         .then(response => response.json())
         .then(data => {

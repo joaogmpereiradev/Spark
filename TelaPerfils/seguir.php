@@ -13,6 +13,9 @@ if (!isset($_SESSION['id_usuario']) || !isset($_POST['id'])) {
 $eu = $_SESSION['id_usuario']; // <--- CORRIGIDO
 $ele = intval($_POST['id']);
 
+require_once __DIR__ . '/../csrf.php';
+spark_csrf_exigir(true);
+
 // TRAVA DE AUTO-SEGUIMENTO
 if ($eu === $ele) {
    echo json_encode(['success' => false, 'msg' => 'Não pode seguir a si mesmo']);

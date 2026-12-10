@@ -181,7 +181,8 @@ function formatarData($data) { return date('d/m', strtotime($data)); }
         </a>
     </nav>
 
-  <script>
+  <script src="<?php echo $url_base; ?>assets/js/csrf.js"></script>
+<script>
     function goBack() { window.location.href = '../TelaPerfils/perfil.php'; }
     function navegar(url) { window.location.href = url; }
     function verEvento(id) { window.location.href = '../tela-evento/tela-evento.php?id=' + id; }
@@ -197,7 +198,11 @@ function formatarData($data) { return date('d/m', strtotime($data)); }
             btn.className = 'btn-action btn-seguindo'; btn.innerText = 'Seguindo'; countEl.innerText = current + 1;
         }
         const fd = new FormData(); fd.append('id', id);
-        fetch('../TelaPerfils/seguir.php', { method: 'POST', body: fd }).then(r => r.json()).then(d => { if(!d.success) location.reload(); });
+        window.sparkCsrfToken().then(function (token) {
+            fetch('../TelaPerfils/seguir.php', { method: 'POST', body: fd, headers: token ? { 'X-CSRF-Token': token } : {} })
+                .then(r => r.json())
+                .then(d => { if(!d.success) location.reload(); });
+        });
     }
   </script>
 </body>

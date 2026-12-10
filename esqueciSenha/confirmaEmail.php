@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/../conexao.php';
+require_once __DIR__ . '/../csrf.php';
 
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
@@ -10,6 +11,8 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Location: esqueciSenha.html');
     exit();
 }
+
+spark_csrf_exigir();
 
 $email = isset($_POST['email']) ? trim($_POST['email']) : '';
 $confirm_email = isset($_POST['confirm_email']) ? trim($_POST['confirm_email']) : '';

@@ -11,6 +11,7 @@ $idUsuarioLogado = $_SESSION['id_usuario'];
 // Conexão com o Banco de Dados
 require_once __DIR__ . '/../conexao.php';
 require_once __DIR__ . '/../config.php';
+require_once __DIR__ . '/../csrf.php';
 $url_base = BASE_URL;
 
 // Busca os detalhes do Evento
@@ -148,6 +149,7 @@ $data_inicio_evento_js = date('c', $data_inicio_ts);
                     // 7. Visitante: Confirmar Presença
                     else: ?>
                         <form action="confirmar_presenca.php" method="POST" style="margin:0;">
+                            <?php echo spark_csrf_field(); ?>
                             <input type="hidden" name="idEvento" value="<?php echo $evento['idEvento']; ?>">
                             <button type="submit" class="cta-button">Confirmar Presença</button>
                         </form>
@@ -245,6 +247,7 @@ $data_inicio_evento_js = date('c', $data_inicio_ts);
             <h2>Avaliar Evento</h2>
             <p>Conte-nos como foi sua experiência no evento "<?php echo htmlspecialchars($evento['nome']); ?>"!</p>
             <form action="avaliar_evento.php" method="POST" enctype="multipart/form-data">
+                <?php echo spark_csrf_field(); ?>
                 <input type="hidden" name="idEvento" value="<?php echo $evento['idEvento']; ?>">
                 <div class="star-rating">
                     <input type="radio" id="star5" name="nota" value="5" required/><label for="star5"></label>
@@ -262,6 +265,7 @@ $data_inicio_evento_js = date('c', $data_inicio_ts);
         </div>
     </div>
 
+    <script src="<?php echo $url_base; ?>assets/js/csrf.js"></script>
     <script src="tela-evento.js"></script>
 </body>
 </html>

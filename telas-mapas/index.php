@@ -80,6 +80,7 @@
   </button>
 </nav>
 
+<script src="../assets/js/csrf.js"></script>
 <script type="module" src="src/javascript/script.js"></script>
 <script
   src="https://maps.googleapis.com/maps/api/js?key=<?php echo urlencode(GOOGLE_MAPS_API_KEY); ?>&libraries=places&callback=initMap"

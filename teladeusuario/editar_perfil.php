@@ -4,6 +4,7 @@ require_once __DIR__ . '/../formulario-cadastro-login/verificacao.php';
 $idUsuarioLogado = $_SESSION['id_usuario'];
 
 require_once __DIR__ . '/../conexao.php';
+require_once __DIR__ . '/../csrf.php';
 // Buscar dados do usuário para pré-preencher o formulário
 $stmt = $conexao->prepare("SELECT nome, username, email, avatar_path FROM Usuario WHERE idUsuario = ?");
 $stmt->bind_param("i", $idUsuarioLogado);
@@ -60,6 +61,7 @@ $processar_edicao_url = $url_base . 'teladeusuario/processar_edicao_perfil.php';
 
     <main class="app-content">
         <form id="editProfileForm" action="<?php echo $processar_edicao_url; ?>" method="POST" enctype="multipart/form-data">
+            <?php echo spark_csrf_field(); ?>
 
             <input type="file" id="avatarUpload" name="avatar" accept="image/*" style="display: none;">
             

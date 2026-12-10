@@ -18,7 +18,11 @@ $url_base = BASE_URL;
 // CONEXÃO COM O BANCO DE DADOS
 // ------------------------------------
 require_once __DIR__ . '/../conexao.php';
-$idEvento = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
+require_once __DIR__ . '/../csrf.php';
+
+spark_csrf_exigir();
+
+$idEvento = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
 
 // Verifica se o ID do evento é válido
 if (!$idEvento) {

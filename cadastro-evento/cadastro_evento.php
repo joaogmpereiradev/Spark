@@ -14,6 +14,9 @@ $idUsuario = $_SESSION['id_usuario'];
 // 1. Configurações do Banco de Dados
 require_once __DIR__ . '/../conexao.php';
 require_once __DIR__ . '/../upload.php';
+require_once __DIR__ . '/../csrf.php';
+
+spark_csrf_exigir();
 // 3. Receber os dados do formulário
 $nomeParque = $_POST['nomeParque'];
 $enderecoParque = $_POST['enderecoParque'];

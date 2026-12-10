@@ -1,9 +1,11 @@
 <?php
 // Inclui o arquivo de conexão
 require_once __DIR__ . '/../conexao.php';
+require_once __DIR__ . '/../csrf.php';
 
 // Verifica se o formulário foi submetido
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
+    spark_csrf_exigir();
     // Recupera os dados do formulário (os prepared statements já escapam os valores)
     $nome = trim($_POST['name']);
     $username = trim($_POST['username']); // NOVO CAMPO

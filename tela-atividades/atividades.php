@@ -213,6 +213,7 @@ function renderEventCard($evento, $showYear = false, $isOwner = false) {
     </nav>
 
 
+    <script src="<?php echo $url_base; ?>assets/js/csrf.js"></script>
     <script>
     const searchInput = document.getElementById('eventSearch');
     const noResultsBox = document.getElementById('global-no-results');
@@ -319,8 +320,18 @@ function renderEventCard($evento, $showYear = false, $isOwner = false) {
         event.preventDefault();
         event.stopPropagation();
         if(confirm("Tem certeza que deseja excluir este evento?")) {
-            // Redireciona para o PHP de exclusão
-            window.location.href = `<?php echo $url_base; ?>tela-atividades/excluir-evento.php?id=${id}`;
+            const dados = new FormData();
+            dados.append('id', id);
+
+            window.sparkCsrfToken().then(function (token) {
+                fetch(`<?php echo $url_base; ?>tela-atividades/excluir-evento.php`, {
+                    method: 'POST',
+                    body: dados,
+                    headers: token ? { 'X-CSRF-Token': token } : {}
+                }).then(function () {
+                    window.location.href = `<?php echo $url_base; ?>tela-atividades/atividades.php?aba=meus-eventos`;
+                });
+            });
         }
     }
 

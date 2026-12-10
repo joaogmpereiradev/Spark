@@ -11,19 +11,24 @@ function showTab(tabName) {
 
 // Função para responder a uma solicitação (Aceitar/Recusar)
 function responderSolicitacao(idSolicitante, acao) {
-    fetch('responder_solicitacao.php', {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({ idSolicitante: idSolicitante, acao: acao })
-    })
-    .then(response => response.json())
-    .then(data => {
-        if (data.success) {
-            alert(acao === 'aceitar' ? 'Amigo adicionado!' : 'Solicitação recusada.');
-            window.location.reload(); // Recarrega a página para atualizar as listas
-        } else {
-            alert('Ocorreu um erro.');
-        }
+    window.sparkCsrfToken().then(function (token) {
+        fetch('responder_solicitacao.php', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                ...(token ? { 'X-CSRF-Token': token } : {})
+            },
+            body: JSON.stringify({ idSolicitante: idSolicitante, acao: acao })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert(acao === 'aceitar' ? 'Amigo adicionado!' : 'Solicitação recusada.');
+                window.location.reload(); // Recarrega a página para atualizar as listas
+            } else {
+                alert('Ocorreu um erro.');
+            }
+        });
     });
 }
 
@@ -73,18 +78,23 @@ document.addEventListener('DOMContentLoaded', () => {
 
 // Função para enviar uma solicitação de amizade
 function enviarSolicitacao(idAmigo, buttonElement) {
-    fetch('enviar_solicitacao.php', {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({ idAmigo: idAmigo })
-    })
-    .then(response => response.json())
-    .then(data => {
-        if (data.success) {
-            buttonElement.innerHTML = '<i class="fa-solid fa-check"></i>';
-            buttonElement.disabled = true;
-        } else {
-            alert('Erro: ' + data.message);
-        }
+    window.sparkCsrfToken().then(function (token) {
+        fetch('enviar_solicitacao.php', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                ...(token ? { 'X-CSRF-Token': token } : {})
+            },
+            body: JSON.stringify({ idAmigo: idAmigo })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                buttonElement.innerHTML = '<i class="fa-solid fa-check"></i>';
+                buttonElement.disabled = true;
+            } else {
+                alert('Erro: ' + data.message);
+            }
+        });
     });
 }

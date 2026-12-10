@@ -85,8 +85,8 @@ INSERT INTO Parque (nome, endereco, cep) VALUES
 
 -- Inserindo dados nos Usuários (CORRIGIDO: adicionado a coluna e valores para 'username' e 'tipo')
 INSERT INTO Usuario (nome, username, tipo, email, senha, cpf, genero, data_nasc) VALUES
-('Murilo Jackson da Silva', 'murilojackson', 'comum', 'murilobaskas72@gmail.com', 'corinthiansbasquete', '22442300826', 'Masculino', '2006-08-09'),
-('Marcelo Rezende Plínio', 'marcelorezende', 'comum', 'rezendog.adr@gmail.com', 'aliancaDoResende', '29996243877', 'Outro', '2007-08-05');
+('Murilo Jackson da Silva', 'murilojackson', 'comum', 'murilobaskas72@gmail.com', '$2y$10$HMbHTsuYYvgbw0HmqmI7XeqKg8Zu6eU3oNOstza.uN3BFgsk0oebO', '22442300826', 'Masculino', '2006-08-09'),
+('Marcelo Rezende Plínio', 'marcelorezende', 'comum', 'rezendog.adr@gmail.com', '$2y$10$n2OVaGZ64p4bKjaqBUEgq.hqmUxcY.JsiUM1RYnCGcjpDnYKG6f6K', '29996243877', 'Outro', '2007-08-05');
 
 -- Inserindo dados nas Avaliações
 INSERT INTO Avaliacao_parque (idUsuario, idParque, nota, comentario) VALUES
@@ -95,7 +95,7 @@ INSERT INTO Avaliacao_parque (idUsuario, idParque, nota, comentario) VALUES
 
 -- Inserindo dados na Instituição
 INSERT INTO Instituicao (idUsuario, nome, senha, email, cnpj, tipo) VALUES
-(1, 'Capoeira Social', 'capoeiradaora', 'capoeirasocial@gmail.com', '63.658.239/0001-73', 'institucional');
+(1, 'Capoeira Social', '$2y$10$ymGB/NeX4alt4HUVBP3T6evcYm/4eiBsdhRQ.XZ3/cljkeNg7BGp6', 'capoeirasocial@gmail.com', '63.658.239/0001-73', 'institucional');
 
 -- Inserindo dados no Evento (CORRIGIDO: 'idInstituicao' com 'i' minúsculo para consistência)
 INSERT INTO Evento (idParque, idInstituicao, nome, dia, horario_inicio, horario_termino, descricao) VALUES

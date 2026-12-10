@@ -4,8 +4,11 @@ session_start();
 
 // Detalhes de conexão centralizados em /conexao.php
 require_once __DIR__ . '/../../conexao.php';
+require_once __DIR__ . '/../../csrf.php';
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
+    spark_csrf_exigir();
+
     $email = trim($_POST['email']);
     $senha_digitada = $_POST['password'];
 
@@ -22,7 +25,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         
         // Verifica se a senha digitada corresponde à senha com hash no banco
         if (password_verify($senha_digitada, $usuario['senha'])) {
-            // Login bem-sucedido!
+            // Login bem-sucedido! Renova a sessão e o token CSRF.
+            session_regenerate_id(true);
+            $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+
             $_SESSION['loggedin'] = true;
             $_SESSION['id_usuario'] = $usuario['idUsuario'];
             $_SESSION['nome_usuario'] = $usuario['nome'];

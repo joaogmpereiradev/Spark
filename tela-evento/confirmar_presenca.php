@@ -17,6 +17,10 @@ $idUsuario = $_SESSION['id_usuario'];
 $idEvento = $_POST['idEvento'];
 
 require_once __DIR__ . '/../conexao.php';
+require_once __DIR__ . '/../csrf.php';
+
+spark_csrf_exigir();
+
 // 1. Verifica se o usuário JÁ ESTÁ inscrito no evento para não duplicar
 $stmt_check = $conexao->prepare("SELECT idUsuario FROM Participantes WHERE idUsuario = ? AND idEvento = ?");
 $stmt_check->bind_param("ii", $idUsuario, $idEvento);

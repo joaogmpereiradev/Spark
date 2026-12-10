@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/../conexao.php';
+require_once __DIR__ . '/../csrf.php';
 
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
@@ -14,6 +15,8 @@ if (empty($_SESSION['recuperacao_id'])) {
 $erro = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    spark_csrf_exigir();
+
     $senha = isset($_POST['senha']) ? $_POST['senha'] : '';
     $confirmar_senha = isset($_POST['confirmar_senha']) ? $_POST['confirmar_senha'] : '';
 
@@ -73,6 +76,7 @@ $email_recuperacao = isset($_SESSION['recuperacao_email']) ? $_SESSION['recupera
         </div>
 
         <form action="redefinir-senha.php" id="form" method="POST">
+            <?php echo spark_csrf_field(); ?>
             <div id="input_container">
                 <?php if ($email_recuperacao !== ''): ?>
                     <p class="texto-ajuda">

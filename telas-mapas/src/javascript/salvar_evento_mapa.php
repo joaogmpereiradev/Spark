@@ -8,6 +8,9 @@ date_default_timezone_set('America/Sao_Paulo');
 
 if (session_status() === PHP_SESSION_NONE) session_start();
 
+require_once __DIR__ . '/../../../csrf.php';
+spark_csrf_exigir(true);
+
 function sendJson($success, $message, $data = []) {
     // Garante que todo o buffer de saída esteja limpo antes de enviar o JSON
     while (ob_get_level()) ob_end_clean();

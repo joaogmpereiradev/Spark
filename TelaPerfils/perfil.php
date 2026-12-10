@@ -161,7 +161,8 @@ $jsonEventos = json_encode($listaEventosAmigos);
         </a>
     </nav>
 
-  <script>
+  <script src="<?php echo $url_base; ?>assets/js/csrf.js"></script>
+<script>
     const dadosSeguindo = <?php echo $jsonSeguindo; ?>;
     const dadosSeguidores = <?php echo $jsonSeguidores; ?>;
     const dadosEventos = <?php echo $jsonEventos; ?>;
@@ -315,9 +316,11 @@ $jsonEventos = json_encode($listaEventosAmigos);
         }
         const formData = new FormData();
         formData.append('id', id);
-        fetch('seguir.php', { method: 'POST', body: formData })
-        .then(r => r.json())
-        .then(data => { if(!data.success) alert(data.msg); });
+        window.sparkCsrfToken().then(function (token) {
+            fetch('seguir.php', { method: 'POST', body: formData, headers: token ? { 'X-CSRF-Token': token } : {} })
+                .then(r => r.json())
+                .then(data => { if(!data.success) alert(data.msg); });
+        });
     }
 
     function goBack() { window.location.href = '<?php echo $url_base; ?>tela-principal/telaprincipal.php'; }

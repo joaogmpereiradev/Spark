@@ -3,6 +3,9 @@ session_start();
 if (!isset($_SESSION['id_usuario'])) { die("Acesso negado."); }
 
 require_once __DIR__ . '/../upload.php';
+require_once __DIR__ . '/../csrf.php';
+
+spark_csrf_exigir();
 
 $idUsuario = $_SESSION['id_usuario'];
 $idEvento = $_POST['idEvento'];

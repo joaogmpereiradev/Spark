@@ -13,6 +13,8 @@ $processar_alteracao_url = $url_base . 'teladeusuario/processar_alteracao_senha.
 if (session_status() == PHP_SESSION_NONE) {
     session_start();
 }
+
+require_once __DIR__ . '/../csrf.php';
 ?>
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -38,6 +40,7 @@ if (session_status() == PHP_SESSION_NONE) {
 
     <main class="app-content">
         <form action="<?php echo $processar_alteracao_url; ?>" method="POST">
+            <?php echo spark_csrf_field(); ?>
             
             <?php if (isset($_SESSION['error_message'])): ?>
                 <div class="message error">

@@ -11,7 +11,10 @@ $idUsuarioLogado = $_SESSION['id_usuario'];
 
 require_once __DIR__ . '/../conexao.php';
 require_once __DIR__ . '/../upload.php';
+require_once __DIR__ . '/../csrf.php';
 $url_base = BASE_URL;
+
+spark_csrf_exigir();
 
 $nome = $_POST['nome'];
 $username = $_POST['username'];

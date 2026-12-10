@@ -13,6 +13,11 @@ date_default_timezone_set('America/Sao_Paulo');
 
 if (session_status() === PHP_SESSION_NONE) session_start();
 
+require_once __DIR__ . '/../../../csrf.php';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    spark_csrf_exigir(true);
+}
+
 /**
  * Função utilitária para enviar respostas JSON e encerrar o script.
  */

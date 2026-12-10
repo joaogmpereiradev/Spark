@@ -5,9 +5,9 @@
 > devem começar por aqui.
 >
 > **Última atualização:** 2026-12-10
-> **Estado:** Fase 7 concluída — consultas preparadas e fim do `real_escape_string`.
+> **Estado:** Fase 8 concluída — proteção CSRF em formulários e endpoints de escrita.
 > **Versão original inventariada:** 193 arquivos / 29,57 MB
-> **Estado atual:** 123 arquivos ativos / 12,60 MB + 79 arquivos arquivados / 17,01 MB em `_arquivo/`
+> **Estado atual:** 126 arquivos ativos / 12,61 MB + 79 arquivos arquivados / 17,01 MB em `_arquivo/`
 
 ---
 
@@ -29,6 +29,8 @@ Spark-main/
 ├── index.php                    # roteador: sessão -> tela principal ou login
 ├── conexao.php                  # conexão oficial com o banco Spark
 ├── config.php                   # constantes globais (BASE_URL)
+├── csrf.php                     # funções de proteção CSRF
+├── csrf-token.php               # entrega o token CSRF para o JavaScript
 ├── upload.php                   # validação compartilhada de uploads
 ├── style.css                    # estilo global compartilhado
 ├── 404.html                     # página de erro canônica
@@ -37,12 +39,11 @@ Spark-main/
 │
 ├── assets/
 │   ├── images/                  # avatar padrão, logo e mapa SVG
+│   ├── js/csrf.js               # injeta o token CSRF nos formulários POST
 │   └── uploads/avatars/         # avatares enviados por usuários
 │
 ├── database/
-│   ├── banco-oficial.sql        # schema + dados iniciais (fonte oficial)
-│   ├── seeds/eventos-teste.sql  # gerador de 100 eventos de teste
-│   └── seeds/dados-teste.sql    # usuários/eventos/avaliações de teste
+│   └── banco-oficial.sql        # schema + dados iniciais (fonte oficial)
 │
 ├── formulario-cadastro-login/
 │   ├── verificacao.php          # guard de sessão (require nas telas privadas)
@@ -215,6 +216,20 @@ Spark-main/
 - [x] Verificação: nenhuma ocorrência de `real_escape_string` na área ativa; 45 arquivos PHP sem erro no `php-parser`.
 - [x] `pagina-erro.html` renomeado para `404.html`; configure `ErrorDocument 404 /404.html` (ou ajuste para a pasta do projeto) no Apache.
 
+### Fase 8 — proteção CSRF (2026-12-10)
+
+- [x] Criado `csrf.php` com `spark_csrf_token()`, `spark_csrf_field()`, `spark_csrf_validar()` e `spark_csrf_exigir()` (versões HTML e JSON).
+- [x] Criado `csrf-token.php` para o JavaScript obter o token da sessão sem cache.
+- [x] Criado `assets/js/csrf.js`: injeta o campo `csrf_token` em todo formulário POST e expõe `window.sparkCsrfToken()` para AJAX.
+- [x] Tokens adicionados aos formulários de login, cadastro de usuário, cadastro de instituição, criar evento, recuperação/redefinição de senha, alterar senha, editar perfil, confirmar presença e avaliar evento.
+- [x] Proteção aplicada nos endpoints de escrita: cadastros, login, edição de perfil/senha, eventos, presença, avaliações, seguir/deixar de seguir, amizades e ações do mapa.
+- [x] Todas as chamadas `fetch` de escrita enviam o cabeçalho `X-CSRF-Token`.
+- [x] `excluir-evento.php` deixou de excluir por GET: agora exige POST + CSRF (antes bastava abrir um link para apagar um evento).
+- [x] `excluir_avaliacao.php` passou a ser chamado por POST (antes o JS usava GET, mas o PHP esperava `$_POST`, então a exclusão não funcionava).
+- [x] Login renova o ID da sessão e o token CSRF após autenticar (`session_regenerate_id`).
+- [x] Senhas dos usuários de exemplo em `database/banco-oficial.sql` passaram a ser hash bcrypt; credenciais documentadas em `database/README.md`. A linha antiga de `Instituicao.senha` também foi corrigida.
+- [x] Verificação: 47 arquivos PHP sem erro no `php-parser`; `node --check` aprovado em `csrf.js`, `tela-evento.js`, `perfil.js` e `script.js` do mapa.
+
 ---
 
 ## 5. O que foi arquivado
@@ -263,8 +278,8 @@ Resumo:
 - [x] **Recuperação de senha corrigida:** consulta `Usuario.idUsuario`, valida e-mail/confirmação no servidor, cria sessão de recuperação, atualiza a senha com `password_hash` e está linkada no login. **Evolução recomendada:** token por e-mail com validade.
 - [x] Validar uploads (extensão, tamanho e imagem real) em `processar_edicao_perfil.php`, `avaliar_evento.php` e `cadastro_evento.php` via `upload.php`.
 - [x] Revisar consultas: `real_escape_string` eliminado; buscas e listagens usam prepared statements.
-- [ ] Adicionar proteção CSRF nos formulários de escrita.
-- [ ] Revisar seeds com senhas em texto puro (`dados-teste.sql` contém `senha123`).
+- [x] **Proteção CSRF** aplicada em formulários e endpoints de escrita; `excluir-evento.php` não aceita mais GET.
+- [x] Seeds com senhas em hash bcrypt (`database/banco-oficial.sql`) e credenciais de demonstração documentadas.
 - [x] `404.html` criado (renomeado de `pagina-erro.html`); falta configurar o `ErrorDocument` no Apache.
 
 ---
@@ -285,7 +300,7 @@ git commit -m "estado antes da proxima mudanca"
 5. Atualize a seção 4 com o que foi feito, a seção 6 com o que sobrou e a data no topo.
 6. Registre qualquer arquivamento novo em `_arquivo/LEIA-ME.md`.
 
-**Próxima tarefa sugerida:** rodar o projeto no XAMPP/Laragon para validar as fases 2 a 7. Depois, adicionar proteção CSRF nos formulários de escrita (P3).
+**Próxima tarefa sugerida:** rodar o projeto no XAMPP/Laragon para validar as fases 2 a 8 (o teste funcional continua sendo o bloqueio principal). Depois, configurar `ErrorDocument 404` e revisar os pontos de P3 restantes (token de recuperação por e-mail e endurecimento de sessão).
 
 ---
 
@@ -367,3 +382,5 @@ Get-ChildItem -Recurse -Filter *.php -File |
 | 2026-12-10 | Recuperação de senha | Fluxo consertado e `redefinir-senha.php` criado; login com link e mensagem de sucesso. |
 | 2026-12-10 | Uploads | `upload.php` criado e aplicado nos 3 pontos de upload; redirecionamentos quebrados corrigidos. |
 | 2026-12-10 | Consultas preparadas | `real_escape_string` removido; buscas e listagens migradas para prepared statements. |
+| 2026-12-10 | CSRF | `csrf.php`, `csrf-token.php` e `assets/js/csrf.js`; formulários e endpoints de escrita protegidos; exclusão de evento e avaliação migradas para POST. |
+| 2026-12-10 | Seeds | Senhas de exemplo em hash bcrypt e credenciais documentadas em `database/README.md`. |

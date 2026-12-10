@@ -1,13 +1,22 @@
 # Banco de dados do Spark
 
-Ordem recomendada de importação (MySQL/MariaDB):
-
-1. `banco-oficial.sql` — cria o banco `Spark`, as tabelas, categorias e dados iniciais.
-2. `seeds/eventos-teste.sql` — cria o procedimento que gera 100 eventos fictícios.
-3. `seeds/dados-teste.sql` — adiciona usuários, eventos, presenças e avaliações de teste.
+Importe `banco-oficial.sql` no MySQL/MariaDB (phpMyAdmin ou linha de comando). O arquivo cria o banco `Spark`, as tabelas, as categorias e os dados iniciais.
 
 Observações:
 
 - Os caminhos de imagem no banco são relativos à raiz do projeto (`uploads/...`).
 - O arquivo `banco-oficial.sql` é a fonte oficial; os antigos `Banco-Spark.sql` estão em `_arquivo/sql/`.
 - Não versione dados reais de usuários neste diretório.
+
+## Contas de demonstração
+
+As senhas dos usuários de exemplo já estão gravadas com hash bcrypt (compatível com `password_verify`):
+
+| E-mail | Senha |
+| --- | --- |
+| `murilobaskas72@gmail.com` | `corinthiansbasquete` |
+| `rezendog.adr@gmail.com` | `aliancaDoResende` |
+
+A instituição de exemplo (`capoeirasocial@gmail.com`) usa a senha `capoeiradaora`.
+
+> Para criar novas contas, use o formulário de cadastro: a aplicação aplica `password_hash` automaticamente.
