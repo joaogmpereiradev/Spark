@@ -42,7 +42,7 @@ let initialTranslateY = 0;
 let wasDragged = false;
 const DRAG_THRESHOLD = 5;
 let detailsContainer = document.getElementById("park-details");
-const PLACEHOLDER_AVATAR_URL = "src/assets/avatar.png";
+const PLACEHOLDER_AVATAR_URL = `${SPARK_BASE_URL}uploads/avatars/default_avatar.jpg`;
 
 const SAVE_EVENT_URL = `${SPARK_BASE_URL}telas/mapa/src/javascript/salvar_evento_mapa.php`;
 const PARK_REVIEWS_URL = `${SPARK_BASE_URL}telas/mapa/src/javascript/park_reviews.php`; // NOVO ENDPOINT
@@ -520,6 +520,12 @@ function initMap() {
         }
     });
 
+    // Atalho de deep link: /telas/mapa/index.php?place_id=... abre o painel do parque
+    const linkedPlaceId = new URLSearchParams(window.location.search).get('place_id');
+    if (linkedPlaceId) {
+        showDetailsPane(linkedPlaceId, '');
+    }
+
     if (navigator.geolocation) {
         navigator.geolocation.getCurrentPosition(
             (pos) => {
@@ -814,23 +820,9 @@ function showDetailsPane(placeId, title) {
                 </p>
                 `;
 
-                // Dados simulados (REMOVIDOS - agora usamos dados reais)
-                const simulatedParticipants = [
-                    { photo: "src/assets/avatar1.png" },
-                    { photo: "src/assets/avatar2.png" }
-                ];
-
                 const websiteLink = place.website ?
                     `<i class="fa-solid fa-globe"></i> <a href="${place.website}" target="_blank" style="color:#7CBD64;">Site: ${new URL(place.website).hostname}</a>` :
                     `<i class="fa-solid fa-globe"></i> <span>Site: Não disponível</span>`;
-
-                const participantsHtml = simulatedParticipants.map(p => `
-                    <img src="${p.photo || ''}"
-                    class="participant-photo"
-                    onerror="this.onerror=null; this.src='${PLACEHOLDER_AVATAR_URL}';"
-                    alt="Foto do Participante"
-                    >
-                    `).join('');
 
                 // --- NOVA LÓGICA DE FILTRAGEM E EXIBIÇÃO DE AMENIDADES ---
                 const amenities = PARK_AMENITIES_DATA; 

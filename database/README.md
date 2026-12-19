@@ -19,6 +19,6 @@ As senhas dos usuários de exemplo já estão gravadas com hash bcrypt (compatí
 | `murilobaskas72@gmail.com` | `corinthiansbasquete` |
 | `rezendog.adr@gmail.com` | `aliancaDoResende` |
 
-A instituição de exemplo (`capoeirasocial@gmail.com`) usa a senha `capoeiradaora`.
+A instituição de exemplo `Capoeira Social` existe na tabela `Instituicao` (vinculada ao usuário 1) e no evento de exemplo. Como o login atual consulta a tabela `Usuario`, essa instituição de exemplo não possui credenciais próprias de acesso; para testar o acesso institucional, cadastre uma nova instituição pelo formulário (o cadastro cria os registros em `Usuario` e `Instituicao`).
 
 > Para criar novas contas, use o formulário de cadastro: a aplicação aplica `password_hash` automaticamente.

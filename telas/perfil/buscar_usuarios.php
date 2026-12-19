@@ -37,7 +37,7 @@ $result = $stmt->get_result();
 
 $usuarios = [];
 while ($row = $result->fetch_assoc()) {
-    $row['avatar'] = !empty($row['avatar_path']) ? $url_base . $row['avatar_path'] : $url_base . 'assets/images/avatar_padrao.png';
+    $row['avatar'] = !empty($row['avatar_path']) ? $url_base . $row['avatar_path'] : $url_base . 'uploads/avatars/default_avatar.jpg';
     $row['id'] = $row['idUsuario'];
     $row['status_seguir'] = ($row['seguindo'] > 0) ? 'seguindo' : 'nao_seguindo';
     $usuarios[] = $row;

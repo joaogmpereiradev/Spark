@@ -55,7 +55,7 @@ document.addEventListener('DOMContentLoaded', () => {
             resultsContainer.innerHTML = '';
             if (data.length > 0) {
                 data.forEach(user => {
-                    const avatar = user.avatar_path ? `${SPARK_BASE_URL}${user.avatar_path}` : `${SPARK_BASE_URL}assets/images/avatar_padrao.png`;
+                    const avatar = user.avatar_path ? `${SPARK_BASE_URL}${user.avatar_path}` : `${SPARK_BASE_URL}uploads/avatars/default_avatar.jpg`;
                     resultsContainer.innerHTML += `
                         <div class="friend-card search-result">
                             <img src="${avatar}" alt="Avatar" class="avatar">

@@ -29,8 +29,9 @@ if (!defined('BASE_URL')) {
 
 /**
  * Chave do Google Maps.
- * Pode ser sobrescrita por variável de ambiente (SPARK_GOOGLE_MAPS_KEY)
- * ou por config.local.php, que não é versionado.
+ * Defina SPARK_GOOGLE_MAPS_KEY no ambiente ou crie config.local.php
+ * (copie config.local.example.php). Sem chave, a tela do mapa exibe um aviso
+ * de configuração em vez de carregar o script do Google Maps.
  */
 $spark_local_config = __DIR__ . '/config.local.php';
 if (is_file($spark_local_config)) {
@@ -39,11 +40,7 @@ if (is_file($spark_local_config)) {
 
 if (!defined('GOOGLE_MAPS_API_KEY')) {
     $spark_maps_key = getenv('SPARK_GOOGLE_MAPS_KEY');
-    if ($spark_maps_key === false || $spark_maps_key === '') {
-        // Chave pública usada no desenvolvimento; restrinja no console do Google.
-        $spark_maps_key = 'AIzaSyCvybJ8_lYl97YMjbT2l3G36rGI8wF8S1Y';
-    }
-    define('GOOGLE_MAPS_API_KEY', $spark_maps_key);
+    define('GOOGLE_MAPS_API_KEY', ($spark_maps_key !== false) ? $spark_maps_key : '');
 }
 
 unset($spark_local_config, $spark_maps_key);

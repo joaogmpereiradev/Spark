@@ -52,9 +52,9 @@ try {
             throw new Exception("Place ID do parque não fornecido.");
         }
         
-        // Primeiro, busca ou cria o parque na tabela Parque
-        $stmtParque = $conn->prepare("SELECT idParque FROM Parque WHERE cep = ? OR endereco LIKE ? LIMIT 1");
+        // Primeiro, busca o parque pelo place_id (ou pelo endereço legado)
         $likeAddress = "%{$placeId}%";
+        $stmtParque = $conn->prepare("SELECT idParque FROM Parque WHERE place_id = ? OR endereco LIKE ? LIMIT 1");
         $stmtParque->bind_param("ss", $placeId, $likeAddress);
         $stmtParque->execute();
         $resultParque = $stmtParque->get_result();
@@ -154,27 +154,41 @@ try {
         // ------------------------------------
         $idParque = null;
         
-        // Tenta buscar pelo CEP ou place_id no endereço
-        $stmtBusca = $conn->prepare("SELECT idParque FROM Parque WHERE cep = ? OR endereco LIKE ? LIMIT 1");
-        $likeAddress = "%{$placeId}%";
-        $stmtBusca->bind_param("ss", $parkCep, $likeAddress);
+        // Tenta buscar pelo place_id primeiro
+        $stmtBusca = $conn->prepare("SELECT idParque FROM Parque WHERE place_id = ? LIMIT 1");
+        $stmtBusca->bind_param("s", $placeId);
         $stmtBusca->execute();
         $resultBusca = $stmtBusca->get_result();
-        
+
         if ($resultBusca->num_rows > 0) {
-            $idParque = $resultBusca->fetch_assoc()['idParque'];
+            $idParque = (int) $resultBusca->fetch_assoc()['idParque'];
         } else {
-            // Cria novo parque
-            $stmtInsert = $conn->prepare("INSERT INTO Parque (nome, endereco, cep) VALUES (?, ?, ?)");
-            $enderecoCompleto = $parkAddress . " [" . $placeId . "]";
-            $stmtInsert->bind_param("sss", $parkName, $enderecoCompleto, $parkCep);
-            
-            if (!$stmtInsert->execute()) {
-                throw new Exception("Erro ao registrar parque: " . $stmtInsert->error);
+            // Compatibilidade com parques antigos salvos sem place_id
+            $likeAddress = "%{$placeId}%";
+            $stmtBusca->close();
+            $stmtBusca = $conn->prepare("SELECT idParque FROM Parque WHERE cep = ? OR endereco LIKE ? LIMIT 1");
+            $stmtBusca->bind_param("ss", $parkCep, $likeAddress);
+            $stmtBusca->execute();
+            $resultBusca = $stmtBusca->get_result();
+
+            if ($resultBusca->num_rows > 0) {
+                $idParque = (int) $resultBusca->fetch_assoc()['idParque'];
+                $stmtPlace = $conn->prepare("UPDATE Parque SET place_id = ? WHERE idParque = ?");
+                $stmtPlace->bind_param("si", $placeId, $idParque);
+                $stmtPlace->execute();
+                $stmtPlace->close();
+            } else {
+                // Cria novo parque com o place_id para permitir o deep link no mapa
+                $stmtInsert = $conn->prepare("INSERT INTO Parque (nome, endereco, cep, place_id) VALUES (?, ?, ?, ?)");
+                $stmtInsert->bind_param("ssss", $parkName, $parkAddress, $parkCep, $placeId);
+
+                if (!$stmtInsert->execute()) {
+                    throw new Exception("Erro ao registrar parque: " . $stmtInsert->error);
+                }
+
+                $idParque = $stmtInsert->insert_id;
+                $stmtInsert->close();
             }
-            
-            $idParque = $stmtInsert->insert_id;
-            $stmtInsert->close();
         }
         $stmtBusca->close();
         

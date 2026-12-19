@@ -18,7 +18,7 @@ $conexao->close();
 $nomeAtual = htmlspecialchars($usuario['nome'] ?? '');
 $usernameAtual = htmlspecialchars($usuario['username'] ?? '');
 $emailAtual = htmlspecialchars($usuario['email'] ?? '');
-$avatarAtual = !empty($usuario['avatar_path']) ? $usuario['avatar_path'] : 'assets/images/avatar_padrao.png';
+$avatarAtual = !empty($usuario['avatar_path']) ? $usuario['avatar_path'] : 'uploads/avatars/default_avatar.jpg';
 
 // ====================================================================================
 // DEFINA A SUA URL BASE CORRETA AQUI
@@ -50,7 +50,7 @@ $processar_edicao_url = $url_base . 'telas/usuario/processar_edicao_perfil.php';
                      id="avatarPreview" 
                      src="<?php echo $url_base . $avatarAtual; ?>" 
                      alt="Foto do perfil" 
-                     onerror="this.onerror=null; this.src='<?php echo $url_base; ?>assets/images/avatar_padrao.png';" />
+                     onerror="this.onerror=null; this.src='<?php echo $url_base; ?>uploads/avatars/default_avatar.jpg';" />
                 
                 <label for="avatarUpload" class="btn-upload-avatar">
                     <i class="fa-solid fa-camera"></i>

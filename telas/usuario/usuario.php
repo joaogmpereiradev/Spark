@@ -24,7 +24,7 @@ $perfil = $userResult->fetch_assoc();
 
 $perfil['avatar'] = !empty($perfil['avatar_path']) 
     ? $url_base . $perfil['avatar_path'] 
-    : $url_base . 'assets/images/avatar_padrao.png';
+    : $url_base . 'uploads/avatars/default_avatar.jpg';
 $anoCadastro = date('Y', strtotime($perfil['data_cadastro']));
 
 $sqlSeguindo = "SELECT COUNT(*) as total FROM Seguidores WHERE idSeguidor = ?";

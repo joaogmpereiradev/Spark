@@ -5,9 +5,9 @@
 > devem começar por aqui.
 >
 > **Última atualização:** 2026-12-19
-> **Estado:** Fase 12 concluída — reorganização de pastas em `auth/`, `telas/` e `assets/css/`, com uploads unificados em `uploads/`.
+> **Estado:** Fase 13 concluída — curadoria de portfólio (README, backlog `MELHORIAS-PARA-CURRICULO.md`, testes versionados em `tests/`, avatar padrão único e limpeza de código/assets).
 > **Versão original inventariada:** 193 arquivos / 29,57 MB
-> **Estado atual:** 119 arquivos ativos / 11,92 MB + 89 arquivos arquivados / 17,72 MB em `_arquivo/`
+> **Estado atual:** 120 arquivos ativos / ~11,95 MB + 92 arquivos arquivados / ~17,76 MB em `_arquivo/`
 
 ---
 
@@ -19,6 +19,7 @@
 4. **Links internos usam `BASE_URL`.** A constante é definida em `config.php` por detecção automática; não use caminhos fixos como `/Spark-main/`.
 5. **Antes de renomear ou mover algo, procure referências** com os comandos da seção 9.
 6. **Git inicializado em 2026-12-10** com o baseline da organização. `_arquivo/` fica fora do versionamento (`.gitignore`).
+7. **Portfólio sempre atualizado:** qualquer melhoria no projeto deve ser refletida em `MELHORIAS-PARA-CURRICULO.md` (status, evidência e changelog) e este arquivo deve registrar a sessão.
 
 ---
 
@@ -27,8 +28,9 @@
 ```text
 Spark-main/
 ├── index.php                    # roteador: sessão -> tela principal ou login
-├── conexao.php                  # conexão oficial com o banco Spark
-├── config.php                   # constantes globais (BASE_URL)
+├── config.php                   # constantes globais (BASE_URL; chave do Maps via ambiente/config.local.php)
+├── config.local.example.php     # modelo de config.local.php (não versionado)
+├── conexao.php                  # conexão oficial com o banco Spark (SPARK_DB_HOST/PORT/USER/PASS/NAME)
 ├── csrf.php                     # funções de proteção CSRF
 ├── csrf-token.php               # entrega o token CSRF para o JavaScript
 ├── upload.php                   # validação compartilhada de uploads
@@ -36,17 +38,17 @@ Spark-main/
 ├── .htaccess                    # cabeçalhos de segurança (Apache)
 ├── README.md
 ├── ORGANIZACAO.md
+├── MELHORIAS-PARA-CURRICULO.md  # backlog vivo de portfólio/evolução
 │
 ├── assets/
 │   ├── css/style.css            # estilo global compartilhado
-│   ├── images/                  # avatar padrão
 │   └── js/csrf.js               # injeta o token CSRF nos formulários POST
 │
 ├── auth/
 │   ├── verificacao.php          # guard de sessão (require nas telas privadas)
 │   ├── login/                   # login.php, processa_login.php, logout.php, style.css
 │   ├── cadastro-usuario/        # cadastro-usuario.html, cadastro.php, verificar_*.php, src/
-│   ├── cadastro-instituicao/    # cadastro-instituicao.html/.php, src/
+│   ├── cadastro-instituicao/    # cadastro-instituicao.html/.php, src/ (JS + verificação CNPJ)
 │   └── recuperar-senha/         # esqueciSenha.html, confirmaEmail.php, redefinir-senha.php, javascript/, styles/
 │
 ├── telas/
@@ -55,9 +57,13 @@ Spark-main/
 │   ├── evento/                  # tela-evento.php/css/js + ações de presença/avaliação
 │   ├── perfil/                  # perfil.php + src/perfil.css/js + endpoints de amizade
 │   ├── usuario/                 # área do usuário, perfil público, edição, senha, contato
-│   ├── favoritos/               # index.html + style.css
-│   ├── mapa/                    # index.php + src/{javascript,styles,assets}
+│   ├── favoritos/               # index.html + style.css (protótipo estático)
+│   ├── mapa/                    # index.php + src/{javascript,styles,assets} + deep link ?place_id=
 │   └── criar-evento/            # criar_evento.html + cadastro_evento.php + style.css
+│
+├── tests/
+│   ├── run-tests.mjs            # suíte funcional HTTP (Node.js, 127 verificações)
+│   └── README.md                # pré-requisitos, variáveis e como rodar
 │
 ├── database/
 │   ├── banco-oficial.sql        # schema + dados iniciais (fonte oficial)
@@ -66,7 +72,7 @@ Spark-main/
 │
 ├── uploads/                     # imagens de runtime (caminhos relativos à raiz do projeto)
 │   ├── .htaccess                # bloqueia execução de scripts enviados
-│   ├── avatars/                 # default_avatar.jpg, carla.jpg + uploads de avatar
+│   ├── avatars/                 # default_avatar.jpg (único avatar padrão), carla.jpg + uploads
 │   ├── categorias/              # ícones de categorias de evento
 │   ├── eventos/                 # default_event.jpg + imagens de eventos
 │   └── avaliacoes/              # criada no primeiro upload de avaliação
@@ -82,7 +88,7 @@ Spark-main/
 |---|---|---|
 | Login | `auth/login/login.php` | `processa_login.php`, `logout.php`, `style.css` |
 | Cadastro de usuário | `auth/cadastro-usuario/cadastro-usuario.html` | `cadastro.php`, `verificar_cpf/email/username.php`, `src/javascript/script.js`, `src/styles/styles.css` |
-| Cadastro de instituição | `auth/cadastro-instituicao/cadastro-instituicao.html` | `cadastro-instituicao.php`, `src/verificar_cnpj.php`, `src/javascript/script-instituicao.js` |
+| Cadastro de instituição | `auth/cadastro-instituicao/cadastro-instituicao.html` | `cadastro-instituicao.php`, `src/verificar_cnpj.php`, `src/javascript/script-instituicao.js`, CSS de `../cadastro-usuario/src/styles/styles.css` |
 | Recuperar senha | `auth/recuperar-senha/esqueciSenha.html` | `confirmaEmail.php`, `redefinir-senha.php` (fluxo simplificado, sem token por e-mail) |
 | Principal | `telas/principal/telaprincipal.php` | `telaprincipal.css`, `carregar_eventos.php`, `busca_rapida.php` |
 | Atividades | `telas/atividades/atividades.php` | `atividades.css`, `excluir-evento.php`, `avaliacoes.css` (usado por `minhas_avaliacoes.php`) |
@@ -90,10 +96,11 @@ Spark-main/
 | Perfil / amigos | `telas/perfil/perfil.php` | `src/perfil.css`, `src/perfil.js`, `buscar_usuarios.php`, `adicionar_amigo.php`, `seguir.php`, `enviar/responder_solicitacao.php` |
 | Minha conta | `telas/usuario/teladeusuario.php` | `teladeusuario.css`, `editar_perfil.php/css`, `alterar_senha.php/css`, `contato.php/css`, `minhas_avaliacoes.php`, `avaliacoes.css` |
 | Perfil público | `telas/usuario/usuario.php` | `usuario.css` |
-| Favoritos | `telas/favoritos/index.html` | `style.css` |
-| Mapas | `telas/mapa/index.php` | `src/javascript/script.js`, `park_amenities.php`, `park_reviews.php`, `salvar_evento_mapa.php`, `src/styles/style.css` |
+| Favoritos | `telas/favoritos/index.html` | `style.css` (protótipo estático; ver `MELHORIAS-PARA-CURRICULO.md`) |
+| Mapas | `telas/mapa/index.php` | `src/javascript/script.js`, `park_amenities.php`, `park_reviews.php`, `salvar_evento_mapa.php`, `src/styles/style.css`; aceita `?place_id=` |
 | Criar evento | `telas/criar-evento/criar_evento.html` | `cadastro_evento.php`, `style.css` |
 | Erro | `404.html` | inline CSS |
+| Testes | `tests/run-tests.mjs` | suíte funcional Node.js sobre HTTP + MariaDB (ver `tests/README.md`) |
 
 ---
 
@@ -282,6 +289,19 @@ Spark-main/
 - [x] Documentação atualizada: `ORGANIZACAO.md` (estrutura, mapa de telas, convenções), `_arquivo/LEIA-ME.md` (nota da Fase 12 e `.htaccess` arquivado), `database/banco-oficial.sql` (comentário de `TelaPerfils`) e `config.php` (exemplos de links).
 - [x] Verificação: **119 ativos / 11,92 MB + 89 arquivados / 17,72 MB**, PHP lint 47/47, sintaxe JS 7/7, 0 referências às pastas antigas no código ativo, requires relativos resolvidos e suíte funcional em runtime reexecutada com **127/127 verificações aprovadas**; banco restaurado ao seed e uploads de teste removidos.
 
+### Fase 13 — curadoria de portfólio e limpeza (2026-12-19)
+
+- [x] **README.md reescrito** como vitrine: badges, screenshots, funcionalidades, stack, diagrama de arquitetura, estrutura de pastas, segurança, execução local, contas demo, testes, decisões técnicas e documentação.
+- [x] Criado **`MELHORIAS-PARA-CURRICULO.md`** (backlog vivo P0–P4 com impacto/esforço/status e changelog). Regra adicionada à seção 1: atualizar sempre que houver melhoria.
+- [x] **Chave do Google Maps removida do versionamento:** `config.php` lê `SPARK_GOOGLE_MAPS_KEY` ou `config.local.php`; criado `config.local.example.php`; `telas/mapa/index.php` exibe aviso amigável quando a chave não está configurada. No ambiente local, a chave fica em `config.local.php` (ignorado pelo Git). `conexao.php` também passou a ler `SPARK_DB_PORT`.
+- [x] **Suíte funcional versionada** em `tests/run-tests.mjs` (caminhos relativos ao repositório, binário do banco, URL e `SPARK_DB_*` incluindo porta configuráveis por ambiente; fallback para clientes MySQL sem `--skip-ssl`) + `tests/README.md`; executada com **127/127 PASS**.
+- [x] **Avatar padrão único** em `uploads/avatars/default_avatar.jpg` em telas PHP, JS e mapa. Arquivados em `_arquivo/`: `assets/images/avatar_padrao.png` e `telas/mapa/src/assets/avatar.png`.
+- [x] **Link morto corrigido:** `minhas_avaliacoes.php` agora consulta `Parque.place_id` e `Avaliacao_parque.created_at`, exibe data real e envia o usuário ao mapa com `?place_id=...` (ou para o mapa sem query quando o parque não tem `place_id`); `script.js` abre o painel do parque via deep link e `park_reviews.php` passou a gravar/atualizar `Parque.place_id` ao criar ou reutilizar parques.
+- [x] **Limpeza de código:** removido bloco morto `simulatedParticipants` com `avatar1.png`/`avatar2.png` no mapa; corrigida a função de denúncia (`denunciarAvaliacao`) e removida `editarAvaliacao` sem uso em `tela-evento.js`; adicionado tratamento de erro no `fetch` de exclusão e `event` explícito no menu de avaliação.
+- [x] **CSS não carregado arquivado:** `auth/cadastro-instituicao/src/styles/styles.css` → `_arquivo/auth/cadastro-instituicao/src/styles/styles.css` (a página usa o CSS de `auth/cadastro-usuario`).
+- [x] `database/README.md` esclarecido: a instituição de exemplo do seed está em `Instituicao` vinculada ao usuário 1 e não tem login próprio (login consulta `Usuario`).
+- [x] Verificação: PHP lint 48/48, JS 8/8, 0 referências antigas, teste do aviso do mapa com/sem chave, endpoint “Minhas Avaliações” com deep link, suíte funcional 127/127 (incluindo `Parque.place_id`); banco restaurado ao seed e uploads de teste removidos.
+
 ---
 
 ## 5. O que foi arquivado
@@ -297,6 +317,7 @@ Resumo:
 | CSS/SQL antigos | `atividades.css` da raiz, `tela-evento.css` da raiz, `Banco_Oficial(2)`, `Banco-Spark.sql` |
 | Imagens sem uso | `gabiru.jpg`, `capoeira.jpg`, `show-ibirapuera.png`, `images.jpg`, categorias `.jpg`, `avatar-default.jpg` |
 | Órfãos (Fase 11) | `logo-spark.png`, `map.svg`, avatar solto em `assets/uploads`, `imagem-perfil-matheus.jpg`, `telaprincipal.js`, `splash/`, `CNAME` |
+| Curadoria (Fase 13) | `assets/images/avatar_padrao.png`, `telas/mapa/src/assets/avatar.png`, `auth/cadastro-instituicao/src/styles/styles.css` |
 
 ---
 
@@ -307,7 +328,7 @@ Resumo:
 - [x] **Abrir o projeto em um servidor com PHP/MySQL** — validado em runtime portátil PHP 8.5.13 + MariaDB 11.4.14 em 2026-12-19 (Fase 10).
 - [x] Testar o fluxo completo: `index.php` → login → principal → atividades → evento → perfil → minha conta (suíte 127/127).
 - [x] Testar cadastro de usuário e de instituição (incluindo as verificações AJAX de CPF/e-mail/username/CNPJ) e uploads de avatar/evento/avaliação.
-- [x] Revalidar a suíte funcional após a reorganização de pastas da Fase 12 (URLs em `auth/`, `telas/` e `uploads/avatars/`): **127/127 aprovadas**.
+- [x] Revalidar a suíte funcional após a reorganização de pastas (Fase 12) e a curadoria de portfólio (Fase 13): **127/127 aprovadas**.
 - [ ] Opcional: repetir a suíte funcional sob Apache/XAMPP para validar `.htaccess` e `ErrorDocument 404`.
 - [x] **Git inicializado** e baseline commitado (`2c81c0e`, ver seção 7).
 
@@ -315,16 +336,17 @@ Resumo:
 
 - [x] Trocar os `require` de `verificacao.php` e os demais includes relativos por `__DIR__` (12 requires convertidos).
 - [x] Substituir os caminhos fixos `/Spark-main/` por `BASE_URL` em `config.php` (43 referências em 20 arquivos PHP; JS/HTML ajustados).
-- [x] Chave do Google Maps centralizada em `config.php` (`GOOGLE_MAPS_API_KEY`); falta apenas restringir a chave no console do Google.
-- [x] Credenciais do banco lidas de variáveis de ambiente, com fallback local; `config.local.php` ignorado pelo git.
+- [x] Chave do Google Maps centralizada em `config.php` e fora do versionamento (`SPARK_GOOGLE_MAPS_KEY` ou `config.local.php`); falta apenas restringir a chave no console do Google.
+- [x] Credenciais do banco lidas de variáveis de ambiente (`SPARK_DB_*`, incluindo `SPARK_DB_PORT`), com fallback local; `config.local.php` ignorado pelo git.
+- [x] Suíte funcional portável versionada em `tests/run-tests.mjs` + `tests/README.md` (URL, cliente do banco e credenciais configuráveis por ambiente).
 
 ### P2 — consolidação de estrutura
 
 - [x] Reorganizar as telas em `telas/` com nomes padronizados: `principal/`, `atividades/`, `evento/`, `perfil/`, `usuario/`, `favoritos/`, `mapa/` e `criar-evento/` (Fase 12).
 - [x] Agrupar autenticação em `auth/`: `login/`, `cadastro-usuario/`, `cadastro-instituicao/`, `recuperar-senha/` e `verificacao.php` (Fase 12).
 - [ ] Avaliar unificação de `telas/usuario/` + `telas/perfil/` — mantidas separadas na Fase 12 (área do usuário e perfil social).
-- [ ] Padronizar um único avatar padrão (hoje existem `assets/images/avatar_padrao.png` e `uploads/avatars/default_avatar.jpg`).
-- [ ] Revisar `auth/cadastro-instituicao/src/styles/styles.css` (a página carrega `../cadastro-usuario/src/styles/styles.css`).
+- [x] Padronizar um único avatar padrão em `uploads/avatars/default_avatar.jpg` (Fase 13); duplicatas arquivadas em `_arquivo/`.
+- [x] Revisar `auth/cadastro-instituicao/src/styles/styles.css` (a página carrega `../cadastro-usuario/src/styles/styles.css`); CSS não utilizado arquivado na Fase 13.
 - [x] Mover CSS/JS compartilhados para `assets/css/` e `assets/js/` (`assets/css/style.css` e `assets/js/csrf.js`).
 
 ### P3 — funcionalidades e segurança
@@ -354,7 +376,7 @@ git commit -m "estado antes da proxima mudanca"
 5. Atualize a seção 4 com o que foi feito, a seção 6 com o que sobrou e a data no topo.
 6. Registre qualquer arquivamento novo em `_arquivo/LEIA-ME.md`.
 
-**Próxima tarefa sugerida:** restringir a chave do Maps no console do Google e, se quiser, repetir a suíte funcional sob Apache/XAMPP. Depois, evoluir a recuperação de senha para token por e-mail, unificar o avatar padrão e revisar o CSS não carregado de `auth/cadastro-instituicao/src/styles/`.
+**Próxima tarefa sugerida:** restringir a chave do Maps no console do Google e, se quiser, repetir a suíte funcional sob Apache/XAMPP. Depois, seguir o backlog priorizado em `MELHORIAS-PARA-CURRICULO.md`: demo pública, CI, Docker e licença (P0/P1); favoritos, token por e-mail e denúncias (P2).
 
 ---
 
@@ -364,10 +386,10 @@ git commit -m "estado antes da proxima mudanca"
 - **Autenticação:** `auth/<fluxo>/` (`login/`, `cadastro-usuario/`, `cadastro-instituicao/`, `recuperar-senha/`) e guard de sessão em `auth/verificacao.php`.
 - **Arquivos de tela:** `<nome>.php`, `<nome>.css`, `<nome>.js` dentro da própria pasta.
 - **Endpoints/actions:** verbos claros (`confirmar_presenca.php`, `excluir-evento.php`).
-- **Configuração:** `config.php` (constantes como `BASE_URL`) e `conexao.php` (banco) na raiz; as telas não devem duplicar credenciais.
+- **Configuração:** `config.php` (constantes como `BASE_URL`, chave do Maps via ambiente ou `config.local.php`) e `conexao.php` (banco via `SPARK_DB_*`) na raiz; as telas não devem duplicar credenciais.
 - **Banco:** `database/` para schema e seeds; nunca duplicar SQL dentro de pastas de formulário.
-- **Assets:** CSS global em `assets/css/`, JS compartilhado em `assets/js/`, imagens fixas em `assets/images/`; uploads de runtime em `uploads/{avatars,categorias,eventos,avaliacoes}/`, com caminhos gravados no banco relativos à raiz (`uploads/...`).
-- **Descarte:** sempre `_arquivo/` com o caminho original preservado.
+- **Assets:** CSS global em `assets/css/`, JS compartilhado em `assets/js/`; imagens próprias de cada tela junto à tela; uploads de runtime em `uploads/{avatars,categorias,eventos,avaliacoes}/`, com avatar padrão em `uploads/avatars/default_avatar.jpg` e caminhos gravados no banco relativos à raiz (`uploads/...`).
+- **Descarte:** sempre `_arquivo/` com o caminho original preservado e registro em `_arquivo/LEIA-ME.md`.
 - **Includes:** preferir `require_once __DIR__ . '/...'` a caminhos relativos ao diretório de trabalho, ajustando a profundidade (`../../` em `auth/` e `telas/`, `../../../` nos endpoints do mapa).
 
 ---
@@ -377,15 +399,16 @@ git commit -m "estado antes da proxima mudanca"
 **Contar arquivos ativos e arquivados**
 
 ```powershell
-(Get-ChildItem -Recurse -File | Where-Object { $_.FullName -notmatch '\\_arquivo\\' }).Count
+(Get-ChildItem -Recurse -File -Force |
+  Where-Object { $_.FullName -notmatch '\\_arquivo\\|\\\.git\\' -and $_.Name -ne 'config.local.php' }).Count
 (Get-ChildItem '_arquivo' -Recurse -File).Count
 ```
 
 **Procurar duplicatas exatas na área ativa**
 
 ```powershell
-Get-ChildItem -Recurse -File |
-  Where-Object { $_.FullName -notmatch '\\_arquivo\\' } |
+Get-ChildItem -Recurse -File -Force |
+  Where-Object { $_.FullName -notmatch '\\_arquivo\\|\\\.git\\' -and $_.Name -ne 'config.local.php' } |
   Get-FileHash -Algorithm MD5 |
   Group-Object Hash |
   Where-Object Count -gt 1
@@ -420,8 +443,15 @@ Get-ChildItem -Recurse -Include *.php,*.html,*.js -File |
 
 ```powershell
 Get-ChildItem -Recurse -Filter *.php -File |
-  Where-Object { $_.FullName -notmatch '\\_arquivo\\' } |
+  Where-Object { $_.FullName -notmatch '\\_arquivo\\|\\\.git\\' -and $_.Name -ne 'config.local.php' } |
   ForEach-Object { php -l $_.FullName }
+```
+
+**Validar sintaxe JavaScript e rodar a suíte funcional** (com PHP + banco ativos)
+
+```powershell
+node --check tests/run-tests.mjs
+node tests/run-tests.mjs
 ```
 
 ---
@@ -443,3 +473,4 @@ Get-ChildItem -Recurse -Filter *.php -File |
 | 2026-12-19 | Validação em runtime | PHP 8.5.13 + MariaDB 11.4.14; suíte funcional 127/127; corrigidos tabela `Amizades`, `Parque.place_id`, CNPJ (normalização/opcional) e robustez de amizades/avatar; banco restaurado ao seed. |
 | 2026-12-19 | Limpeza de órfãos | 9 arquivos sem referência arquivados (0,71 MB) preservando caminhos: logo PNG, map.svg, avatar solto, foto `matheus`, `telaprincipal.js`, pasta `splash/` e `CNAME`; ativos: 120 / 11,91 MB. |
 | 2026-12-19 | Reorganização de pastas | Estrutura em `auth/` + `telas/*` + `assets/css/`; `assets/uploads/` unificado em `uploads/avatars/`; requires/links/JS/uploads/docs atualizados; lint 47/47, JS 7/7, runtime 127/127; ativos: 119 / 11,92 MB. |
+| 2026-12-19 | Curadoria de portfólio (Fase 13) | README de portfólio e `MELHORIAS-PARA-CURRICULO.md`; chave do Maps fora do Git via `config.local.php`/ambiente e aviso no mapa; suíte portável em `tests/` (127/127); avatar padrão unificado; deep link de parque por `place_id` persistido em `park_reviews`; código morto removido; CSS órfão e imagens arquivados; ativos: 120 / 11,95 MB. |

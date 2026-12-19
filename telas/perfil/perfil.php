@@ -27,7 +27,7 @@ $stmt->bind_param("i", $meuId);
 $stmt->execute();
 $res = $stmt->get_result();
 while ($row = $res->fetch_assoc()) {
-    $row['avatar'] = !empty($row['avatar_path']) ? $url_base . $row['avatar_path'] : $url_base . 'assets/images/avatar_padrao.png';
+    $row['avatar'] = !empty($row['avatar_path']) ? $url_base . $row['avatar_path'] : $url_base . 'uploads/avatars/default_avatar.jpg';
     $row['status_seguir'] = 'seguindo';
     $listaSeguindo[] = $row;
 }
@@ -48,7 +48,7 @@ $stmt->bind_param("ii", $meuId, $meuId);
 $stmt->execute();
 $res = $stmt->get_result();
 while ($row = $res->fetch_assoc()) {
-    $row['avatar'] = !empty($row['avatar_path']) ? $url_base . $row['avatar_path'] : $url_base . 'assets/images/avatar_padrao.png';
+    $row['avatar'] = !empty($row['avatar_path']) ? $url_base . $row['avatar_path'] : $url_base . 'uploads/avatars/default_avatar.jpg';
     $row['status_seguir'] = ($row['sigo_de_volta'] > 0) ? 'seguindo' : 'nao_seguindo';
     $listaSeguidores[] = $row;
 }
@@ -77,7 +77,7 @@ while ($row = $res->fetch_assoc()) {
     // Avatar do Criador
     $row['avatar_criador_url'] = !empty($row['avatar_criador']) 
         ? $url_base . $row['avatar_criador'] 
-        : $url_base . 'assets/images/avatar_padrao.png';
+        : $url_base . 'uploads/avatars/default_avatar.jpg';
         
     // Imagem do Evento (Tenta usar a do banco, se não tiver, usa a padrão)
     // Se a imagem do banco estiver quebrada, o JS vai corrigir via onerror
@@ -230,7 +230,7 @@ $jsonEventos = json_encode($listaEventosAmigos);
 
              item.innerHTML = `
                  <div class="feed-card-header">
-                    <img src="${evt.avatar_criador_url}" class="feed-avatar" alt="Avatar" onerror="this.src='${urlBase}assets/images/avatar_padrao.png'">
+                    <img src="${evt.avatar_criador_url}" class="feed-avatar" alt="Avatar" onerror="this.src='${urlBase}uploads/avatars/default_avatar.jpg'">
                     <div class="feed-user-info">
                         <span class="feed-user-name">${evt.nome_criador}</span>
                         <span class="feed-username">@${evt.username_criador || 'usuario'}</span>
@@ -276,7 +276,7 @@ $jsonEventos = json_encode($listaEventosAmigos);
         item.className = 'friend-item';
         item.innerHTML = `
           <div class="friend-content-left" onclick="verPerfil(${idUsuario})">
-            <img class="friend-avatar" src="${u.avatar}" alt="${u.nome}" onerror="this.src='${urlBase}assets/images/avatar_padrao.png'">
+            <img class="friend-avatar" src="${u.avatar}" alt="${u.nome}" onerror="this.src='${urlBase}uploads/avatars/default_avatar.jpg'">
             <div>
                 <span class="friend-name">${u.nome}</span>
                 <span class="username-small">@${u.username || 'usuario'}</span>

@@ -23,6 +23,7 @@ $sql = "
         ae.comentario,
         ae.data_avaliacao as data,
         ae.imagem_path,
+        NULL as place_id,
         e.nome as titulo,
         e.idEvento as id_referencia
      FROM Avaliacao_evento ae
@@ -34,8 +35,9 @@ $sql = "
         ap.idAvaliacao,
         ap.nota,
         ap.comentario,
-        NULL as data,
+        ap.created_at as data,
         NULL as imagem_path,
+        p.place_id as place_id,
         p.nome as titulo,
         p.idParque as id_referencia
      FROM Avaliacao_parque ap
@@ -135,8 +137,8 @@ function renderizarEstrelas($nota) {
     <?php if (count($avaliacoes) > 0): ?>
         <div class="reviews-list">
             <?php foreach ($avaliacoes as $av): ?>
-                <!-- ALTERAÇÃO AQUI: Passamos também o ID da Avaliação -->
-                <div class="review-card" onclick="irParaPagina('<?php echo $av['tipo']; ?>', <?php echo $av['id_referencia']; ?>, <?php echo $av['idAvaliacao']; ?>)">
+                <!-- Passa tipo, id de referência, id da avaliação e place_id (para deep link no mapa) -->
+                <div class="review-card" onclick="irParaPagina('<?php echo $av['tipo']; ?>', <?php echo (int) $av['id_referencia']; ?>, <?php echo (int) $av['idAvaliacao']; ?>, '<?php echo htmlspecialchars((string) ($av['place_id'] ?? ''), ENT_QUOTES); ?>')">
                     <div class="review-header">
                         <div class="review-info">
                             <span class="type-badge <?php echo $av['tipo']; ?>">
@@ -184,14 +186,16 @@ function renderizarEstrelas($nota) {
     }
     
     // FUNÇÃO DE REDIRECIONAMENTO COM ID ESPECÍFICO
-    function irParaPagina(tipo, idReferencia, idAvaliacao) {
+    function irParaPagina(tipo, idReferencia, idAvaliacao, placeId) {
         // Cria a âncora específica para aquela avaliação
-        const ancora = `#avaliacao-${idAvaliacao}`; 
+        const ancora = `#avaliacao-${idAvaliacao}`;
         
         if (tipo === 'evento') {
             window.location.href = `../evento/tela-evento.php?id=${idReferencia}${ancora}`;
         } else if (tipo === 'parque') {
-            window.location.href = `../tela-parques/parque.php?id=${idReferencia}${ancora}`;
+            // O mapa abre o painel do parque quando recebe place_id
+            const query = placeId ? `?place_id=${encodeURIComponent(placeId)}` : '';
+            window.location.href = `../mapa/index.php${query}`;
         }
     }
   </script>

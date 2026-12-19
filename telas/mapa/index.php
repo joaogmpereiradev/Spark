@@ -1,4 +1,7 @@
-<?php require_once __DIR__ . '/../../config.php'; ?>
+<?php
+require_once __DIR__ . '/../../config.php';
+$spark_maps_configured = GOOGLE_MAPS_API_KEY !== '';
+?>
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
@@ -15,6 +18,12 @@
 <body>
 
 <div id="map"></div>
+
+<?php if (!$spark_maps_configured): ?>
+<div role="alert" style="position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 200; background: #fff3cd; color: #664d03; border: 1px solid #ffecb5; padding: 10px 16px; border-radius: 8px; max-width: 90%; font-size: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.15);">
+  Google Maps não configurado. Defina <code>SPARK_GOOGLE_MAPS_KEY</code> no ambiente ou crie <code>config.local.php</code> a partir de <code>config.local.example.php</code>.
+</div>
+<?php endif; ?>
 
 <div class="search-and-filter-container">
   <div class="w-full flex gap-2 items-center">
@@ -82,11 +91,13 @@
 
 <script src="../../assets/js/csrf.js"></script>
 <script type="module" src="src/javascript/script.js"></script>
+<?php if ($spark_maps_configured): ?>
 <script
   src="https://maps.googleapis.com/maps/api/js?key=<?php echo urlencode(GOOGLE_MAPS_API_KEY); ?>&libraries=places&callback=initMap"
   async
   defer>
-  </script>
+</script>
+<?php endif; ?>
 </body>
 
 

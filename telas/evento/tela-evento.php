@@ -163,12 +163,12 @@ $data_inicio_evento_js = date('c', $data_inicio_ts);
             <?php if ($resultado_participantes->num_rows > 0): ?>
                 <div class="participants-list">
                     <?php while($participante = $resultado_participantes->fetch_assoc()): 
-                        $avatar_participante = !empty($participante['avatar_path']) ? $participante['avatar_path'] : 'assets/images/avatar_padrao.png';
+                        $avatar_participante = !empty($participante['avatar_path']) ? $participante['avatar_path'] : 'uploads/avatars/default_avatar.jpg';
                     ?>
                         <img src="<?php echo $url_base; ?><?php echo htmlspecialchars($avatar_participante); ?>" 
                              title="<?php echo htmlspecialchars($participante['nome']); ?> (@<?php echo htmlspecialchars($participante['username']); ?>)"
                              class="participant-avatar"
-                             onerror="this.onerror=null;this.src='<?php echo $url_base; ?>assets/images/avatar_padrao.png';">
+                             onerror="this.onerror=null;this.src='<?php echo $url_base; ?>uploads/avatars/default_avatar.jpg';">
                     <?php endwhile; ?>
                 </div>
             <?php else: ?>
@@ -180,14 +180,14 @@ $data_inicio_evento_js = date('c', $data_inicio_ts);
             <h2>Avaliações sobre o Evento</h2>
             <?php if ($resultado_avaliacoes && $resultado_avaliacoes->num_rows > 0): ?>
                 <?php while($avaliacao = $resultado_avaliacoes->fetch_assoc()): 
-                    $avatar_avaliacao = !empty($avaliacao['avatar_path']) ? $avaliacao['avatar_path'] : 'assets/images/avatar_padrao.png';
+                    $avatar_avaliacao = !empty($avaliacao['avatar_path']) ? $avaliacao['avatar_path'] : 'uploads/avatars/default_avatar.jpg';
                     $isMinhaAvaliacao = ($avaliacao['idUsuario'] == $idUsuarioLogado);
                 ?>
                 <div class="review-card" id="avaliacao-<?php echo $avaliacao['idAvaliacao']; ?>">
                     <img src="<?php echo $url_base; ?><?php echo htmlspecialchars($avatar_avaliacao); ?>" 
                          alt="avatar" 
                          class="avatar"
-                         onerror="this.onerror=null;this.src='<?php echo $url_base; ?>assets/images/avatar_padrao.png';">
+                         onerror="this.onerror=null;this.src='<?php echo $url_base; ?>uploads/avatars/default_avatar.jpg';">
                     
                     <div class="review-content">
                         <div class="review-header">
@@ -197,12 +197,11 @@ $data_inicio_evento_js = date('c', $data_inicio_ts);
                             </h3>
                             
                             <div class="review-menu-container">
-                                <button class="menu-dots-btn" onclick="toggleReviewMenu(this)">
+                                <button class="menu-dots-btn" onclick="toggleReviewMenu(this, event)">
                                     <i class="fa-solid fa-ellipsis-vertical"></i>
                                 </button>
                                 <div class="review-dropdown">
                                     <?php if ($isMinhaAvaliacao): ?>
-                                        <!-- REMOVIDO O EDITAR, FICANDO APENAS EXCLUIR -->
                                         <a href="#" class="text-danger" onclick="excluirAvaliacao(<?php echo $avaliacao['idAvaliacao']; ?>); return false;">
                                             <i class="fa-solid fa-trash"></i> Excluir
                                         </a>

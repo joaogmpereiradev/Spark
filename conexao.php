@@ -8,14 +8,16 @@ $servername = getenv('SPARK_DB_HOST');
 $username = getenv('SPARK_DB_USER');
 $password = getenv('SPARK_DB_PASS');
 $dbname = getenv('SPARK_DB_NAME');
+$port_env = getenv('SPARK_DB_PORT');
 
 $servername = ($servername !== false && $servername !== '') ? $servername : 'localhost';
 $username = ($username !== false && $username !== '') ? $username : 'root';
 $password = ($password !== false) ? $password : '';
 $dbname = ($dbname !== false && $dbname !== '') ? $dbname : 'Spark';
+$port = ($port_env !== false && $port_env !== '') ? (int) $port_env : 3306;
 
 // Cria a conexão
-$conn = new mysqli($servername, $username, $password, $dbname);
+$conn = new mysqli($servername, $username, $password, $dbname, $port);
 
 // Verifica a conexão
 if ($conn->connect_error) {

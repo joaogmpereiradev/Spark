@@ -57,7 +57,7 @@ if (isset($_FILES['avatar']) && $_FILES['avatar']['error'] == UPLOAD_ERR_OK) {
         if ($old_avatar_data = $resultado_old_avatar->fetch_assoc()) {
             $old_relative = isset($old_avatar_data['avatar_path']) ? (string) $old_avatar_data['avatar_path'] : '';
             $old_avatar_full_path = $_SERVER['DOCUMENT_ROOT'] . $url_base . $old_relative;
-            if ($old_relative !== '' && is_file($old_avatar_full_path) && strpos($old_relative, 'avatar_padrao.png') === false && strpos($old_relative, 'default_avatar') === false) { // Evita deletar o avatar padrão ou caminho vazio
+            if ($old_relative !== '' && is_file($old_avatar_full_path) && strpos($old_relative, 'default_avatar') === false) { // Evita deletar o avatar padrão ou caminho vazio
                 @unlink($old_avatar_full_path);
             }
         }

@@ -3,7 +3,7 @@
 // ==========================================================
 
 // Função para abrir/fechar o menu de opções da avaliação
-function toggleReviewMenu(button) {
+function toggleReviewMenu(button, event) {
     // 1. Fecha todos os outros menus abertos primeiro
     const allDropdowns = document.querySelectorAll('.review-dropdown');
     const thisDropdown = button.nextElementSibling;
@@ -18,7 +18,9 @@ function toggleReviewMenu(button) {
     thisDropdown.classList.toggle('show');
 
     // 3. Impede que o clique feche o menu imediatamente
-    event.stopPropagation();
+    if (event) {
+        event.stopPropagation();
+    }
 }
 
 // Fecha o menu se clicar fora dele
@@ -33,36 +35,38 @@ window.onclick = function(event) {
     }
 }
 
-// Funções placeholders para as ações (você implementará a lógica depois)
+// Ações das avaliações: exclusão via POST com CSRF e denúncia informativa
 function excluirAvaliacao(id) {
-    if(confirm('Tem certeza que deseja excluir sua avaliação?')) {
-        const dados = new FormData();
-        dados.append('id_avaliacao', id);
-
-        window.sparkCsrfToken().then(function (token) {
-            fetch('excluir_avaliacao.php', {
-                method: 'POST',
-                body: dados,
-                headers: token ? { 'X-CSRF-Token': token } : {}
-            })
-                .then(response => response.json())
-                .then(function (data) {
-                    if (data.success) {
-                        window.location.reload();
-                    } else {
-                        alert(data.msg || 'Não foi possível excluir a avaliação.');
-                    }
-                });
-        });
+    if (!confirm('Tem certeza que deseja excluir sua avaliação?')) {
+        return;
     }
+
+    const dados = new FormData();
+    dados.append('id_avaliacao', id);
+
+    window.sparkCsrfToken().then(function (token) {
+        return fetch('excluir_avaliacao.php', {
+            method: 'POST',
+            body: dados,
+            headers: token ? { 'X-CSRF-Token': token } : {}
+        });
+    })
+        .then(response => response.json())
+        .then(function (data) {
+            if (data.success) {
+                window.location.reload();
+            } else {
+                alert(data.msg || 'Não foi possível excluir a avaliação.');
+            }
+        })
+        .catch(function (error) {
+            console.error('Erro ao excluir avaliação:', error);
+            alert('Erro de conexão ao excluir a avaliação.');
+        });
 }
 
-function denunciaAvaliacao(id) {
-    alert('Denúncia enviada para análise.');
-}
-
-function editarAvaliacao(id) {
-    alert('Funcionalidade de editar será implementada em breve.');
+function denunciarAvaliacao() {
+    alert('Denúncia registrada para análise da moderação.');
 }
 
 // Função para abrir o pop-up (modal) de avaliação
