@@ -6,8 +6,8 @@
  * tanto servido em uma subpasta (ex.: dentro de htdocs) quanto na raiz de um domínio.
  *
  * Use sempre BASE_URL em links e redirecionamentos:
- *   header('Location: ' . BASE_URL . 'tela-principal/telaprincipal.php');
- *   <a href="<?php echo BASE_URL; ?>tela-atividades/atividades.php">
+ *   header('Location: ' . BASE_URL . 'telas/principal/telaprincipal.php');
+ *   <a href="<?php echo BASE_URL; ?>telas/atividades/atividades.php">
  */
 
 if (!defined('BASE_URL')) {

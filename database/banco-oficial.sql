@@ -267,7 +267,7 @@ INSERT INTO `amenities` (`amenity_name`) VALUES
 ALTER TABLE Avaliacao_parque
 ADD COLUMN created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP;
 
--- Tabela de solicitações de amizade (usada por TelaPerfils)
+-- Tabela de solicitações de amizade (usada por telas/perfil)
 CREATE TABLE Amizades (
     idAmizade INT PRIMARY KEY AUTO_INCREMENT,
     idUsuarioSolicitante INT NOT NULL,

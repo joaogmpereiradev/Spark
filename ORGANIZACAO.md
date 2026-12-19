@@ -5,16 +5,16 @@
 > devem começar por aqui.
 >
 > **Última atualização:** 2026-12-19
-> **Estado:** Fase 11 concluída — limpeza de arquivos órfãos (9 arquivos / 0,71 MB) e atualização do arquivo morto.
+> **Estado:** Fase 12 concluída — reorganização de pastas em `auth/`, `telas/` e `assets/css/`, com uploads unificados em `uploads/`.
 > **Versão original inventariada:** 193 arquivos / 29,57 MB
-> **Estado atual:** 120 arquivos ativos / 11,91 MB + 88 arquivos arquivados / 17,72 MB em `_arquivo/`
+> **Estado atual:** 119 arquivos ativos / 11,92 MB + 89 arquivos arquivados / 17,72 MB em `_arquivo/`
 
 ---
 
 ## 1. Regras desta organização
 
 1. **Nada é apagado sem registro.** Arquivos removidos da área ativa vão para `_arquivo/`, mantendo o caminho original.
-2. **Uma fonte de verdade por recurso.** Banco oficial em `database/banco-oficial.sql`; conexão oficial em `conexao.php`; estilo global em `style.css`.
+2. **Uma fonte de verdade por recurso.** Banco oficial em `database/banco-oficial.sql`; conexão oficial em `conexao.php`; estilo global em `assets/css/style.css`.
 3. **A pasta `_arquivo/` não faz parte da aplicação.** Ela está bloqueada por `.htaccess` e não deve ser referenciada por nenhum código.
 4. **Links internos usam `BASE_URL`.** A constante é definida em `config.php` por detecção automática; não use caminhos fixos como `/Spark-main/`.
 5. **Antes de renomear ou mover algo, procure referências** com os comandos da seção 9.
@@ -32,39 +32,44 @@ Spark-main/
 ├── csrf.php                     # funções de proteção CSRF
 ├── csrf-token.php               # entrega o token CSRF para o JavaScript
 ├── upload.php                   # validação compartilhada de uploads
-├── style.css                    # estilo global compartilhado
 ├── 404.html                     # página de erro canônica
 ├── .htaccess                    # cabeçalhos de segurança (Apache)
 ├── README.md
+├── ORGANIZACAO.md
 │
 ├── assets/
+│   ├── css/style.css            # estilo global compartilhado
 │   ├── images/                  # avatar padrão
-│   ├── js/csrf.js               # injeta o token CSRF nos formulários POST
-│   └── uploads/                 # .htaccess + avatares criados no upload
+│   └── js/csrf.js               # injeta o token CSRF nos formulários POST
+│
+├── auth/
+│   ├── verificacao.php          # guard de sessão (require nas telas privadas)
+│   ├── login/                   # login.php, processa_login.php, logout.php, style.css
+│   ├── cadastro-usuario/        # cadastro-usuario.html, cadastro.php, verificar_*.php, src/
+│   ├── cadastro-instituicao/    # cadastro-instituicao.html/.php, src/
+│   └── recuperar-senha/         # esqueciSenha.html, confirmaEmail.php, redefinir-senha.php, javascript/, styles/
+│
+├── telas/
+│   ├── principal/               # telaprincipal.php/css + carregar_eventos.php + busca_rapida.php
+│   ├── atividades/              # atividades.php/css + avaliacoes.css + excluir-evento.php
+│   ├── evento/                  # tela-evento.php/css/js + ações de presença/avaliação
+│   ├── perfil/                  # perfil.php + src/perfil.css/js + endpoints de amizade
+│   ├── usuario/                 # área do usuário, perfil público, edição, senha, contato
+│   ├── favoritos/               # index.html + style.css
+│   ├── mapa/                    # index.php + src/{javascript,styles,assets}
+│   └── criar-evento/            # criar_evento.html + cadastro_evento.php + style.css
 │
 ├── database/
-│   └── banco-oficial.sql        # schema + dados iniciais (fonte oficial)
+│   ├── banco-oficial.sql        # schema + dados iniciais (fonte oficial)
+│   ├── README.md
+│   └── seeds/                   # dados de teste opcionais
 │
-├── formulario-cadastro-login/
-│   ├── verificacao.php          # guard de sessão (require nas telas privadas)
-│   ├── formulario-login/        # login.php, processa_login.php, logout.php, style.css
-│   └── formulario-cadastro-instituicao/
-│       ├── cadastro-instituicao.html/.php
-│       └── src/                 # verificar_cnpj.php, script-instituicao.js, styles
-│
-├── formulario-cadastro-usuario/ # cadastro-usuario.html, cadastro.php, verificar_*.php, src/
-│
-├── esqueciSenha/                # esqueciSenha.html, confirmaEmail.php, redefinir-senha.php
-│
-├── tela-principal/              # telaprincipal.php/css + carregar_eventos.php + busca_rapida.php
-├── tela-atividades/             # atividades.php/css + avaliacoes.css + excluir-evento.php
-├── tela-evento/                 # tela-evento.php/css/js + ações de presença/avaliação
-├── TelaPerfils/                 # perfil.php + src/perfil.css/js + endpoints de amizade
-├── teladeusuario/               # área do usuário, perfil público, edição, senha, contato
-├── telaFavoritos/               # index.html + style.css
-├── telas-mapas/                 # index.php + src/{javascript,styles,assets}
-├── cadastro-evento/             # criar_evento.html + cadastro_evento.php + style.css
-├── uploads/                     # imagens de runtime (categorias, avatares, eventos)
+├── uploads/                     # imagens de runtime (caminhos relativos à raiz do projeto)
+│   ├── .htaccess                # bloqueia execução de scripts enviados
+│   ├── avatars/                 # default_avatar.jpg, carla.jpg + uploads de avatar
+│   ├── categorias/              # ícones de categorias de evento
+│   ├── eventos/                 # default_event.jpg + imagens de eventos
+│   └── avaliacoes/              # criada no primeiro upload de avaliação
 │
 └── _arquivo/                    # material fora da área ativa (ver _arquivo/LEIA-ME.md)
 ```
@@ -75,19 +80,19 @@ Spark-main/
 
 | Tela | Entrada | Arquivos de apoio |
 |---|---|---|
-| Login | `formulario-cadastro-login/formulario-login/login.php` | `processa_login.php`, `logout.php`, `style.css` |
-| Cadastro de usuário | `formulario-cadastro-usuario/cadastro-usuario.html` | `cadastro.php`, `verificar_cpf/email/username.php`, `src/javascript/script.js`, `src/styles/styles.css` |
-| Cadastro de instituição | `formulario-cadastro-login/formulario-cadastro-instituicao/cadastro-instituicao.html` | `cadastro-instituicao.php`, `src/verificar_cnpj.php`, `src/javascript/script-instituicao.js` |
-| Recuperar senha | `esqueciSenha/esqueciSenha.html` | `confirmaEmail.php`, `redefinir-senha.php` (fluxo simplificado, sem token por e-mail) |
-| Principal | `tela-principal/telaprincipal.php` | `telaprincipal.css`, `carregar_eventos.php`, `busca_rapida.php` |
-| Atividades | `tela-atividades/atividades.php` | `atividades.css`, `excluir-evento.php`, `avaliacoes.css` (usado por `minhas_avaliacoes.php`) |
-| Evento | `tela-evento/tela-evento.php` | `tela-evento.css/js`, `confirmar_presenca.php`, `avaliar_evento.php`, `excluir_avaliacao.php`, `iniciar_evento.php` |
-| Perfil / amigos | `TelaPerfils/perfil.php` | `src/perfil.css`, `src/perfil.js`, `buscar_usuarios.php`, `adicionar_amigo.php`, `seguir.php`, `enviar/responder_solicitacao.php` |
-| Minha conta | `teladeusuario/teladeusuario.php` | `teladeusuario.css`, `editar_perfil.php/css`, `alterar_senha.php/css`, `contato.php/css`, `minhas_avaliacoes.php`, `avaliacoes.css` |
-| Perfil público | `teladeusuario/usuario.php` | `usuario.css` |
-| Favoritos | `telaFavoritos/index.html` | `style.css` |
-| Mapas | `telas-mapas/index.php` | `src/javascript/script.js`, `park_amenities.php`, `park_reviews.php`, `salvar_evento_mapa.php`, `src/styles/style.css` |
-| Criar evento | `cadastro-evento/criar_evento.html` | `cadastro_evento.php`, `style.css` |
+| Login | `auth/login/login.php` | `processa_login.php`, `logout.php`, `style.css` |
+| Cadastro de usuário | `auth/cadastro-usuario/cadastro-usuario.html` | `cadastro.php`, `verificar_cpf/email/username.php`, `src/javascript/script.js`, `src/styles/styles.css` |
+| Cadastro de instituição | `auth/cadastro-instituicao/cadastro-instituicao.html` | `cadastro-instituicao.php`, `src/verificar_cnpj.php`, `src/javascript/script-instituicao.js` |
+| Recuperar senha | `auth/recuperar-senha/esqueciSenha.html` | `confirmaEmail.php`, `redefinir-senha.php` (fluxo simplificado, sem token por e-mail) |
+| Principal | `telas/principal/telaprincipal.php` | `telaprincipal.css`, `carregar_eventos.php`, `busca_rapida.php` |
+| Atividades | `telas/atividades/atividades.php` | `atividades.css`, `excluir-evento.php`, `avaliacoes.css` (usado por `minhas_avaliacoes.php`) |
+| Evento | `telas/evento/tela-evento.php` | `tela-evento.css/js`, `confirmar_presenca.php`, `avaliar_evento.php`, `excluir_avaliacao.php`, `iniciar_evento.php` |
+| Perfil / amigos | `telas/perfil/perfil.php` | `src/perfil.css`, `src/perfil.js`, `buscar_usuarios.php`, `adicionar_amigo.php`, `seguir.php`, `enviar/responder_solicitacao.php` |
+| Minha conta | `telas/usuario/teladeusuario.php` | `teladeusuario.css`, `editar_perfil.php/css`, `alterar_senha.php/css`, `contato.php/css`, `minhas_avaliacoes.php`, `avaliacoes.css` |
+| Perfil público | `telas/usuario/usuario.php` | `usuario.css` |
+| Favoritos | `telas/favoritos/index.html` | `style.css` |
+| Mapas | `telas/mapa/index.php` | `src/javascript/script.js`, `park_amenities.php`, `park_reviews.php`, `salvar_evento_mapa.php`, `src/styles/style.css` |
+| Criar evento | `telas/criar-evento/criar_evento.html` | `cadastro_evento.php`, `style.css` |
 | Erro | `404.html` | inline CSS |
 
 ---
@@ -265,6 +270,18 @@ Spark-main/
 - [x] Verificação: **120 ativos / 11,91 MB**, **88 arquivados / 17,72 MB**, 0 duplicatas exatas na área ativa, PHP lint 47/47 e sintaxe JS validada.
 - [x] `_arquivo/LEIA-ME.md` e `README.md` atualizados (splash removida da lista de funcionalidades).
 
+### Fase 12 — reorganização de pastas (2026-12-19)
+
+- [x] Estrutura aprovada aplicada com `git mv` (histórico preservado):
+  - `style.css` → `assets/css/style.css`.
+  - Autenticação em `auth/`: `verificacao.php`, `login/`, `cadastro-usuario/`, `cadastro-instituicao/` e `recuperar-senha/`.
+  - Telas em `telas/`: `principal/`, `atividades/`, `evento/`, `perfil/`, `usuario/`, `favoritos/`, `mapa/` e `criar-evento/`.
+- [x] `assets/uploads/` eliminado; uploads unificados em `uploads/` (avatares em `uploads/avatars/`, coerente com os caminhos `uploads/...` já gravados no banco). `assets/uploads/.htaccess` arquivado em `_arquivo/assets/uploads/.htaccess`; o bloqueio ativo é `uploads/.htaccess`.
+- [x] Referências atualizadas em 53 arquivos (200 substituições) e ajustes finais nos endpoints do mapa: requires via `__DIR__` (`../../` em `auth/` e `telas/`; `../../../../` em `telas/mapa/src/javascript/`), links, redirecionamentos, formulários, endpoints JS, CSS e uploads (`processar_edicao_perfil.php` grava `uploads/avatars/`).
+- [x] JS ajustado: `perfil.js` e `telas/mapa/src/javascript/script.js` reconhecem as novas pastas na base URL; `park_reviews.php` deixou de prefixar o antigo `formulario-cadastro-login/` em `user_photo`.
+- [x] Documentação atualizada: `ORGANIZACAO.md` (estrutura, mapa de telas, convenções), `_arquivo/LEIA-ME.md` (nota da Fase 12 e `.htaccess` arquivado), `database/banco-oficial.sql` (comentário de `TelaPerfils`) e `config.php` (exemplos de links).
+- [x] Verificação: **119 ativos / 11,92 MB + 89 arquivados / 17,72 MB**, PHP lint 47/47, sintaxe JS 7/7, 0 referências às pastas antigas no código ativo, requires relativos resolvidos e suíte funcional em runtime reexecutada com **127/127 verificações aprovadas**; banco restaurado ao seed e uploads de teste removidos.
+
 ---
 
 ## 5. O que foi arquivado
@@ -290,6 +307,7 @@ Resumo:
 - [x] **Abrir o projeto em um servidor com PHP/MySQL** — validado em runtime portátil PHP 8.5.13 + MariaDB 11.4.14 em 2026-12-19 (Fase 10).
 - [x] Testar o fluxo completo: `index.php` → login → principal → atividades → evento → perfil → minha conta (suíte 127/127).
 - [x] Testar cadastro de usuário e de instituição (incluindo as verificações AJAX de CPF/e-mail/username/CNPJ) e uploads de avatar/evento/avaliação.
+- [x] Revalidar a suíte funcional após a reorganização de pastas da Fase 12 (URLs em `auth/`, `telas/` e `uploads/avatars/`): **127/127 aprovadas**.
 - [ ] Opcional: repetir a suíte funcional sob Apache/XAMPP para validar `.htaccess` e `ErrorDocument 404`.
 - [x] **Git inicializado** e baseline commitado (`2c81c0e`, ver seção 7).
 
@@ -302,12 +320,12 @@ Resumo:
 
 ### P2 — consolidação de estrutura
 
-- [ ] Padronizar nomes das pastas: `TelaPerfils` → `tela-perfil`, `teladeusuario` → `tela-usuario`, `telaFavoritos` → `tela-favoritos`, `telas-mapas` → `tela-mapas`, `esqueciSenha` → `recuperar-senha`.
-- [ ] Agrupar autenticação em uma pasta `auth/` (login, cadastro de usuário, cadastro de instituição, recuperação de senha).
-- [ ] Avaliar unificação de `teladeusuario/` + `TelaPerfils/` (área do usuário e perfil social).
+- [x] Reorganizar as telas em `telas/` com nomes padronizados: `principal/`, `atividades/`, `evento/`, `perfil/`, `usuario/`, `favoritos/`, `mapa/` e `criar-evento/` (Fase 12).
+- [x] Agrupar autenticação em `auth/`: `login/`, `cadastro-usuario/`, `cadastro-instituicao/`, `recuperar-senha/` e `verificacao.php` (Fase 12).
+- [ ] Avaliar unificação de `telas/usuario/` + `telas/perfil/` — mantidas separadas na Fase 12 (área do usuário e perfil social).
 - [ ] Padronizar um único avatar padrão (hoje existem `assets/images/avatar_padrao.png` e `uploads/avatars/default_avatar.jpg`).
-- [ ] Revisar `formulario-cadastro-login/formulario-cadastro-instituicao/src/styles/styles.css` (aparentemente não é carregado pela página).
-- [ ] Mover CSS/JS compartilhados para `assets/css/` e `assets/js/` somente depois de padronizar os caminhos.
+- [ ] Revisar `auth/cadastro-instituicao/src/styles/styles.css` (a página carrega `../cadastro-usuario/src/styles/styles.css`).
+- [x] Mover CSS/JS compartilhados para `assets/css/` e `assets/js/` (`assets/css/style.css` e `assets/js/csrf.js`).
 
 ### P3 — funcionalidades e segurança
 
@@ -336,20 +354,21 @@ git commit -m "estado antes da proxima mudanca"
 5. Atualize a seção 4 com o que foi feito, a seção 6 com o que sobrou e a data no topo.
 6. Registre qualquer arquivamento novo em `_arquivo/LEIA-ME.md`.
 
-**Próxima tarefa sugerida:** restringir a chave do Maps no console do Google e, se quiser, repetir a suíte funcional sob Apache/XAMPP. Depois, evoluir a recuperação de senha para token por e-mail e iniciar a consolidação de pastas da seção 6 (P2).
+**Próxima tarefa sugerida:** restringir a chave do Maps no console do Google e, se quiser, repetir a suíte funcional sob Apache/XAMPP. Depois, evoluir a recuperação de senha para token por e-mail, unificar o avatar padrão e revisar o CSS não carregado de `auth/cadastro-instituicao/src/styles/`.
 
 ---
 
 ## 8. Convenções propostas
 
-- **Pastas de tela:** `tela-<nome>` em minúsculas e kebab-case.
+- **Pastas de tela:** `telas/<nome>` em minúsculas e kebab-case (ex.: `telas/principal/`, `telas/criar-evento/`).
+- **Autenticação:** `auth/<fluxo>/` (`login/`, `cadastro-usuario/`, `cadastro-instituicao/`, `recuperar-senha/`) e guard de sessão em `auth/verificacao.php`.
 - **Arquivos de tela:** `<nome>.php`, `<nome>.css`, `<nome>.js` dentro da própria pasta.
 - **Endpoints/actions:** verbos claros (`confirmar_presenca.php`, `excluir-evento.php`).
 - **Configuração:** `config.php` (constantes como `BASE_URL`) e `conexao.php` (banco) na raiz; as telas não devem duplicar credenciais.
 - **Banco:** `database/` para schema e seeds; nunca duplicar SQL dentro de pastas de formulário.
-- **Assets:** imagens fixas em `assets/images/`; uploads de runtime em `uploads/{avatars,categorias,eventos,avaliacoes}/`.
+- **Assets:** CSS global em `assets/css/`, JS compartilhado em `assets/js/`, imagens fixas em `assets/images/`; uploads de runtime em `uploads/{avatars,categorias,eventos,avaliacoes}/`, com caminhos gravados no banco relativos à raiz (`uploads/...`).
 - **Descarte:** sempre `_arquivo/` com o caminho original preservado.
-- **Includes:** preferir `require_once __DIR__ . '/...'` a caminhos relativos ao diretório de trabalho.
+- **Includes:** preferir `require_once __DIR__ . '/...'` a caminhos relativos ao diretório de trabalho, ajustando a profundidade (`../../` em `auth/` e `telas/`, `../../../` nos endpoints do mapa).
 
 ---
 
@@ -423,3 +442,4 @@ Get-ChildItem -Recurse -Filter *.php -File |
 | 2026-12-10 | Endurecimento | `.htaccess` bloqueia scripts nos uploads e adiciona cabeçalhos de segurança. |
 | 2026-12-19 | Validação em runtime | PHP 8.5.13 + MariaDB 11.4.14; suíte funcional 127/127; corrigidos tabela `Amizades`, `Parque.place_id`, CNPJ (normalização/opcional) e robustez de amizades/avatar; banco restaurado ao seed. |
 | 2026-12-19 | Limpeza de órfãos | 9 arquivos sem referência arquivados (0,71 MB) preservando caminhos: logo PNG, map.svg, avatar solto, foto `matheus`, `telaprincipal.js`, pasta `splash/` e `CNAME`; ativos: 120 / 11,91 MB. |
+| 2026-12-19 | Reorganização de pastas | Estrutura em `auth/` + `telas/*` + `assets/css/`; `assets/uploads/` unificado em `uploads/avatars/`; requires/links/JS/uploads/docs atualizados; lint 47/47, JS 7/7, runtime 127/127; ativos: 119 / 11,92 MB. |
