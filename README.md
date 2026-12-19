@@ -35,7 +35,6 @@ Este projeto foi criado com foco em responsividade e usabilidade, aplicando boas
 
 ## 🚀 Funcionalidades Principais
 
-- Tela de splash de carregamento  
 - Cadastro de usuário e eventos  
 - Tela de login e recuperação de senha  
 - Listagem de atividades e eventos  

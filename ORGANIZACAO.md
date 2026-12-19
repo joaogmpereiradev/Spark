@@ -5,9 +5,9 @@
 > devem começar por aqui.
 >
 > **Última atualização:** 2026-12-19
-> **Estado:** Fase 10 concluída — validação funcional em runtime (127/127 testes) e correções de esquema/amizades/CNPJ.
+> **Estado:** Fase 11 concluída — limpeza de arquivos órfãos (9 arquivos / 0,71 MB) e atualização do arquivo morto.
 > **Versão original inventariada:** 193 arquivos / 29,57 MB
-> **Estado atual:** 129 arquivos ativos / 12,62 MB + 79 arquivos arquivados / 17,01 MB em `_arquivo/`
+> **Estado atual:** 120 arquivos ativos / 11,91 MB + 88 arquivos arquivados / 17,72 MB em `_arquivo/`
 
 ---
 
@@ -36,12 +36,11 @@ Spark-main/
 ├── 404.html                     # página de erro canônica
 ├── .htaccess                    # cabeçalhos de segurança (Apache)
 ├── README.md
-├── CNAME
 │
 ├── assets/
-│   ├── images/                  # avatar padrão, logo e mapa SVG
+│   ├── images/                  # avatar padrão
 │   ├── js/csrf.js               # injeta o token CSRF nos formulários POST
-│   └── uploads/avatars/         # avatares enviados por usuários
+│   └── uploads/                 # .htaccess + avatares criados no upload
 │
 ├── database/
 │   └── banco-oficial.sql        # schema + dados iniciais (fonte oficial)
@@ -57,8 +56,7 @@ Spark-main/
 │
 ├── esqueciSenha/                # esqueciSenha.html, confirmaEmail.php, redefinir-senha.php
 │
-├── splash/                      # tela-de-carregamento.html + logo + estilo
-├── tela-principal/              # telaprincipal.php/css/js + carregar_eventos.php + busca_rapida.php
+├── tela-principal/              # telaprincipal.php/css + carregar_eventos.php + busca_rapida.php
 ├── tela-atividades/             # atividades.php/css + avaliacoes.css + excluir-evento.php
 ├── tela-evento/                 # tela-evento.php/css/js + ações de presença/avaliação
 ├── TelaPerfils/                 # perfil.php + src/perfil.css/js + endpoints de amizade
@@ -81,8 +79,7 @@ Spark-main/
 | Cadastro de usuário | `formulario-cadastro-usuario/cadastro-usuario.html` | `cadastro.php`, `verificar_cpf/email/username.php`, `src/javascript/script.js`, `src/styles/styles.css` |
 | Cadastro de instituição | `formulario-cadastro-login/formulario-cadastro-instituicao/cadastro-instituicao.html` | `cadastro-instituicao.php`, `src/verificar_cnpj.php`, `src/javascript/script-instituicao.js` |
 | Recuperar senha | `esqueciSenha/esqueciSenha.html` | `confirmaEmail.php`, `redefinir-senha.php` (fluxo simplificado, sem token por e-mail) |
-| Splash | `splash/tela-de-carregamento.html` | `sparklogo.svg`, `style.css` |
-| Principal | `tela-principal/telaprincipal.php` | `telaprincipal.css/js`, `carregar_eventos.php`, `busca_rapida.php` |
+| Principal | `tela-principal/telaprincipal.php` | `telaprincipal.css`, `carregar_eventos.php`, `busca_rapida.php` |
 | Atividades | `tela-atividades/atividades.php` | `atividades.css`, `excluir-evento.php`, `avaliacoes.css` (usado por `minhas_avaliacoes.php`) |
 | Evento | `tela-evento/tela-evento.php` | `tela-evento.css/js`, `confirmar_presenca.php`, `avaliar_evento.php`, `excluir_avaliacao.php`, `iniciar_evento.php` |
 | Perfil / amigos | `TelaPerfils/perfil.php` | `src/perfil.css`, `src/perfil.js`, `buscar_usuarios.php`, `adicionar_amigo.php`, `seguir.php`, `enviar/responder_solicitacao.php` |
@@ -253,6 +250,21 @@ Spark-main/
 - [x] Verificação final: lint PHP em todos os arquivos ativos (0 erros); banco restaurado ao seed oficial e uploads de teste removidos.
 - [ ] **Validação manual pendente:** restringir a chave do Google Maps no console; opcionalmente repetir a suíte sob Apache/XAMPP (o `.htaccess` só é exercitado no Apache).
 
+### Fase 11 — limpeza de arquivos órfãos (2026-12-19)
+
+- [x] Auditoria de referências em todo o código ativo (PHP, HTML, JS, CSS, SQL, `.htaccess`) e documentação.
+- [x] Arquivados 9 arquivos sem uso (0,71 MB), preservando o caminho original em `_arquivo/`:
+  - `assets/images/logo-spark.png` e `assets/images/map.svg` — nenhuma referência no código.
+  - `assets/uploads/avatars/avatar_68da9888cad5c.png` — avatar solto, sem registro no código/banco.
+  - `teladeusuario/imagem-perfil-matheus.jpg` — sem referência (cópia já estava em `_arquivo/assets-nao-usados/`).
+  - `tela-principal/telaprincipal.js` — nunca carregado; a tela usa script inline.
+  - `splash/` (`tela-de-carregamento.html`, `style.css`, `sparklogo.svg`) — tela sem link de entrada e JS quebrado (`conteudo` inexistente).
+  - `CNAME` — continha `spark.github` (domínio inválido), sem uso.
+- [x] Removidas pastas vazias `splash/` e `assets/uploads/avatars/`; o upload de avatar recria a pasta (`processar_edicao_perfil.php` já faz `mkdir`).
+- [x] Mantidos `database/seeds/` e os uploads referenciados por eles (`carla.jpg`, `evento_fotografia.jpg`), o `404.html` (ligado ao `ErrorDocument` comentado no `.htaccess`) e os `.htaccess` de segurança.
+- [x] Verificação: **120 ativos / 11,91 MB**, **88 arquivados / 17,72 MB**, 0 duplicatas exatas na área ativa, PHP lint 47/47 e sintaxe JS validada.
+- [x] `_arquivo/LEIA-ME.md` e `README.md` atualizados (splash removida da lista de funcionalidades).
+
 ---
 
 ## 5. O que foi arquivado
@@ -267,6 +279,7 @@ Resumo:
 | Telas antigas | `tela-carregamento/`, `tela-de-erro/`, `perfil.html`, `telaPerfils.html`, `login.html`, `dashboard.html`, `cadastroEventoInst/` |
 | CSS/SQL antigos | `atividades.css` da raiz, `tela-evento.css` da raiz, `Banco_Oficial(2)`, `Banco-Spark.sql` |
 | Imagens sem uso | `gabiru.jpg`, `capoeira.jpg`, `show-ibirapuera.png`, `images.jpg`, categorias `.jpg`, `avatar-default.jpg` |
+| Órfãos (Fase 11) | `logo-spark.png`, `map.svg`, avatar solto em `assets/uploads`, `imagem-perfil-matheus.jpg`, `telaprincipal.js`, `splash/`, `CNAME` |
 
 ---
 
@@ -409,3 +422,4 @@ Get-ChildItem -Recurse -Filter *.php -File |
 | 2026-12-10 | Seeds | Senhas de exemplo em hash bcrypt e credenciais documentadas em `database/README.md`. |
 | 2026-12-10 | Endurecimento | `.htaccess` bloqueia scripts nos uploads e adiciona cabeçalhos de segurança. |
 | 2026-12-19 | Validação em runtime | PHP 8.5.13 + MariaDB 11.4.14; suíte funcional 127/127; corrigidos tabela `Amizades`, `Parque.place_id`, CNPJ (normalização/opcional) e robustez de amizades/avatar; banco restaurado ao seed. |
+| 2026-12-19 | Limpeza de órfãos | 9 arquivos sem referência arquivados (0,71 MB) preservando caminhos: logo PNG, map.svg, avatar solto, foto `matheus`, `telaprincipal.js`, pasta `splash/` e `CNAME`; ativos: 120 / 11,91 MB. |
