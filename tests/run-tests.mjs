@@ -149,6 +149,8 @@ console.log('\n=== 1. Anônimo / login / CSRF ===');
 const sA = new Sess('A');
 let r = await sA.req('GET', '/');
 check('index anônimo redireciona para login', r.status === 302 && r.location.includes('auth/login/login.php'), `${r.status} ${r.location}`);
+r = await sA.req('GET', '/telas/favoritos/index.php');
+check('favoritos anônimo redireciona para login', r.status === 302 && r.location.includes('auth/login/login.php'), `${r.status} ${r.location}`);
 
 r = await sA.req('GET', '/auth/login/login.php');
 const tokLogin = sA.tokenFromHtml(r.text);
@@ -203,7 +205,7 @@ const pages = [
   '/telas/usuario/contato.php',
   '/telas/usuario/minhas_avaliacoes.php',
   '/telas/usuario/usuario.php?id=2',
-  '/telas/favoritos/index.html',
+  '/telas/favoritos/index.php',
   '/telas/mapa/index.php',
   '/telas/criar-evento/criar_evento.html',
   '/auth/cadastro-usuario/cadastro-usuario.html',
@@ -703,9 +705,66 @@ j = parseJson(r.text);
 check('park_reviews GET retorna avaliação criada', r.status === 200 && j.success === true && Number(j.count) === 1 && j.reviews && j.reviews[0] && Number(j.reviews[0].rating) === 4, `status=${r.status} body=${r.text.slice(0, 300)}`);
 
 // ============================================================================
-// 9. Logout e proteção de rotas
+// 9. Favoritos de parques
 // ============================================================================
-console.log('\n=== 9. Logout / proteção de rotas ===');
+console.log('\n=== 9. Favoritos ===');
+const FAV_PLACE_ID = `place_fav_${STAMP}`;
+const FAV_NOME = `Parque Favorito ${STAMP}`;
+const FAV_ENDERECO = `Rua Favorita ${STAMP}`;
+const sAnonFav = new Sess('AnonFav');
+r = await sAnonFav.req('GET', `/telas/favoritos/api.php?action=status&place_id=${FAV_PLACE_ID}`);
+j = parseJson(r.text);
+check('favoritos status anônimo -> logged_in false', r.status === 200 && j.success === true && j.logged_in === false && j.is_favorite === false, `status=${r.status} body=${r.text.slice(0, 200)}`);
+const tokAnonFav = await sAnonFav.token();
+r = await sAnonFav.req('POST', '/telas/favoritos/api.php', {
+  form: { csrf_token: tokAnonFav, action: 'add', place_id: FAV_PLACE_ID, nome: FAV_NOME },
+});
+j = parseJson(r.text);
+check('favoritos POST anônimo -> negado', r.status === 200 && j.success === false && sql(`SELECT COUNT(*) FROM Spark.Favoritos WHERE place_id='${FAV_PLACE_ID}'`) === '0', `status=${r.status} body=${r.text.slice(0, 200)}`);
+
+r = await sU.req('POST', '/telas/favoritos/api.php', {
+  form: { action: 'toggle', place_id: FAV_PLACE_ID, nome: FAV_NOME, endereco: FAV_ENDERECO },
+});
+check('favoritos POST sem token -> 403', r.status === 403, `${r.status}`);
+r = await sU.req('POST', '/telas/favoritos/api.php', {
+  form: { csrf_token: tokU, action: 'toggle', place_id: FAV_PLACE_ID, nome: FAV_NOME, endereco: FAV_ENDERECO },
+});
+j = parseJson(r.text);
+check('favoritos toggle adiciona -> sucesso', r.status === 200 && j.success === true && j.favorito === true && sql(`SELECT COUNT(*) FROM Spark.Favoritos WHERE idUsuario=${TEST_USER_ID} AND place_id='${FAV_PLACE_ID}'`) === '1', `status=${r.status} body=${r.text.slice(0, 220)}`);
+
+r = await sU.req('GET', `/telas/favoritos/api.php?action=status&place_id=${FAV_PLACE_ID}`);
+j = parseJson(r.text);
+check('favoritos status logado -> is_favorite true', r.status === 200 && j.success === true && j.logged_in === true && j.is_favorite === true, `status=${r.status} body=${r.text.slice(0, 200)}`);
+r = await s2.req('GET', `/telas/favoritos/api.php?action=status&place_id=${FAV_PLACE_ID}`);
+j = parseJson(r.text);
+check('favoritos isolados por usuário -> outro usuário não vê', r.status === 200 && j.success === true && j.is_favorite === false, `status=${r.status} body=${r.text.slice(0, 200)}`);
+r = await sU.req('GET', '/telas/favoritos/api.php?action=list');
+j = parseJson(r.text);
+check('favoritos lista -> contém parque salvo', r.status === 200 && j.success === true && Number(j.total) >= 1 && Array.isArray(j.favoritos) && j.favoritos.some(f => f.place_id === FAV_PLACE_ID && f.nome === FAV_NOME), `status=${r.status} body=${r.text.slice(0, 280)}`);
+r = await sU.req('GET', '/telas/favoritos/index.php');
+const favErrs = findPhpErrors(r.text);
+check('tela favoritos renderiza parque e deep link do mapa', r.status === 200 && favErrs.length === 0 && r.text.includes(FAV_NOME) && r.text.includes(`telas/mapa/index.php?place_id=${FAV_PLACE_ID}`), `status=${r.status} errs=${favErrs.join(' | ')}`);
+
+r = await sU.req('POST', '/telas/favoritos/api.php', {
+  form: { csrf_token: tokU, action: 'remove', place_id: FAV_PLACE_ID },
+});
+j = parseJson(r.text);
+check('favoritos remove explícito -> sucesso', r.status === 200 && j.success === true && j.favorito === false && sql(`SELECT COUNT(*) FROM Spark.Favoritos WHERE idUsuario=${TEST_USER_ID} AND place_id='${FAV_PLACE_ID}'`) === '0', `status=${r.status} body=${r.text.slice(0, 200)}`);
+r = await sU.req('POST', '/telas/favoritos/api.php', {
+  form: { csrf_token: tokU, action: 'toggle', place_id: FAV_PLACE_ID, nome: FAV_NOME, endereco: FAV_ENDERECO },
+});
+j = parseJson(r.text);
+check('favoritos toggle adiciona novamente -> sucesso', r.status === 200 && j.success === true && j.favorito === true && sql(`SELECT COUNT(*) FROM Spark.Favoritos WHERE idUsuario=${TEST_USER_ID} AND place_id='${FAV_PLACE_ID}'`) === '1', `status=${r.status} body=${r.text.slice(0, 200)}`);
+r = await sU.req('POST', '/telas/favoritos/api.php', {
+  form: { csrf_token: tokU, action: 'toggle', place_id: FAV_PLACE_ID, nome: FAV_NOME, endereco: FAV_ENDERECO },
+});
+j = parseJson(r.text);
+check('favoritos toggle remove -> sucesso', r.status === 200 && j.success === true && j.favorito === false && sql(`SELECT COUNT(*) FROM Spark.Favoritos WHERE idUsuario=${TEST_USER_ID} AND place_id='${FAV_PLACE_ID}'`) === '0', `status=${r.status} body=${r.text.slice(0, 200)}`);
+
+// ============================================================================
+// 10. Logout e proteção de rotas
+// ============================================================================
+console.log('\n=== 10. Logout / proteção de rotas ===');
 const sOut = new Sess('Logout');
 await login(sOut, TEST_EMAIL, TEST_PASS3);
 r = await sOut.req('GET', '/auth/login/logout.php');

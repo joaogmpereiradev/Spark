@@ -89,6 +89,15 @@ $logout_url = $url_base . 'auth/login/logout.php';
 <i class="angle fa-solid fa-angle-right"></i>
 </div>
 </a>
+<a href="../favoritos/index.php">
+<div class="settings-item">
+<div class="item-content">
+<i class="fa-solid fa-bookmark icon-circle"></i>
+<span>Meus Parques Favoritos</span>
+</div>
+<i class="angle fa-solid fa-angle-right"></i>
+</div>
+</a>
 
 <div class="settings-divisor" ></div>
 

@@ -5,9 +5,9 @@
 > devem começar por aqui.
 >
 > **Última atualização:** 2026-12-19
-> **Estado:** Fase 13 concluída — curadoria de portfólio (README, backlog `MELHORIAS-PARA-CURRICULO.md`, testes versionados em `tests/`, avatar padrão único e limpeza de código/assets).
+> **Estado:** Fase 14 concluída — favoritos full-stack (tabela, API com CSRF, tela autenticada e botão no mapa), verificações estáticas (`npm run check`), CI em GitHub Actions e `CHANGELOG.md`.
 > **Versão original inventariada:** 193 arquivos / 29,57 MB
-> **Estado atual:** 120 arquivos ativos / ~11,95 MB + 92 arquivos arquivados / ~17,76 MB em `_arquivo/`
+> **Estado atual:** 126 arquivos ativos / ~11,99 MB + 93 arquivos arquivados / ~17,76 MB em `_arquivo/`
 
 ---
 
@@ -39,6 +39,10 @@ Spark-main/
 ├── README.md
 ├── ORGANIZACAO.md
 ├── MELHORIAS-PARA-CURRICULO.md  # backlog vivo de portfólio/evolução
+├── CHANGELOG.md                  # histórico resumido de mudanças (Keep a Changelog)
+├── package.json                  # scripts npm run check / npm test
+├── scripts/check.mjs             # lint PHP, sintaxe JS, links Markdown e guarda de chaves
+├── .github/workflows/ci.yml      # CI (GitHub Actions): check + suíte funcional em MariaDB
 │
 ├── assets/
 │   ├── css/style.css            # estilo global compartilhado
@@ -57,12 +61,12 @@ Spark-main/
 │   ├── evento/                  # tela-evento.php/css/js + ações de presença/avaliação
 │   ├── perfil/                  # perfil.php + src/perfil.css/js + endpoints de amizade
 │   ├── usuario/                 # área do usuário, perfil público, edição, senha, contato
-│   ├── favoritos/               # index.html + style.css (protótipo estático)
+│   ├── favoritos/               # index.php + api.php (JSON/CSRF) + favoritos.js + style.css
 │   ├── mapa/                    # index.php + src/{javascript,styles,assets} + deep link ?place_id=
 │   └── criar-evento/            # criar_evento.html + cadastro_evento.php + style.css
 │
 ├── tests/
-│   ├── run-tests.mjs            # suíte funcional HTTP (Node.js, 127 verificações)
+│   ├── run-tests.mjs            # suíte funcional HTTP (Node.js, 139 verificações)
 │   └── README.md                # pré-requisitos, variáveis e como rodar
 │
 ├── database/
@@ -96,7 +100,7 @@ Spark-main/
 | Perfil / amigos | `telas/perfil/perfil.php` | `src/perfil.css`, `src/perfil.js`, `buscar_usuarios.php`, `adicionar_amigo.php`, `seguir.php`, `enviar/responder_solicitacao.php` |
 | Minha conta | `telas/usuario/teladeusuario.php` | `teladeusuario.css`, `editar_perfil.php/css`, `alterar_senha.php/css`, `contato.php/css`, `minhas_avaliacoes.php`, `avaliacoes.css` |
 | Perfil público | `telas/usuario/usuario.php` | `usuario.css` |
-| Favoritos | `telas/favoritos/index.html` | `style.css` (protótipo estático; ver `MELHORIAS-PARA-CURRICULO.md`) |
+| Favoritos | `telas/favoritos/index.php` | `api.php` (JSON + CSRF), `favoritos.js` (busca/remoção), `style.css`; botão de favoritar no painel de `telas/mapa/index.php` |
 | Mapas | `telas/mapa/index.php` | `src/javascript/script.js`, `park_amenities.php`, `park_reviews.php`, `salvar_evento_mapa.php`, `src/styles/style.css`; aceita `?place_id=` |
 | Criar evento | `telas/criar-evento/criar_evento.html` | `cadastro_evento.php`, `style.css` |
 | Erro | `404.html` | inline CSS |
@@ -302,6 +306,17 @@ Spark-main/
 - [x] `database/README.md` esclarecido: a instituição de exemplo do seed está em `Instituicao` vinculada ao usuário 1 e não tem login próprio (login consulta `Usuario`).
 - [x] Verificação: PHP lint 48/48, JS 8/8, 0 referências antigas, teste do aviso do mapa com/sem chave, endpoint “Minhas Avaliações” com deep link, suíte funcional 127/127 (incluindo `Parque.place_id`); banco restaurado ao seed e uploads de teste removidos.
 
+### Fase 14 — favoritos, qualidade e CI (2026-12-19)
+
+- [x] **Favoritos full-stack:** tabela `Favoritos` adicionada a `database/banco-oficial.sql` (`idFavorito`, `idUsuario`, `place_id`, `nome`, `endereco`, `created_at`, chave única por usuário/parque e FK em cascata); API JSON em `telas/favoritos/api.php` com ações GET `status`/`list` e POST `toggle`/`add`/`remove`, validação de entrada, prepared statements, CSRF e isolamento por `idUsuario`.
+- [x] **Tela “Meus Favoritos”** autenticada em `telas/favoritos/index.php`, com contagem, busca client-side e remoção via API/CSRF em `favoritos.js`, estado vazio, fallback sem resultados e deep link `telas/mapa/index.php?place_id=...`; `style.css` evoluído (cards, estado vazio, status e acessibilidade).
+- [x] **Mapa:** `showDetailsPane` consulta o status do favorito e renderiza botão de favoritar/remover no painel; POST via `sparkCsrfHeaders`; usuário anônimo é orientado a entrar. Estilos adicionados em `telas/mapa/src/styles/style.css`.
+- [x] **Navegação e protótipo:** links de `telas/usuario/editar_perfil.php` e `telas/usuario/teladeusuario.php` atualizados para `telas/favoritos/index.php`; protótipo estático `telas/favoritos/index.html` arquivado em `_arquivo/telas/favoritos/index.html` e registrado em `_arquivo/LEIA-ME.md`.
+- [x] **Qualidade local e CI:** criados `package.json` (`npm run check` / `npm test`), `scripts/check.mjs` (lint PHP, sintaxe JS/MJS, links relativos de Markdown e guarda contra chave `AIza...` versionada), `.github/workflows/ci.yml` (PHP 8.4, Node 20, MariaDB, importação do seed, check e suíte) e `CHANGELOG.md`.
+- [x] **Testes:** `tests/run-tests.mjs` ampliado de 127 para **139 verificações** (status anônimo/logado, POST anônimo bloqueado, CSRF 403, ciclo toggle/add/remove, duplicidade, isolamento entre usuários, listagem, renderização da tela com deep link e redirecionamento de página protegida).
+- [x] **Validação:** `npm run check` com PHP lint 50/50, sintaxe JS 10/10, links de Markdown 6/6 e guarda de chaves OK; suíte **139/139 PASS** em runtime real (PHP 8.5.13 + MariaDB 11.4.14); banco restaurado ao seed oficial (13 tabelas, 0 favoritos), uploads de teste removidos e servidores locais encerrados.
+- [x] **Documentação:** `README.md`, `tests/README.md`, `database/README.md`, `MELHORIAS-PARA-CURRICULO.md`, `CHANGELOG.md`, `_arquivo/LEIA-ME.md` e este guia atualizados.
+
 ---
 
 ## 5. O que foi arquivado
@@ -318,6 +333,7 @@ Resumo:
 | Imagens sem uso | `gabiru.jpg`, `capoeira.jpg`, `show-ibirapuera.png`, `images.jpg`, categorias `.jpg`, `avatar-default.jpg` |
 | Órfãos (Fase 11) | `logo-spark.png`, `map.svg`, avatar solto em `assets/uploads`, `imagem-perfil-matheus.jpg`, `telaprincipal.js`, `splash/`, `CNAME` |
 | Curadoria (Fase 13) | `assets/images/avatar_padrao.png`, `telas/mapa/src/assets/avatar.png`, `auth/cadastro-instituicao/src/styles/styles.css` |
+| Favoritos (Fase 14) | `telas/favoritos/index.html` (protótipo estático substituído por `index.php`) |
 
 ---
 
@@ -328,7 +344,7 @@ Resumo:
 - [x] **Abrir o projeto em um servidor com PHP/MySQL** — validado em runtime portátil PHP 8.5.13 + MariaDB 11.4.14 em 2026-12-19 (Fase 10).
 - [x] Testar o fluxo completo: `index.php` → login → principal → atividades → evento → perfil → minha conta (suíte 127/127).
 - [x] Testar cadastro de usuário e de instituição (incluindo as verificações AJAX de CPF/e-mail/username/CNPJ) e uploads de avatar/evento/avaliação.
-- [x] Revalidar a suíte funcional após a reorganização de pastas (Fase 12) e a curadoria de portfólio (Fase 13): **127/127 aprovadas**.
+- [x] Revalidar a suíte funcional após a reorganização de pastas (Fase 12) e a curadoria de portfólio (Fase 13): **127/127 aprovadas**; após a Fase 14 (favoritos, qualidade e CI): **139/139 aprovadas**.
 - [ ] Opcional: repetir a suíte funcional sob Apache/XAMPP para validar `.htaccess` e `ErrorDocument 404`.
 - [x] **Git inicializado** e baseline commitado (`2c81c0e`, ver seção 7).
 
@@ -356,6 +372,7 @@ Resumo:
 - [x] Revisar consultas: `real_escape_string` eliminado; buscas e listagens usam prepared statements.
 - [x] **Proteção CSRF** aplicada em formulários e endpoints de escrita; `excluir-evento.php` não aceita mais GET.
 - [x] Seeds com senhas em hash bcrypt (`database/banco-oficial.sql`) e credenciais de demonstração documentadas.
+- [x] Favoritos de parques full-stack: tabela `Favoritos`, API JSON com CSRF e isolamento por usuário, tela autenticada com busca/deep link e botão no painel do mapa (Fase 14).
 - [x] `404.html` criado (renomeado de `pagina-erro.html`); exemplo de `ErrorDocument 404` comentado no `.htaccess` — descomente e ajuste o caminho conforme a publicação.
 
 ---
@@ -454,6 +471,12 @@ node --check tests/run-tests.mjs
 node tests/run-tests.mjs
 ```
 
+**Verificações estáticas locais** (PHP lint, sintaxe JS/MJS, links Markdown e guarda de chaves)
+
+```powershell
+npm run check
+```
+
 ---
 
 ## 10. Histórico de sessões
@@ -474,3 +497,4 @@ node tests/run-tests.mjs
 | 2026-12-19 | Limpeza de órfãos | 9 arquivos sem referência arquivados (0,71 MB) preservando caminhos: logo PNG, map.svg, avatar solto, foto `matheus`, `telaprincipal.js`, pasta `splash/` e `CNAME`; ativos: 120 / 11,91 MB. |
 | 2026-12-19 | Reorganização de pastas | Estrutura em `auth/` + `telas/*` + `assets/css/`; `assets/uploads/` unificado em `uploads/avatars/`; requires/links/JS/uploads/docs atualizados; lint 47/47, JS 7/7, runtime 127/127; ativos: 119 / 11,92 MB. |
 | 2026-12-19 | Curadoria de portfólio (Fase 13) | README de portfólio e `MELHORIAS-PARA-CURRICULO.md`; chave do Maps fora do Git via `config.local.php`/ambiente e aviso no mapa; suíte portável em `tests/` (127/127); avatar padrão unificado; deep link de parque por `place_id` persistido em `park_reviews`; código morto removido; CSS órfão e imagens arquivados; ativos: 120 / 11,95 MB. |
+| 2026-12-19 | Favoritos, qualidade e CI (Fase 14) | Tabela `Favoritos` e API JSON com CSRF; tela “Meus Favoritos” com busca, remoção e deep link; botão de favoritar no painel do mapa; protótipo `index.html` arquivado em `_arquivo/`; `npm run check` (50/50 PHP, 10/10 JS, 6/6 docs), CI, `CHANGELOG.md` e suíte 139/139; ativos: 126 / 11,99 MB + 93 arquivados / 17,76 MB. |

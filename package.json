@@ -1,0 +1,13 @@
+{
+  "name": "spark",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Aplicação web full-stack para descobrir parques, organizar eventos e conectar pessoas.",
+  "scripts": {
+    "check": "node scripts/check.mjs",
+    "test": "node tests/run-tests.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

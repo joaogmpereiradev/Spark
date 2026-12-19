@@ -278,3 +278,15 @@ CREATE TABLE Amizades (
     FOREIGN KEY (idUsuarioSolicitante) REFERENCES Usuario (idUsuario) ON DELETE CASCADE,
     FOREIGN KEY (idUsuarioRecebedor) REFERENCES Usuario (idUsuario) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Tabela de parques favoritos (usada pelo mapa e pela tela de favoritos)
+CREATE TABLE Favoritos (
+    idFavorito INT PRIMARY KEY AUTO_INCREMENT,
+    idUsuario INT NOT NULL,
+    place_id VARCHAR(255) NOT NULL,
+    nome VARCHAR(255) NOT NULL,
+    endereco VARCHAR(500) NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY unique_favorito (idUsuario, place_id),
+    FOREIGN KEY (idUsuario) REFERENCES Usuario (idUsuario) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

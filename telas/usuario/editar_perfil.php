@@ -105,7 +105,7 @@ $processar_edicao_url = $url_base . 'telas/usuario/processar_edicao_perfil.php';
         <button class="nav-btn" onclick="window.location.href='<?php echo $url_base; ?>telas/principal/telaprincipal.php'">
             <i class="fa-solid fa-house"></i>
         </button>
-        <button class="nav-btn" onclick="window.location.href='<?php echo $url_base; ?>telas/favoritos/index.html'">
+        <button class="nav-btn" onclick="window.location.href='<?php echo $url_base; ?>telas/favoritos/index.php'">
             <i class="fa-solid fa-star"></i>
         </button>
         <button class="nav-btn active">

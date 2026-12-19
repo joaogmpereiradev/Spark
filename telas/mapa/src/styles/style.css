@@ -306,6 +306,55 @@ box-sizing: border-box;
   padding: 15px;
 }
 
+.park-title-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+
+.park-title-row h1 {
+  flex: 1;
+  margin: 0;
+}
+
+.favorite-toggle-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  padding: 8px 12px;
+  border: 1px solid #5ED925;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #2e5a12;
+  font-size: 0.8em;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.favorite-toggle-button.active {
+  background: #5ED925;
+  color: #ffffff;
+}
+
+.favorite-toggle-button:hover,
+.favorite-toggle-button:focus-visible {
+  background: #eafbe2;
+}
+
+.favorite-toggle-button.active:hover,
+.favorite-toggle-button.active:focus-visible {
+  background: #4fc41c;
+}
+
+.favorite-toggle-button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
 /* Estilos de iconografia e títulos */
 .park-info-line {
   display: flex;

@@ -46,6 +46,7 @@ const PLACEHOLDER_AVATAR_URL = `${SPARK_BASE_URL}uploads/avatars/default_avatar.
 
 const SAVE_EVENT_URL = `${SPARK_BASE_URL}telas/mapa/src/javascript/salvar_evento_mapa.php`;
 const PARK_REVIEWS_URL = `${SPARK_BASE_URL}telas/mapa/src/javascript/park_reviews.php`; // NOVO ENDPOINT
+const FAVORITES_API_URL = `${SPARK_BASE_URL}telas/favoritos/api.php`;
 
 /**
  * Cabeçalho CSRF para as requisições POST da página.
@@ -780,8 +781,9 @@ function showDetailsPane(placeId, title) {
             // A renderização do painel de detalhes agora só ocorre DEPOIS que a contagem é carregada
             Promise.all([
                 fetchAmenityCounts(placeId),
-                fetchParkReviews(placeId)
-            ]).then(([counts, reviews]) => {
+                fetchParkReviews(placeId),
+                fetchFavoriteStatus(placeId)
+            ]).then(([counts, reviews, favoriteStatus]) => {
 
                 const realAbout = place.editorial_summary ?
                     place.editorial_summary.overview :
@@ -874,6 +876,19 @@ function showDetailsPane(placeId, title) {
 
 
                 // --- INJEÇÃO DO CONTEÚDO HTML (content) ---
+                const favorite = favoriteStatus || { logged_in: false, is_favorite: false };
+                window.currentParkFavoriteLoggedIn = favorite.logged_in === true;
+                window.currentParkFavorite = favorite.is_favorite === true;
+                const favoriteButtonHtml = `
+                    <button id="favorite-park-button-${placeId}" type="button"
+                        class="favorite-toggle-button${favorite.is_favorite ? ' active' : ''}"
+                        aria-pressed="${favorite.is_favorite ? 'true' : 'false'}"
+                        title="${favorite.is_favorite ? 'Remover dos favoritos' : 'Salvar nos favoritos'}">
+                        <i class="fa-${favorite.is_favorite ? 'solid' : 'regular'} fa-star"></i>
+                        <span>${favorite.is_favorite ? 'Favoritado' : 'Favoritar'}</span>
+                    </button>
+                `;
+
                 const content = `
                 <div class="details-header" style="text-align: center;">
                 <h2>Detalhes do parque</h2>
@@ -887,7 +902,10 @@ function showDetailsPane(placeId, title) {
                 </button>
                 </div>
                 <div class="park-content">
-                <h1 class="text-xl font-bold text-gray-800 mb-2">${place.name || title}</h1>
+                <div class="park-title-row">
+                    <h1 class="text-xl font-bold text-gray-800 mb-2">${place.name || title}</h1>
+                    ${favoriteButtonHtml}
+                </div>
                 <p class="text-sm text-gray-500 mb-4">${currentParkLocation}</p>
 
                 <div class="park-info-line">
@@ -936,6 +954,11 @@ function showDetailsPane(placeId, title) {
                 const eventButton = document.getElementById(`create-event-button-${placeId}`);
                 if (eventButton) {
                     eventButton.addEventListener('click', openCreateEventScreen);
+                }
+
+                const favoriteButton = document.getElementById(`favorite-park-button-${placeId}`);
+                if (favoriteButton) {
+                    favoriteButton.addEventListener('click', () => window.toggleParkFavorite(placeId));
                 }
 
             }).catch(error => {
@@ -1047,6 +1070,89 @@ function fetchParkReviews(placeId) {
             return [];
         });
 }
+
+/**
+ * Busca se o parque está salvo nos favoritos do usuário logado.
+ * @param {string} placeId O ID do local (Place ID) do parque.
+ * @returns {Promise<Object>} { logged_in, is_favorite }
+ */
+function fetchFavoriteStatus(placeId) {
+    return fetch(`${FAVORITES_API_URL}?action=status&place_id=${encodeURIComponent(placeId)}`, {
+        method: 'GET',
+        credentials: 'same-origin',
+        cache: 'no-store'
+    })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error(`Erro HTTP ${response.status}`);
+            }
+            return response.json();
+        })
+        .then(data => {
+            if (data && data.success) {
+                return { logged_in: data.logged_in === true, is_favorite: data.is_favorite === true };
+            }
+            return { logged_in: false, is_favorite: false };
+        })
+        .catch(error => {
+            console.error('Erro ao buscar status de favorito:', error);
+            return { logged_in: false, is_favorite: false };
+        });
+}
+
+/**
+ * Salva/remove o parque atual dos favoritos e atualiza o botão.
+ * @param {string} placeId O ID do local (Place ID) do parque.
+ */
+window.toggleParkFavorite = function(placeId) {
+    const button = document.getElementById(`favorite-park-button-${placeId}`);
+    if (!button) return;
+
+    if (!window.currentParkFavoriteLoggedIn) {
+        alert("Entre na sua conta para salvar parques favoritos.");
+        window.location.href = `${SPARK_BASE_URL}auth/login/login.php`;
+        return;
+    }
+
+    if (button.disabled) return;
+    button.disabled = true;
+
+    const formData = new FormData();
+    formData.append('action', 'toggle');
+    formData.append('place_id', placeId);
+    formData.append('nome', currentParkName || 'Parque');
+    formData.append('endereco', currentParkLocation || '');
+
+    sparkCsrfHeaders().then(function (headers) {
+        return fetch(FAVORITES_API_URL, {
+            method: 'POST',
+            body: formData,
+            credentials: 'same-origin',
+            headers: headers
+        });
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (!data || data.success !== true) {
+            throw new Error((data && data.message) || 'Erro ao atualizar favorito.');
+        }
+        const ativo = data.favorito === true;
+        window.currentParkFavorite = ativo;
+        button.classList.toggle('active', ativo);
+        button.setAttribute('aria-pressed', ativo ? 'true' : 'false');
+        button.setAttribute('title', ativo ? 'Remover dos favoritos' : 'Salvar nos favoritos');
+        const icon = button.querySelector('i');
+        const label = button.querySelector('span');
+        if (icon) icon.className = `fa-${ativo ? 'solid' : 'regular'} fa-star`;
+        if (label) label.textContent = ativo ? 'Favoritado' : 'Favoritar';
+        button.disabled = false;
+    })
+    .catch(error => {
+        console.error('Erro ao atualizar favorito:', error);
+        alert(error && error.message ? error.message : 'Erro ao atualizar favorito.');
+        button.disabled = false;
+    });
+};
 
 
 /**

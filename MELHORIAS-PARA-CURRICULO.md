@@ -28,16 +28,15 @@
 - Aplicação full-stack real: autenticação, sessões, recuperação de senha, CRUDs, uploads, amizades, eventos, avaliações e integração com Google Maps.
 - Segurança aplicada de ponta a ponta: CSRF, prepared statements, `password_hash`, validação real de uploads e `.htaccess` bloqueando scripts em `uploads/`.
 - Estrutura reorganizada em módulos (`auth/`, `telas/`, `assets/`, `database/`, `tests/`, `uploads/`) e documentação de arquitetura.
-- Suíte funcional automatizada com **127 verificações** em runtime real (PHP 8.5 + MariaDB 11.4), agora versionada no repositório.
+- Suíte funcional automatizada com **139 verificações** em runtime real (PHP 8.5 + MariaDB 11.4), agora versionada no repositório, além de verificações estáticas (`npm run check`) e CI em GitHub Actions.
 - Backend em PHP procedural sem framework: bom para demonstrar fundamentos, desde que explicado com maturidade em entrevista.
 
 ### O que ainda limita o currículo
 
-- Falta **demo pública** e screenshots/GIF atualizados — recrutador raramente roda o projeto localmente.
-- Falta **CI** (lint + testes automáticos no GitHub Actions) e um **Docker Compose** para reprodução em um comando.
+- Falta **demo pública**, **Docker Compose**, licença/release e screenshots/GIF atualizados — recrutador raramente roda o projeto localmente.
 - A chave do Google Maps não está mais versionada, mas ainda precisa ser **restrita no Google Cloud**.
-- A tela de favoritos é protótipo estático; recuperação de senha não envia token por e-mail real; denúncia de avaliação é apenas informativa.
-- Há CSS duplicado entre telas e ausência de licença definida.
+- Recuperação de senha ainda não envia token por e-mail real; denúncia de avaliação é apenas informativa.
+- Há CSS duplicado entre telas e ausência de testes unitários (PHPUnit).
 
 ### Leitura para recrutadores
 
@@ -55,15 +54,15 @@
 | --- | --- | --- |
 | README de portfólio | ✅ Concluído | Badges, arquitetura, segurança, execução, contas demo e testes |
 | Credenciais e configuração local | ✅ Concluído | `config.local.example.php`, env vars, chave do Maps fora do Git |
-| Suíte funcional versionada | ✅ Concluído | `tests/run-tests.mjs` + `tests/README.md` (127/127) |
+| Suíte funcional versionada | ✅ Concluído | `tests/run-tests.mjs` + `tests/README.md` (139/139) |
+| Verificações estáticas e CI | ✅ Concluído | `scripts/check.mjs`, `package.json`, `.github/workflows/ci.yml` e `CHANGELOG.md` |
 | Limpeza de código e assets | ✅ Concluído | Avatar único, link morto corrigido, código morto removido |
-| Documentação viva | ✅ Concluído | `README.md`, `ORGANIZACAO.md`, `MELHORIAS-PARA-CURRICULO.md` |
+| Documentação viva | ✅ Concluído | `README.md`, `ORGANIZACAO.md`, `MELHORIAS-PARA-CURRICULO.md`, `CHANGELOG.md` |
 | Demo pública | ⏳ Pendente (P0) | Falta deploy e link no README |
 | Chave do Maps restrita | ⏳ Pendente (P0, manual) | Restringir no Google Cloud |
-| CI (GitHub Actions) | ⏳ Pendente (P1) | Workflow com lint, `node --check` e suíte com MySQL |
 | Docker Compose | ⏳ Pendente (P1) | Subir PHP + MariaDB + seed com um comando |
 | Licença e release | ⏳ Pendente (P1) | Escolher licença e publicar tag `v1.0` |
-| Favoritos funcional | ⏳ Pendente (P2) | Hoje é protótipo estático |
+| Favoritos funcional | ✅ Concluído | Tabela `Favoritos`, API com CSRF, tela autenticada com busca e botão no mapa (139/139) |
 | Recuperação de senha com token | ⏳ Pendente (P2) | Fluxo atual confirma e-mail e redefine sem token |
 
 ---
@@ -91,11 +90,11 @@
 | [x] | Versionar a suíte funcional (`tests/run-tests.mjs`) | Prova que os fluxos foram testados de verdade e permite regressão | Alto | Médio |
 | [x] | Remover chave do Maps do código versionado e criar `config.local.example.php` | Boa prática de configuração/segredos e onboarding | Médio | Baixo |
 | [x] | Explicar variáveis de ambiente e execução local no README | Reduz atrito para quem avaliar o projeto | Médio | Baixo |
-| [ ] | Criar workflow de **CI** no GitHub Actions | Demonstra automação: `php -l`, `node --check`, testes com MySQL/MariaDB | Muito alto | Médio |
+| [x] | Criar workflow de **CI** no GitHub Actions | Demonstra automação: `php -l`, `node --check`, links e testes com MariaDB | Muito alto | Médio |
 | [ ] | Criar **Docker Compose** (PHP + Apache/servidor embutido + MariaDB + importação do seed) | Projeto sobe em um comando; elimina “na minha máquina não funciona” | Alto | Médio |
 | [ ] | Definir **licença** (ex.: MIT) e publicar **release/tag** `v1.0.0` | Deixa claro o uso permitido e mostra maturidade de entrega | Médio | Baixo |
-| [ ] | Adicionar script de verificação local (`lint`/`check`) ou `package.json` com scripts | Facilita rodar qualidade sem lembrar comandos | Médio | Baixo |
-| [ ] | Criar `CHANGELOG.md` ou manter releases descritas no GitHub | Comunicação de evolução do projeto | Baixo | Baixo |
+| [x] | Adicionar script de verificação local (`lint`/`check`) ou `package.json` com scripts | Facilita rodar qualidade sem lembrar comandos | Médio | Baixo |
+| [x] | Criar `CHANGELOG.md` ou manter releases descritas no GitHub | Comunicação de evolução do projeto | Baixo | Baixo |
 
 ### P2 — Produto, segurança e completude funcional
 
@@ -105,7 +104,7 @@
 | [x] | Deep link do mapa por `place_id` para avaliações de parque | Fecha o fluxo “minhas avaliações → parque” de ponta a ponta | Médio | Baixo |
 | [x] | Exibir data real nas avaliações de parque | Corrige dados incompletos na tela “Minhas Avaliações” | Baixo | Baixo |
 | [x] | Corrigir ação “Denunciar” e remover funções mortas na tela de evento | Evita erro de JS em produção e reduz código sem uso | Médio | Baixo |
-| [ ] | Implementar **Favoritos** de verdade (tabela, endpoints com CSRF, UI e testes) | Substitui protótipo estático por funcionalidade full-stack completa | Alto | Médio/Alto |
+| [x] | Implementar **Favoritos** de verdade (tabela, endpoints com CSRF, UI e testes) | Substitui protótipo estático por funcionalidade full-stack completa | Alto | Médio/Alto |
 | [ ] | Recuperação de senha com **token por e-mail** (expiração, uso único, rate limit) | Requisito real de segurança e integração de e-mail | Alto | Alto |
 | [ ] | Canal de **denúncias** de avaliações com registro no banco e visão de moderação/admin | Substitui alerta informativo por fluxo real de moderação | Médio | Médio |
 | [ ] | Consolidar CSS/tokens e reduzir duplicação entre telas | Demonstra organização de front-end e manutenção | Médio | Médio |
@@ -151,22 +150,32 @@
 - [x] **Documentação alinhada**: `README.md`, `ORGANIZACAO.md`, `_arquivo/LEIA-ME.md` e `database/README.md` (esclarecimento sobre a instituição de exemplo no seed).
 - [x] **Validação**: PHP lint 48/48, sintaxe JS 8/8, 0 referências antigas no código ativo, suíte funcional em runtime **127/127 PASS** (inclui `Parque.place_id` gravado em `park_reviews`), endpoint “Minhas Avaliações” validado com deep link, aviso do mapa testado com/sem chave; banco restaurado ao seed oficial e uploads de teste removidos.
 
+### Sessão 2026-12-19 — Fase 14: favoritos, qualidade e CI
+
+- [x] **Favoritos funcional (P2)**: tabela `Favoritos` no seed oficial; API JSON em `telas/favoritos/api.php` com CSRF, ações `list`/`status`/`toggle`/`add`/`remove` e isolamento por `idUsuario`; tela autenticada `telas/favoritos/index.php` com busca, estado vazio e deep link para o parque no mapa; botão de favoritar/remover no painel do mapa; link “Meus Parques Favoritos” na conta e no perfil; protótipo `index.html` arquivado em `_arquivo/telas/favoritos/`.
+- [x] **Qualidade local**: `package.json` com `npm run check` e `npm test`; `scripts/check.mjs` valida lint PHP, sintaxe JS/MJS, links relativos da documentação e ausência de chave `AIza...` versionada.
+- [x] **CI**: `.github/workflows/ci.yml` com PHP 8.4, Node 20, MariaDB, importação do seed, `npm run check` e suíte funcional em servidor PHP embutido.
+- [x] **Changelog**: `CHANGELOG.md` criado (Keep a Changelog) com versão `0.13.0` (Fase 13) e seção `Não lançado` (Fase 14).
+- [x] **Testes**: suíte ampliada de 127 para **139 verificações** (status anônimo/logado, CSRF 403, criar/listar/remover/toggle, isolamento entre usuários, renderização da tela com deep link e redirecionamento de página protegida) — **139/139 PASS** em runtime real (PHP 8.5.13 + MariaDB 11.4.14).
+- [x] **Documentação e banco**: `README.md`, `tests/README.md`, `database/README.md`, `ORGANIZACAO.md`, `_arquivo/LEIA-ME.md`, este roadmap e `CHANGELOG.md` atualizados; banco restaurado ao seed oficial e uploads de teste removidos.
+- [x] **Validação final**: `npm run check` com 50/50 PHP lint, 10/10 JS, 6/6 docs e guarda de chaves OK; suíte 139/139; banco com 13 tabelas (incluindo `Favoritos`) e 0 favoritos após reseed.
+
 ---
 
 ## 6. Métricas do projeto
 
-Atualizar ao final de cada sessão relevante (valores aproximados após a Fase 13):
+Atualizar ao final de cada sessão relevante (valores aproximados após a Fase 14):
 
 | Métrica | Valor |
 | --- | --- |
-| Arquivos ativos (versionados) | 120 |
-| Tamanho da área ativa | ~11,9 MB |
-| Arquivos arquivados em `_arquivo/` | 92 (~17,8 MB) |
-| Arquivos PHP | 48 |
-| Arquivos JavaScript (inclui `tests/run-tests.mjs`) | 8 |
+| Arquivos ativos (versionados) | 126 |
+| Tamanho da área ativa | ~11,99 MB |
+| Arquivos arquivados em `_arquivo/` | 93 (~17,76 MB) |
+| Arquivos PHP | 50 |
+| Arquivos JavaScript (inclui `tests/run-tests.mjs`, `scripts/check.mjs` e `favoritos.js`) | 10 |
 | Arquivos CSS | 18 |
-| Verificações funcionais automatizadas | 127 (127/127 PASS) |
-| Commits na branch principal | 13 (incluindo a Fase 13) |
+| Verificações funcionais automatizadas | 139 (139/139 PASS) |
+| Commits na branch principal | 14 (incluindo a Fase 14) |
 
 ---
 
@@ -175,3 +184,4 @@ Atualizar ao final de cada sessão relevante (valores aproximados após a Fase 1
 | Data | Mudança |
 | --- | --- |
 | 2026-12-19 | Criação do arquivo; diagnóstico inicial; conclusão da Fase 13 (README, testes versionados, chave do Maps fora do Git, `park_reviews` persistindo `place_id`, limpeza de código/assets e docs); backlog priorizado P0–P4. |
+| 2026-12-19 | Fase 14: Favoritos full-stack (tabela, API, tela e mapa) concluído; `npm run check`, CI, `CHANGELOG.md` e suíte com 139 verificações; métricas e evidências atualizadas. |

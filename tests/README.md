@@ -1,6 +1,6 @@
 # Testes funcionais do Spark
 
-A suíte [`run-tests.mjs`](run-tests.mjs) exercita a aplicação por HTTP real (com cookies de sessão, token CSRF, banco e uploads): login, cadastros, recuperação de senha, eventos, presenças, avaliações, perfil/avatar, amizades, endpoints do mapa e logout.
+A suíte [`run-tests.mjs`](run-tests.mjs) exercita a aplicação por HTTP real (com cookies de sessão, token CSRF, banco e uploads): login, cadastros, recuperação de senha, eventos, presenças, avaliações, perfil/avatar, amizades, endpoints do mapa, favoritos e logout.
 
 ## Pré-requisitos
 
@@ -36,4 +36,4 @@ A suíte usa as contas de demonstração de `database/README.md` e cria dados/ar
 
 As mesmas variáveis `SPARK_DB_*` são lidas por `conexao.php`, então o servidor PHP e a suíte devem apontar para o mesmo banco.
 
-Saída esperada com o seed oficial: **127/127 PASS**.
+Saída esperada com o seed oficial: **139/139 PASS**.
