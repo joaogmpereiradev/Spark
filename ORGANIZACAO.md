@@ -4,10 +4,10 @@
 > marcando o que foi feito e o que ficou pendente. As outras pessoas (ou outra sessão de IA)
 > devem começar por aqui.
 >
-> **Última atualização:** 2026-12-10
-> **Estado:** Fase 9 concluída — cabeçalhos de segurança e bloqueio de scripts nos uploads.
+> **Última atualização:** 2026-12-19
+> **Estado:** Fase 10 concluída — validação funcional em runtime (127/127 testes) e correções de esquema/amizades/CNPJ.
 > **Versão original inventariada:** 193 arquivos / 29,57 MB
-> **Estado atual:** 129 arquivos ativos / 12,61 MB + 79 arquivos arquivados / 17,01 MB em `_arquivo/`
+> **Estado atual:** 129 arquivos ativos / 12,62 MB + 79 arquivos arquivados / 17,01 MB em `_arquivo/`
 
 ---
 
@@ -238,6 +238,21 @@ Spark-main/
 - [x] Exemplo de `ErrorDocument 404` deixado comentado no `.htaccess` (o caminho depende da pasta de publicação).
 - [x] Observação: as diretivas `.htaccess` só valem em Apache com `AllowOverride` habilitado; em Nginx ou PHP embutido, replique no servidor.
 
+### Fase 10 — validação funcional em runtime (2026-12-19)
+
+- [x] Runtime portátil instalado fora do projeto (`%TEMP%\opencode\spark-runtime`): PHP 8.5.13 + MariaDB 11.4.14; banco `Spark` importado de `database/banco-oficial.sql`.
+- [x] Servidor PHP embutido (`127.0.0.1:8000`) e MariaDB (`127.0.0.1:3306`) usados em testes HTTP reais com cookies, CSRF e uploads.
+- [x] Suíte funcional automatizada executada com **127 verificações, 127 aprovadas**: login/CSRF/sessão, páginas autenticadas, endpoints JSON, cadastro de usuário/instituição, recuperação/redefinição de senha, edição de perfil/avatar, alteração de senha, criação/exclusão de evento, presença, avaliação, uploads válidos/inválidos, seguir/amizades, endpoints do mapa e logout.
+- [x] Bug corrigido: `database/banco-oficial.sql` agora cria a tabela `Amizades` usada por `enviar_solicitacao.php` e `responder_solicitacao.php` (antes os endpoints davam erro fatal).
+- [x] Bug corrigido: adicionada a coluna `Parque.place_id` (com índice único) exigida por `salvar_evento_mapa.php`.
+- [x] Bug corrigido: CNPJ de instituição é normalizado para apenas dígitos no cadastro; `verificar_cnpj.php` compara CNPJs normalizados e o seed `Capoeira Social` foi atualizado para `63658239000173`.
+- [x] Bug corrigido: `Instituicao.cnpj` passou a aceitar NULL (campo opcional no formulário); cadastro sem CNPJ validado.
+- [x] Endpoints de amizade endurecidos: validação de entrada, `ON DUPLICATE KEY UPDATE` para reabrir solicitação e `try/catch` retornando JSON de erro em vez de erro fatal.
+- [x] `processar_edicao_perfil.php`: remoção do avatar antigo só ocorre com caminho não vazio e arquivo regular; redirecionamento de erro com fallback quando não há `HTTP_REFERER`.
+- [x] `database/README.md` atualizado com notas de esquema (reimportação/colunas novas e CNPJ).
+- [x] Verificação final: lint PHP em todos os arquivos ativos (0 erros); banco restaurado ao seed oficial e uploads de teste removidos.
+- [ ] **Validação manual pendente:** restringir a chave do Google Maps no console; opcionalmente repetir a suíte sob Apache/XAMPP (o `.htaccess` só é exercitado no Apache).
+
 ---
 
 ## 5. O que foi arquivado
@@ -259,10 +274,10 @@ Resumo:
 
 ### P0 — validar antes de qualquer nova mudança
 
-- [ ] **Abrir o projeto em um servidor com PHP/MySQL** (XAMPP, Laragon etc.). Não há PHP instalado no ambiente usado nesta sessão, então nenhum `php -l` foi executado.
-- [ ] Testar o fluxo completo: `index.php` → login → principal → atividades → evento → perfil → minha conta.
-- [ ] Testar cadastro de usuário e de instituição (incluindo as verificações AJAX de CPF/e-mail/username/CNPJ).
-- [ ] Testar upload de avatar e de imagem de evento.
+- [x] **Abrir o projeto em um servidor com PHP/MySQL** — validado em runtime portátil PHP 8.5.13 + MariaDB 11.4.14 em 2026-12-19 (Fase 10).
+- [x] Testar o fluxo completo: `index.php` → login → principal → atividades → evento → perfil → minha conta (suíte 127/127).
+- [x] Testar cadastro de usuário e de instituição (incluindo as verificações AJAX de CPF/e-mail/username/CNPJ) e uploads de avatar/evento/avaliação.
+- [ ] Opcional: repetir a suíte funcional sob Apache/XAMPP para validar `.htaccess` e `ErrorDocument 404`.
 - [x] **Git inicializado** e baseline commitado (`2c81c0e`, ver seção 7).
 
 ### P1 — configuração única e portabilidade
@@ -308,7 +323,7 @@ git commit -m "estado antes da proxima mudanca"
 5. Atualize a seção 4 com o que foi feito, a seção 6 com o que sobrou e a data no topo.
 6. Registre qualquer arquivamento novo em `_arquivo/LEIA-ME.md`.
 
-**Próxima tarefa sugerida:** rodar o projeto no XAMPP/Laragon para validar as fases 2 a 9 (o teste funcional continua sendo o bloqueio principal). Depois, configurar `ErrorDocument 404` no Apache e evoluir a recuperação de senha para token por e-mail.
+**Próxima tarefa sugerida:** restringir a chave do Maps no console do Google e, se quiser, repetir a suíte funcional sob Apache/XAMPP. Depois, evoluir a recuperação de senha para token por e-mail e iniciar a consolidação de pastas da seção 6 (P2).
 
 ---
 
@@ -393,3 +408,4 @@ Get-ChildItem -Recurse -Filter *.php -File |
 | 2026-12-10 | CSRF | `csrf.php`, `csrf-token.php` e `assets/js/csrf.js`; formulários e endpoints de escrita protegidos; exclusão de evento e avaliação migradas para POST. |
 | 2026-12-10 | Seeds | Senhas de exemplo em hash bcrypt e credenciais documentadas em `database/README.md`. |
 | 2026-12-10 | Endurecimento | `.htaccess` bloqueia scripts nos uploads e adiciona cabeçalhos de segurança. |
+| 2026-12-19 | Validação em runtime | PHP 8.5.13 + MariaDB 11.4.14; suíte funcional 127/127; corrigidos tabela `Amizades`, `Parque.place_id`, CNPJ (normalização/opcional) e robustez de amizades/avatar; banco restaurado ao seed. |

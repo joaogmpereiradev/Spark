@@ -14,7 +14,9 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $confirm_senha = $_POST['confirm_password'];
 
     $cnpj_raw = trim($_POST['cnpj'] ?? '');
-    $cnpj = $cnpj_raw !== '' ? $cnpj_raw : null;
+    // Normaliza para apenas dígitos; vazio vira NULL (CNPJ é opcional no formulário).
+    $cnpj_digits = preg_replace('/[^0-9]/', '', $cnpj_raw);
+    $cnpj = $cnpj_digits !== '' ? $cnpj_digits : null;
     
     // Valida se as senhas coincidem
     if ($senha !== $confirm_senha) {

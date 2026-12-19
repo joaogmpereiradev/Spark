@@ -9,7 +9,7 @@ if (isset($_GET['cnpj'])) {
     $cnpj = preg_replace('/[^0-9]/', '', $_GET['cnpj']);
 
     if (strlen($cnpj) === 14) {
-        $stmt = $conn->prepare("SELECT COUNT(*) AS total FROM Instituicao WHERE cnpj = ?");
+        $stmt = $conn->prepare("SELECT COUNT(*) AS total FROM Instituicao WHERE REPLACE(REPLACE(REPLACE(cnpj, '.', ''), '/', ''), '-', '') = ?");
         $stmt->bind_param("s", $cnpj);
         $stmt->execute();
         $result = $stmt->get_result();

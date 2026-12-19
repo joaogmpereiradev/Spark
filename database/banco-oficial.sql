@@ -26,7 +26,8 @@ CREATE TABLE Parque (
     idParque INT PRIMARY KEY AUTO_INCREMENT, 
     nome VARCHAR(255) NOT NULL, 
     endereco VARCHAR(255) NOT NULL, 
-    cep VARCHAR(9) NOT NULL
+    cep VARCHAR(9) NOT NULL,
+    place_id VARCHAR(255) NULL UNIQUE
 ); 
 
 -- Tabela Avaliacao_parque
@@ -47,7 +48,7 @@ CREATE TABLE Instituicao (
     nome VARCHAR(255) NOT NULL UNIQUE, 
     senha VARCHAR(320) NOT NULL, 
     email VARCHAR(200) NOT NULL UNIQUE, 
-    cnpj VARCHAR(18) NOT NULL UNIQUE, 
+    cnpj VARCHAR(18) NULL UNIQUE, 
     tipo VARCHAR(20) NOT NULL,
     FOREIGN KEY(idUsuario) REFERENCES Usuario (idUsuario)
 ); 
@@ -95,7 +96,7 @@ INSERT INTO Avaliacao_parque (idUsuario, idParque, nota, comentario) VALUES
 
 -- Inserindo dados na Instituição
 INSERT INTO Instituicao (idUsuario, nome, senha, email, cnpj, tipo) VALUES
-(1, 'Capoeira Social', '$2y$10$ymGB/NeX4alt4HUVBP3T6evcYm/4eiBsdhRQ.XZ3/cljkeNg7BGp6', 'capoeirasocial@gmail.com', '63.658.239/0001-73', 'institucional');
+(1, 'Capoeira Social', '$2y$10$ymGB/NeX4alt4HUVBP3T6evcYm/4eiBsdhRQ.XZ3/cljkeNg7BGp6', 'capoeirasocial@gmail.com', '63658239000173', 'institucional');
 
 -- Inserindo dados no Evento (CORRIGIDO: 'idInstituicao' com 'i' minúsculo para consistência)
 INSERT INTO Evento (idParque, idInstituicao, nome, dia, horario_inicio, horario_termino, descricao) VALUES
@@ -265,3 +266,15 @@ INSERT INTO `amenities` (`amenity_name`) VALUES
 
 ALTER TABLE Avaliacao_parque
 ADD COLUMN created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP;
+
+-- Tabela de solicitações de amizade (usada por TelaPerfils)
+CREATE TABLE Amizades (
+    idAmizade INT PRIMARY KEY AUTO_INCREMENT,
+    idUsuarioSolicitante INT NOT NULL,
+    idUsuarioRecebedor INT NOT NULL,
+    status ENUM('pendente', 'aceita', 'recusada') NOT NULL DEFAULT 'pendente',
+    data_solicitacao TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY unique_amizade (idUsuarioSolicitante, idUsuarioRecebedor),
+    FOREIGN KEY (idUsuarioSolicitante) REFERENCES Usuario (idUsuario) ON DELETE CASCADE,
+    FOREIGN KEY (idUsuarioRecebedor) REFERENCES Usuario (idUsuario) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

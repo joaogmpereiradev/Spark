@@ -6,6 +6,8 @@ Observações:
 
 - Os caminhos de imagem no banco são relativos à raiz do projeto (`uploads/...`).
 - O arquivo `banco-oficial.sql` é a fonte oficial; os antigos `Banco-Spark.sql` estão em `_arquivo/sql/`.
+- Instalações antigas devem ser reimportadas (ou receber `Parque.place_id`, a tabela `Amizades` e `Instituicao.cnpj` anulável) para acompanhar o esquema atual.
+- O CNPJ de instituição é opcional e armazenado apenas com dígitos.
 - Não versione dados reais de usuários neste diretório.
 
 ## Contas de demonstração

@@ -55,9 +55,10 @@ if (isset($_FILES['avatar']) && $_FILES['avatar']['error'] == UPLOAD_ERR_OK) {
         $stmt_old_avatar->execute();
         $resultado_old_avatar = $stmt_old_avatar->get_result();
         if ($old_avatar_data = $resultado_old_avatar->fetch_assoc()) {
-            $old_avatar_full_path = $_SERVER['DOCUMENT_ROOT'] . $url_base . $old_avatar_data['avatar_path'];
-            if (file_exists($old_avatar_full_path) && strpos($old_avatar_full_path, 'avatar_padrao.png') === false) { // Evita deletar o avatar padrão
-                unlink($old_avatar_full_path);
+            $old_relative = isset($old_avatar_data['avatar_path']) ? (string) $old_avatar_data['avatar_path'] : '';
+            $old_avatar_full_path = $_SERVER['DOCUMENT_ROOT'] . $url_base . $old_relative;
+            if ($old_relative !== '' && is_file($old_avatar_full_path) && strpos($old_relative, 'avatar_padrao.png') === false) { // Evita deletar o avatar padrão ou caminho vazio
+                @unlink($old_avatar_full_path);
             }
         }
         $stmt_old_avatar->close();
@@ -65,7 +66,10 @@ if (isset($_FILES['avatar']) && $_FILES['avatar']['error'] == UPLOAD_ERR_OK) {
     } else {
         // Erro no upload, você pode tratar isso de forma mais robusta
         $_SESSION['message'] = "Erro ao fazer upload da imagem.";
-        header("Location: " . $_SERVER['HTTP_REFERER']); // Volta para a página anterior
+        $voltar = isset($_SERVER['HTTP_REFERER']) && $_SERVER['HTTP_REFERER'] !== ''
+            ? $_SERVER['HTTP_REFERER']
+            : BASE_URL . 'teladeusuario/editar_perfil.php';
+        header("Location: " . $voltar); // Volta para a página anterior
         exit();
     }
 }
@@ -85,7 +89,10 @@ if ($stmt->execute()) {
     header("Location: " . $url_base . "teladeusuario/teladeusuario.php");
 } else {
     $_SESSION['message'] = "Erro ao atualizar perfil: " . $conexao->error;
-    header("Location: " . $_SERVER['HTTP_REFERER']); // Volta para a página anterior
+    $voltar = isset($_SERVER['HTTP_REFERER']) && $_SERVER['HTTP_REFERER'] !== ''
+        ? $_SERVER['HTTP_REFERER']
+        : BASE_URL . 'teladeusuario/editar_perfil.php';
+    header("Location: " . $voltar); // Volta para a página anterior
 }
 
 $stmt->close();
