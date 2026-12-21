@@ -2,12 +2,13 @@
 
 /* Estilos Globais */
 :root {
-    --primary-green: #5ED925; /* Verde principal vibrante */
-    --dark-green: #1A9929; /* Verde para o header */
-    --light-gray: #F3F4F6; /* Cor de fundo do corpo */
-    --text-color: #333;
-    --label-color: #6B7280;
-    --border-color: #D1D5DB;
+    /* Aliases aos tokens globais (assets/css/tokens.css) */
+    --primary-green: var(--spark-verde-vivo);
+    --dark-green: var(--spark-verde);
+    --light-gray: var(--spark-fundo-neutro);
+    --text-color: var(--spark-texto);
+    --label-color: var(--spark-texto-mutado);
+    --border-color: var(--spark-borda);
 }
 
 * {

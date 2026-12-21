@@ -2,8 +2,8 @@
 session_start();
 
 // --- CONEXÃO ---
-require_once __DIR__ . '/../../conexao.php';
-require_once __DIR__ . '/../../config.php';
+require_once __DIR__ . '/../../includes/conexao.php';
+require_once __DIR__ . '/../../includes/config.php';
 $url_base = BASE_URL;
 
 // 1. SEGURANÇA
@@ -85,6 +85,7 @@ function renderizarEstrelas($nota) {
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+    <link rel="stylesheet" href="../../assets/css/tokens.css">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
   <title>Minhas Avaliações - Spark</title>
@@ -125,7 +126,7 @@ function renderizarEstrelas($nota) {
 <body>
 
   <header class="appbar">
-    <button class="icon-btn" onclick="goBack()">
+    <button type="button" class="icon-btn" aria-label="Voltar" onclick="goBack()">
       <i class="fa-solid fa-arrow-left"></i>
     </button>
     <h1>Minhas Avaliações</h1>

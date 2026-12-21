@@ -3,7 +3,7 @@ session_start();
 header('Content-Type: application/json');
 
 // --- CONFIGURAÇÃO DO BANCO DE DADOS ---
-require_once __DIR__ . '/../../conexao.php';
+require_once __DIR__ . '/../../includes/conexao.php';
 // VERIFICAÇÃO CORRIGIDA
 if (!isset($_SESSION['id_usuario']) || !isset($_POST['id'])) {
     echo json_encode(['success' => false, 'msg' => 'Dados inválidos']);
@@ -13,7 +13,7 @@ if (!isset($_SESSION['id_usuario']) || !isset($_POST['id'])) {
 $eu = $_SESSION['id_usuario']; // <--- CORRIGIDO
 $ele = intval($_POST['id']);
 
-require_once __DIR__ . '/../../csrf.php';
+require_once __DIR__ . '/../../includes/csrf.php';
 spark_csrf_exigir(true);
 
 // TRAVA DE AUTO-SEGUIMENTO

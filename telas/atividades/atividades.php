@@ -7,11 +7,11 @@ require_once __DIR__ . '/../../auth/verificacao.php';
 $idUsuarioLogado = $_SESSION['id_usuario'];
 
 // URL Base
-require_once __DIR__ . '/../../config.php';
+require_once __DIR__ . '/../../includes/config.php';
 $url_base = BASE_URL;
 
 // Conexão com o Banco de Dados
-require_once __DIR__ . '/../../conexao.php';
+require_once __DIR__ . '/../../includes/conexao.php';
 $agora_sql = date('Y-m-d H:i:s');
 
 // --- CONSULTAS SQL ---
@@ -88,8 +88,8 @@ function renderEventCard($evento, $showYear = false, $isOwner = false) {
     // O Card (Link)
     echo "<a href='{$url_base}telas/evento/tela-evento.php?id={$evento['idEvento']}' class='post-link' data-search='{$textoBusca}'>";
     echo "<section class='post'>";
-    echo "<div class='post-header'><img src='{$avatar}' class='avatar'><div class='user-info'><h3>" . htmlspecialchars($evento['nome_usuario']) . "</h3><p>@" . htmlspecialchars($evento['username']) . "</p></div></div>";
-    echo "<img src='$img_final' class='post-img'>";
+    echo "<div class='post-header'><img src='{$avatar}' class='avatar' alt='Avatar de " . htmlspecialchars($evento['nome_usuario']) . "'><div class='user-info'><h3>" . htmlspecialchars($evento['nome_usuario']) . "</h3><p>@" . htmlspecialchars($evento['username']) . "</p></div></div>";
+    echo "<img src='$img_final' class='post-img' alt='Imagem do evento " . htmlspecialchars($evento['nome_evento']) . "'>";
     echo "<div class='post-body'>";
     echo "<div class='post-row-title'><h4 class='event-title'>" . htmlspecialchars($evento['nome_evento']) . "</h4><div class='activity-date'><i class='far fa-calendar-alt'></i> " . $data_formatada . ", " . $hora_formatada . "</div></div>";
     echo "<p class='local'>" . htmlspecialchars($evento['nome_parque']) . "</p>";
@@ -101,7 +101,7 @@ function renderEventCard($evento, $showYear = false, $isOwner = false) {
         $idEvt = $evento['idEvento'];
         
         echo "
-        <button class='card-menu-btn' onclick='toggleCardMenu(event, this)'>
+        <button type='button' class='card-menu-btn' aria-label='Opções do evento' onclick='toggleCardMenu(event, this)'>
             <i class='fas fa-ellipsis-v'></i>
         </button>
         <div class='card-menu-dropdown'>
@@ -118,6 +118,7 @@ function renderEventCard($evento, $showYear = false, $isOwner = false) {
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+    <link rel="stylesheet" href="../../assets/css/tokens.css">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Atividades - Spark</title>
@@ -149,7 +150,7 @@ function renderEventCard($evento, $showYear = false, $isOwner = false) {
         <div class="header-content-wrapper">
             <div class="header-top-row">
                 <div class="search-pill">
-                    <input type="text" id="eventSearch" class="search-input-pill" placeholder="Atividades" autocomplete="off">
+                    <input type="text" id="eventSearch" class="search-input-pill" placeholder="Atividades" autocomplete="off" aria-label="Buscar atividades">
                     <i class="fas fa-search search-icon-pill"></i>
                 </div>
             </div>

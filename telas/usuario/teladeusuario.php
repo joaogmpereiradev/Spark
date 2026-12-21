@@ -6,8 +6,8 @@ require_once __DIR__ . '/../../auth/verificacao.php';
 $idUsuarioLogado = $_SESSION['id_usuario'];
 
 // --- BUSCANDO DADOS DO USUÁRIO NO BANCO ---
-require_once __DIR__ . '/../../conexao.php';
-$stmt = $conexao->prepare("SELECT nome, avatar_path FROM Usuario WHERE idUsuario = ?");
+require_once __DIR__ . '/../../includes/conexao.php';
+$stmt = $conexao->prepare("SELECT nome, avatar_path, tipo FROM Usuario WHERE idUsuario = ?");
 $stmt->bind_param("i", $idUsuarioLogado);
 $stmt->execute();
 $resultado = $stmt->get_result();
@@ -16,7 +16,7 @@ $usuario = $resultado->fetch_assoc();
 $stmt->close();
 $conexao->close();
 
-require_once __DIR__ . '/../../config.php';
+require_once __DIR__ . '/../../includes/config.php';
 $url_base = BASE_URL;
 
 // Define as variáveis para usar no HTML
@@ -38,11 +38,13 @@ if (!empty($caminho_banco) && file_exists($_SERVER['DOCUMENT_ROOT'] . $url_base 
 }
 
 $nome = !empty($usuario['nome']) ? $usuario['nome'] : 'Usuário';
+$isAdmin = (($usuario['tipo'] ?? '') === 'admin');
 $logout_url = $url_base . 'auth/login/logout.php';
 ?>
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+    <link rel="stylesheet" href="../../assets/css/tokens.css">
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Spark — Conta</title>
@@ -98,6 +100,17 @@ $logout_url = $url_base . 'auth/login/logout.php';
 <i class="angle fa-solid fa-angle-right"></i>
 </div>
 </a>
+<?php if ($isAdmin): ?>
+<a href="../admin/denuncias.php">
+<div class="settings-item">
+<div class="item-content">
+<i class="fa-solid fa-flag icon-circle"></i>
+<span>Moderação de Denúncias</span>
+</div>
+<i class="angle fa-solid fa-angle-right"></i>
+</div>
+</a>
+<?php endif; ?>
 
 <div class="settings-divisor" ></div>
 
@@ -132,16 +145,16 @@ $logout_url = $url_base . 'auth/login/logout.php';
 </main>
 
 <nav class="bottombar">
-<button class="nav-btn" onclick="window.location.href='<?php echo $url_base; ?>telas/perfil/perfil.php'">
+<button class="nav-btn" aria-label="Perfil e amigos" onclick="window.location.href='<?php echo $url_base; ?>telas/perfil/perfil.php'">
 <i class="fa-solid fa-users"></i>
 </button>
-<button class="nav-btn" onclick="window.location.href='<?php echo $url_base; ?>telas/atividades/atividades.php'">
+<button class="nav-btn" aria-label="Atividades" onclick="window.location.href='<?php echo $url_base; ?>telas/atividades/atividades.php'">
 <i class="fa-solid fa-person-walking"></i>
 </button>
-<button class="nav-btn" onclick="window.location.href='<?php echo $url_base; ?>telas/principal/telaprincipal.php'">
+<button class="nav-btn" aria-label="Início" onclick="window.location.href='<?php echo $url_base; ?>telas/principal/telaprincipal.php'">
 <i class="fa-solid fa-house"></i>
 </button>
-  <button class="nav-btn" onclick="window.location.href='<?php echo $url_base; ?>telas/mapa/index.php'">
+  <button class="nav-btn" aria-label="Mapa" onclick="window.location.href='<?php echo $url_base; ?>telas/mapa/index.php'">
   <svg version="1.0" xmlns="http://www.w3.org/2000/svg"
   width="28px" height="28px" viewBox="0 0 512.000000 512.000000"
   preserveAspectRatio="xMidYMid meet">
@@ -165,7 +178,7 @@ $logout_url = $url_base . 'auth/login/logout.php';
   </g>
   </svg>
   </button>
-<button class="nav-btn active">
+<button class="nav-btn active" aria-label="Minha conta" aria-current="page">
 <i class="fa-solid fa-user"></i>
 </button>
 </nav>

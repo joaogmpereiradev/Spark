@@ -11,7 +11,7 @@
  */
 
 if (!defined('BASE_URL')) {
-    $spark_root = str_replace('\\', '/', (string) realpath(__DIR__));
+    $spark_root = str_replace('\\', '/', (string) realpath(dirname(__DIR__)));
     $spark_docroot = isset($_SERVER['DOCUMENT_ROOT'])
         ? str_replace('\\', '/', (string) realpath($_SERVER['DOCUMENT_ROOT']))
         : '';
@@ -33,7 +33,7 @@ if (!defined('BASE_URL')) {
  * (copie config.local.example.php). Sem chave, a tela do mapa exibe um aviso
  * de configuração em vez de carregar o script do Google Maps.
  */
-$spark_local_config = __DIR__ . '/config.local.php';
+$spark_local_config = dirname(__DIR__) . '/config.local.php';
 if (is_file($spark_local_config)) {
     require_once $spark_local_config;
 }
@@ -44,3 +44,6 @@ if (!defined('GOOGLE_MAPS_API_KEY')) {
 }
 
 unset($spark_local_config, $spark_maps_key);
+
+require_once __DIR__ . '/http.php';
+spark_http_registrar();

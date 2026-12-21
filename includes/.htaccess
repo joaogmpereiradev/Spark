@@ -1,0 +1,2 @@
+# Bibliotecas internas: não devem ser acessadas diretamente via navegador.
+Require all denied

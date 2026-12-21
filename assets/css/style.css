@@ -5,22 +5,21 @@
 
 /* 2. Paleta de Cores e Variáveis Globais (Baseado na Imagem) */
 :root {
-    --cor-primaria: #1A9929; /* Verde escuro do header (SeaGreen) */
-    --cor-perigo: #D92525;
-    --cor-detalhes: #5ED925;
-    
-    --texto-claro: #FFFFFF;
-    --texto-escuro: #212529;
-    --texto-mutado: #6c757d;
+    /* Aliases aos tokens globais (assets/css/tokens.css) */
+    --cor-primaria: var(--spark-verde);
+    --cor-perigo: var(--spark-perigo);
+    --cor-detalhes: var(--spark-verde-vivo);
 
+    --texto-claro: var(--spark-superficie);
+    --texto-escuro: var(--spark-texto);
+    --texto-mutado: var(--spark-texto-mutado);
 
-    --cor-do-form: #D1D5DB;
-    --fundo-claro: #F8F9FA;
-    --cor-divisor: #E9ECEF;
-    --cor-icone-padrao: #FFFFFF;
-    --cor-icone-secundario: #1A9929;
+    --cor-do-form: var(--spark-borda);
+    --fundo-claro: var(--spark-fundo);
+    --cor-divisor: var(--spark-divisor);
+    --cor-icone-padrao: var(--spark-superficie);
+    --cor-icone-secundario: var(--spark-verde);
     --cor-icone-perigo: #991A1A;
-
 }
 
 /* 3. Estilos Gerais e Reset */

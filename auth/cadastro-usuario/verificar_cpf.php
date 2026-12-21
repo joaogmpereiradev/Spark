@@ -3,7 +3,7 @@
 header('Content-Type: application/json');
 
 // Inclui o arquivo de conexão
-require_once __DIR__ . '/../../conexao.php';
+require_once __DIR__ . '/../../includes/conexao.php';
 
 // Resposta padrão
 $response = ['disponivel' => false, 'mensagem' => 'CPF não fornecido.'];

@@ -3,3 +3,5 @@ node_modules/
 *.log
 .env
 config.local.php
+storage/mail/*.eml
+storage/logs/*.log

@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/../../config.php';
+require_once __DIR__ . '/../../includes/config.php';
 
 session_start();
 if (!isset($_SESSION['id_usuario'])) {
@@ -9,9 +9,9 @@ if (!isset($_SESSION['id_usuario'])) {
 
 $idUsuarioLogado = $_SESSION['id_usuario'];
 
-require_once __DIR__ . '/../../conexao.php';
-require_once __DIR__ . '/../../upload.php';
-require_once __DIR__ . '/../../csrf.php';
+require_once __DIR__ . '/../../includes/conexao.php';
+require_once __DIR__ . '/../../includes/upload.php';
+require_once __DIR__ . '/../../includes/csrf.php';
 $url_base = BASE_URL;
 
 spark_csrf_exigir();

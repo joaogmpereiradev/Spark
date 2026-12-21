@@ -3,8 +3,8 @@ require_once __DIR__ . '/../../auth/verificacao.php';
 
 $idUsuarioLogado = $_SESSION['id_usuario'];
 
-require_once __DIR__ . '/../../conexao.php';
-require_once __DIR__ . '/../../csrf.php';
+require_once __DIR__ . '/../../includes/conexao.php';
+require_once __DIR__ . '/../../includes/csrf.php';
 // Buscar dados do usuário para pré-preencher o formulário
 $stmt = $conexao->prepare("SELECT nome, username, email, avatar_path FROM Usuario WHERE idUsuario = ?");
 $stmt->bind_param("i", $idUsuarioLogado);
@@ -22,7 +22,7 @@ $avatarAtual = !empty($usuario['avatar_path']) ? $usuario['avatar_path'] : 'uplo
 
 // ====================================================================================
 // DEFINA A SUA URL BASE CORRETA AQUI
-require_once __DIR__ . '/../../config.php';
+require_once __DIR__ . '/../../includes/config.php';
 $url_base = BASE_URL;
 // ====================================================================================
 
@@ -31,6 +31,7 @@ $processar_edicao_url = $url_base . 'telas/usuario/processar_edicao_perfil.php';
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+    <link rel="stylesheet" href="../../assets/css/tokens.css">
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Spark — Editar Perfil</title>
@@ -63,7 +64,7 @@ $processar_edicao_url = $url_base . 'telas/usuario/processar_edicao_perfil.php';
         <form id="editProfileForm" action="<?php echo $processar_edicao_url; ?>" method="POST" enctype="multipart/form-data">
             <?php echo spark_csrf_field(); ?>
 
-            <input type="file" id="avatarUpload" name="avatar" accept="image/*" style="display: none;">
+            <input type="file" id="avatarUpload" name="avatar" accept="image/*" aria-label="Escolher nova foto de perfil" style="display: none;">
             
             <div class="form-field-group">
                 <label for="nome">Nome</label>
@@ -96,19 +97,19 @@ $processar_edicao_url = $url_base . 'telas/usuario/processar_edicao_perfil.php';
 
     <nav class="bottombar">
         <!-- Ajustado para .php para manter consistência -->
-        <button class="nav-btn" onclick="window.location.href='<?php echo $url_base; ?>telas/perfil/perfil.php'">
+        <button class="nav-btn" aria-label="Perfil e amigos" onclick="window.location.href='<?php echo $url_base; ?>telas/perfil/perfil.php'">
             <i class="fa-solid fa-users"></i>
         </button>
-        <button class="nav-btn" onclick="window.location.href='<?php echo $url_base; ?>telas/atividades/atividades.php'">
+        <button class="nav-btn" aria-label="Atividades" onclick="window.location.href='<?php echo $url_base; ?>telas/atividades/atividades.php'">
             <i class="fa-solid fa-person-walking"></i>
         </button>
-        <button class="nav-btn" onclick="window.location.href='<?php echo $url_base; ?>telas/principal/telaprincipal.php'">
+        <button class="nav-btn" aria-label="Início" onclick="window.location.href='<?php echo $url_base; ?>telas/principal/telaprincipal.php'">
             <i class="fa-solid fa-house"></i>
         </button>
-        <button class="nav-btn" onclick="window.location.href='<?php echo $url_base; ?>telas/favoritos/index.php'">
+        <button class="nav-btn" aria-label="Favoritos" onclick="window.location.href='<?php echo $url_base; ?>telas/favoritos/index.php'">
             <i class="fa-solid fa-star"></i>
         </button>
-        <button class="nav-btn active">
+        <button class="nav-btn active" aria-label="Minha conta" aria-current="page">
             <i class="fa-solid fa-user"></i>
         </button>
     </nav>

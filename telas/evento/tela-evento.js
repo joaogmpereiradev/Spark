@@ -65,10 +65,6 @@ function excluirAvaliacao(id) {
         });
 }
 
-function denunciarAvaliacao() {
-    alert('Denúncia registrada para análise da moderação.');
-}
-
 // Função para abrir o pop-up (modal) de avaliação
 function openEvaluationModal() {
     const modal = document.getElementById('evaluation-modal');

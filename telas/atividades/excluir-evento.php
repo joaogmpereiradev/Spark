@@ -11,14 +11,14 @@ require_once __DIR__ . '/../../auth/verificacao.php';
 $idUsuarioLogado = $_SESSION['id_usuario'];
 
 // URL Base
-require_once __DIR__ . '/../../config.php';
+require_once __DIR__ . '/../../includes/config.php';
 $url_base = BASE_URL;
 
 // ------------------------------------
 // CONEXÃO COM O BANCO DE DADOS
 // ------------------------------------
-require_once __DIR__ . '/../../conexao.php';
-require_once __DIR__ . '/../../csrf.php';
+require_once __DIR__ . '/../../includes/conexao.php';
+require_once __DIR__ . '/../../includes/csrf.php';
 
 spark_csrf_exigir();
 

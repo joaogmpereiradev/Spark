@@ -1,10 +1,14 @@
 <?php
-require_once __DIR__ . '/../../config.php';
+require_once __DIR__ . '/../../includes/config.php';
+require_once __DIR__ . '/../../includes/csrf.php';
+spark_iniciar_sessao();
+$spark_usuario_id = isset($_SESSION['id_usuario']) ? (int) $_SESSION['id_usuario'] : 0;
 $spark_maps_configured = GOOGLE_MAPS_API_KEY !== '';
 ?>
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
+    <link rel="stylesheet" href="../../assets/css/tokens.css">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Spark</title>
@@ -28,7 +32,7 @@ $spark_maps_configured = GOOGLE_MAPS_API_KEY !== '';
 <div class="search-and-filter-container">
   <div class="w-full flex gap-2 items-center">
   <div class="flex-grow">
-    <input id="pac-input" type="text" placeholder="Buscar parques..."
+    <input id="pac-input" type="text" placeholder="Buscar parques..." aria-label="Buscar parques"
       class="w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring focus:ring-blue-300">
   </div>
 
@@ -51,16 +55,16 @@ $spark_maps_configured = GOOGLE_MAPS_API_KEY !== '';
 <div id="park-details" class="fixed bottom-0 font-sans w-full z-50" style="display: none;"></div>
 
 <nav class="bottombar">
-  <button class="nav-btn" onclick="window.location.href='../perfil/perfil.php'">
+  <button class="nav-btn" onclick="window.location.href='../perfil/perfil.php'" aria-label="Perfil e amigos">
   <i class="fa-solid fa-users"></i>
   </button>
-  <button class="nav-btn" onclick="window.location.href='../atividades/atividades.php'">
+  <button class="nav-btn" onclick="window.location.href='../atividades/atividades.php'" aria-label="Atividades">
   <i class="fa-solid fa-person-walking"></i>
   </button>
-  <button class="nav-btn" onclick="window.location.href='../principal/telaprincipal.php'">
+  <button class="nav-btn" onclick="window.location.href='../principal/telaprincipal.php'" aria-label="Início">
   <i class="fa-solid fa-house"></i>
   </button>
-  <button class="nav-btn active" onclick="window.location.href='index.php'">
+  <button class="nav-btn active" aria-label="Mapa" aria-current="page" onclick="window.location.href='index.php'">
   <svg version="1.0" xmlns="http://www.w3.org/2000/svg"
   width="28px" height="28px" viewBox="0 0 512.000000 512.000000"
   preserveAspectRatio="xMidYMid meet">
@@ -84,12 +88,16 @@ $spark_maps_configured = GOOGLE_MAPS_API_KEY !== '';
   </g>
   </svg>
   </button>
-  <button class="nav-btn" onclick="window.location.href='../usuario/teladeusuario.php'">
+  <button class="nav-btn" onclick="window.location.href='../usuario/teladeusuario.php'" aria-label="Minha conta">
   <i class="fa-solid fa-user"></i>
   </button>
 </nav>
 
+<script>
+window.SPARK_CURRENT_USER_ID = <?php echo (int) $spark_usuario_id; ?>;
+</script>
 <script src="../../assets/js/csrf.js"></script>
+<script src="../../assets/js/denuncias.js"></script>
 <script type="module" src="src/javascript/script.js"></script>
 <?php if ($spark_maps_configured): ?>
 <script

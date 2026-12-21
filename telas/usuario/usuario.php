@@ -1,8 +1,8 @@
 <?php
 session_start();
 
-require_once __DIR__ . '/../../conexao.php';
-require_once __DIR__ . '/../../config.php';
+require_once __DIR__ . '/../../includes/conexao.php';
+require_once __DIR__ . '/../../includes/config.php';
 $url_base = BASE_URL;
 
 if (!isset($_SESSION['id_usuario'])) {
@@ -71,6 +71,7 @@ function formatarData($data) { return date('d/m', strtotime($data)); }
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+    <link rel="stylesheet" href="../../assets/css/tokens.css">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
   <title><?php echo $perfil['nome']; ?> - Spark</title>
@@ -81,7 +82,7 @@ function formatarData($data) { return date('d/m', strtotime($data)); }
 <body>
   <header class="profile-header">
     <div class="header-top">
-        <button class="back-btn" onclick="goBack()"><i class="fa-solid fa-arrow-left"></i></button>
+        <button type="button" class="back-btn" aria-label="Voltar" onclick="goBack()"><i class="fa-solid fa-arrow-left"></i></button>
     </div>
     <div class="avatar-container">
         <img src="<?php echo $perfil['avatar']; ?>" alt="Avatar" class="profile-avatar">

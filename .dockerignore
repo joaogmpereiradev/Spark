@@ -1,0 +1,10 @@
+.git
+.gitignore
+.github
+_arquivo
+node_modules
+config.local.php
+.env
+*.log
+storage/mail/*.eml
+storage/logs/*.log

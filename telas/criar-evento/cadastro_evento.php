@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/../../config.php';
+require_once __DIR__ . '/../../includes/config.php';
 // Inicia a sessão
 session_start();
 
@@ -12,9 +12,9 @@ if (!isset($_SESSION['id_usuario'])) {
 $idUsuario = $_SESSION['id_usuario'];
 
 // 1. Configurações do Banco de Dados
-require_once __DIR__ . '/../../conexao.php';
-require_once __DIR__ . '/../../upload.php';
-require_once __DIR__ . '/../../csrf.php';
+require_once __DIR__ . '/../../includes/conexao.php';
+require_once __DIR__ . '/../../includes/upload.php';
+require_once __DIR__ . '/../../includes/csrf.php';
 
 spark_csrf_exigir();
 // 3. Receber os dados do formulário
@@ -102,7 +102,7 @@ if ($idParque) {
 
         // Redireciona para a página de atividades
         $redirect_url = BASE_URL . 'telas/atividades/atividades.php';
-        echo "<!DOCTYPE html><html><head><title>Sucesso!</title><meta http-equiv='refresh' content='3;url={$redirect_url}'><style>body{font-family:sans-serif;text-align:center;padding-top:50px;}h1{color:green;}</style></head><body><h1>Evento cadastrado com sucesso!</h1><p>Você foi automaticamente inscrito no evento.</p><p>Redirecionando...</p></body></html>";
+        echo "<!DOCTYPE html><html lang='pt-BR'><head><title>Sucesso!</title><meta http-equiv='refresh' content='3;url={$redirect_url}'><style>body{font-family:sans-serif;text-align:center;padding-top:50px;}h1{color:green;}</style></head><body><h1>Evento cadastrado com sucesso!</h1><p>Você foi automaticamente inscrito no evento.</p><p>Redirecionando...</p></body></html>";
 
     } catch (mysqli_sql_exception $exception) {
         // Se qualquer um dos comandos falhar, desfaz todas as alterações

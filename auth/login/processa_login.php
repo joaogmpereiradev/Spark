@@ -3,8 +3,8 @@
 session_start();
 
 // Detalhes de conexão centralizados em /conexao.php
-require_once __DIR__ . '/../../conexao.php';
-require_once __DIR__ . '/../../csrf.php';
+require_once __DIR__ . '/../../includes/conexao.php';
+require_once __DIR__ . '/../../includes/csrf.php';
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     spark_csrf_exigir();
@@ -33,6 +33,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             $_SESSION['id_usuario'] = $usuario['idUsuario'];
             $_SESSION['nome_usuario'] = $usuario['nome'];
 
+            spark_log('info', 'login.sucesso', ['idUsuario' => (int) $usuario['idUsuario']]);
+
             // Atualiza o último login (opcional)
             $stmt_update = $conn->prepare("UPDATE Usuario SET ultimo_login = NOW() WHERE idUsuario = ?");
             $stmt_update->bind_param("i", $usuario['idUsuario']);
@@ -48,6 +50,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     }
     
     // Se chegou até aqui, o login falhou.
+    spark_log('warning', 'login.falha', ['email' => $email]);
     // Redireciona de volta para a página de login com o parâmetro de erro.
     header("Location: login.php?error=1");
     exit();

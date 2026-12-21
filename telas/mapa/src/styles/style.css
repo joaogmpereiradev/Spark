@@ -5,8 +5,9 @@
     ========================================================================= */
 
 :root {
-  --verde-claro: #DCF8DC;
-  --verde-selecao: #7CBD64;
+  /* Aliases aos tokens globais (assets/css/tokens.css) */
+  --verde-claro: var(--spark-verde-claro);
+  --verde-selecao: var(--spark-verde-selecao);
 }
 
 /* --- CORREÇÕES CRUCIAIS PARA O LAYOUT DE SOBREPOSIÇÃO (Overlay) --- */

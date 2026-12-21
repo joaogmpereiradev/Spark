@@ -3,8 +3,8 @@ require_once __DIR__ . '/../../auth/verificacao.php';
 
 $idUsuarioLogado = (int) $_SESSION['id_usuario'];
 
-require_once __DIR__ . '/../../config.php';
-require_once __DIR__ . '/../../conexao.php';
+require_once __DIR__ . '/../../includes/config.php';
+require_once __DIR__ . '/../../includes/conexao.php';
 
 $url_base = BASE_URL;
 
@@ -22,6 +22,7 @@ $conexao->close();
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+    <link rel="stylesheet" href="../../assets/css/tokens.css">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Favoritos - Spark</title>
@@ -109,11 +110,11 @@ $conexao->close();
         </div>
 
         <nav class="bottombar">
-            <button class="nav-btn" onclick="window.location.href='<?php echo htmlspecialchars($url_base, ENT_QUOTES, 'UTF-8'); ?>telas/perfil/perfil.php'"><i class="fa-solid fa-users"></i></button>
-            <button class="nav-btn" onclick="window.location.href='<?php echo htmlspecialchars($url_base, ENT_QUOTES, 'UTF-8'); ?>telas/atividades/atividades.php'"><i class="fa-solid fa-person-walking"></i></button>
-            <button class="nav-btn" onclick="window.location.href='<?php echo htmlspecialchars($url_base, ENT_QUOTES, 'UTF-8'); ?>telas/principal/telaprincipal.php'"><i class="fa-solid fa-house"></i></button>
-            <button class="nav-btn active" aria-current="page"><i class="fa-solid fa-star"></i></button>
-            <button class="nav-btn" onclick="window.location.href='<?php echo htmlspecialchars($url_base, ENT_QUOTES, 'UTF-8'); ?>telas/usuario/teladeusuario.php'"><i class="fa-solid fa-user"></i></button>
+            <button class="nav-btn" aria-label="Perfil e amigos" onclick="window.location.href='<?php echo htmlspecialchars($url_base, ENT_QUOTES, 'UTF-8'); ?>telas/perfil/perfil.php'"><i class="fa-solid fa-users"></i></button>
+            <button class="nav-btn" aria-label="Atividades" onclick="window.location.href='<?php echo htmlspecialchars($url_base, ENT_QUOTES, 'UTF-8'); ?>telas/atividades/atividades.php'"><i class="fa-solid fa-person-walking"></i></button>
+            <button class="nav-btn" aria-label="Início" onclick="window.location.href='<?php echo htmlspecialchars($url_base, ENT_QUOTES, 'UTF-8'); ?>telas/principal/telaprincipal.php'"><i class="fa-solid fa-house"></i></button>
+            <button class="nav-btn active" aria-label="Favoritos" aria-current="page"><i class="fa-solid fa-star"></i></button>
+            <button class="nav-btn" aria-label="Minha conta" onclick="window.location.href='<?php echo htmlspecialchars($url_base, ENT_QUOTES, 'UTF-8'); ?>telas/usuario/teladeusuario.php'"><i class="fa-solid fa-user"></i></button>
         </nav>
     </div>
 

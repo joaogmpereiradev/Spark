@@ -8,7 +8,7 @@ date_default_timezone_set('America/Sao_Paulo');
 
 if (session_status() === PHP_SESSION_NONE) session_start();
 
-require_once __DIR__ . '/../../../../csrf.php';
+require_once __DIR__ . '/../../../../includes/csrf.php';
 spark_csrf_exigir(true);
 
 function sendJson($success, $message, $data = []) {
@@ -43,7 +43,7 @@ try {
     // ===========================
     // CONEXÃO COM O BANCO DE DADOS
     // ===========================
-    require_once __DIR__ . '/../../../../conexao.php';
+    require_once __DIR__ . '/../../../../includes/conexao.php';
 // ===========================
     // CAPTURA DOS DADOS DO FORM
     // ===========================

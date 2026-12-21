@@ -4,22 +4,22 @@
 > marcando o que foi feito e o que ficou pendente. As outras pessoas (ou outra sessão de IA)
 > devem começar por aqui.
 >
-> **Última atualização:** 2026-12-19
-> **Estado:** Fase 14 concluída — favoritos full-stack (tabela, API com CSRF, tela autenticada e botão no mapa), verificações estáticas (`npm run check`), CI em GitHub Actions e `CHANGELOG.md`.
+> **Última atualização:** 2026-12-21
+> **Estado:** Fase 17 concluída - seed público limpo (sem contas/eventos de demonstração), fixture sintética em `tests/fixtures/seed-testes.sql`, CI importando seed + fixture, publicação pública opcional sem VPS e repositório remoto configurado; suíte funcional com 220/220 verificações. Itens externos/manuais pendentes: publicar/impulsionar o repositório (commit/push/tag `v1.0.0`), demo pública opcional sem VPS, chave do Maps restrita no Google Cloud, validação real do Docker/deploy SSH, gravação de vídeo/GIF, post no LinkedIn e fixação do repositório.
 > **Versão original inventariada:** 193 arquivos / 29,57 MB
-> **Estado atual:** 126 arquivos ativos / ~11,99 MB + 93 arquivos arquivados / ~17,76 MB em `_arquivo/`
+> **Estado atual:** 172 arquivos ativos / ~12,29 MB (excluindo `_arquivo/`, `.git` e `config.local.php`) + 93 arquivos arquivados / ~17,76 MB em `_arquivo/`
 
 ---
 
 ## 1. Regras desta organização
 
 1. **Nada é apagado sem registro.** Arquivos removidos da área ativa vão para `_arquivo/`, mantendo o caminho original.
-2. **Uma fonte de verdade por recurso.** Banco oficial em `database/banco-oficial.sql`; conexão oficial em `conexao.php`; estilo global em `assets/css/style.css`.
+2. **Uma fonte de verdade por recurso.** Banco oficial em `database/banco-oficial.sql`; conexão oficial em `includes/conexao.php`; configuração/constantes em `includes/config.php`; estilo global e tokens em `assets/css/style.css` e `assets/css/tokens.css`; logs/erros em `includes/http.php`.
 3. **A pasta `_arquivo/` não faz parte da aplicação.** Ela está bloqueada por `.htaccess` e não deve ser referenciada por nenhum código.
-4. **Links internos usam `BASE_URL`.** A constante é definida em `config.php` por detecção automática; não use caminhos fixos como `/Spark-main/`.
+4. **Links internos usam `BASE_URL`.** A constante é definida em `includes/config.php` por detecção automática; não use caminhos fixos como `/Spark-main/`.
 5. **Antes de renomear ou mover algo, procure referências** com os comandos da seção 9.
 6. **Git inicializado em 2026-12-10** com o baseline da organização. `_arquivo/` fica fora do versionamento (`.gitignore`).
-7. **Portfólio sempre atualizado:** qualquer melhoria no projeto deve ser refletida em `MELHORIAS-PARA-CURRICULO.md` (status, evidência e changelog) e este arquivo deve registrar a sessão.
+7. **Portfólio sempre atualizado:** qualquer melhoria no projeto deve ser refletida em [`MELHORIAS-PARA-CURRICULO.md`](MELHORIAS-PARA-CURRICULO.md) (status, evidência e changelog) e este arquivo deve registrar a sessão.
 
 ---
 
@@ -28,32 +28,62 @@
 ```text
 Spark-main/
 ├── index.php                    # roteador: sessão -> tela principal ou login
-├── config.php                   # constantes globais (BASE_URL; chave do Maps via ambiente/config.local.php)
-├── config.local.example.php     # modelo de config.local.php (não versionado)
-├── conexao.php                  # conexão oficial com o banco Spark (SPARK_DB_HOST/PORT/USER/PASS/NAME)
-├── csrf.php                     # funções de proteção CSRF
 ├── csrf-token.php               # entrega o token CSRF para o JavaScript
-├── upload.php                   # validação compartilhada de uploads
+├── config.local.example.php     # modelo de config.local.php (não versionado)
 ├── 404.html                     # página de erro canônica
 ├── .htaccess                    # cabeçalhos de segurança (Apache)
+├── .env.example                 # modelo de variáveis do Docker Compose e e-mail
+├── Dockerfile                   # imagem PHP 8.4 + Apache com mysqli e mod_headers
+├── docker/apache.conf           # VirtualHost/AllowOverride para o Apache do container
+├── docker-compose.yml           # PHP+Apache, MariaDB 11.4, seed e volumes
+├── .dockerignore                # evita enviar .git, _arquivo, uploads etc. ao build
+├── LICENSE                      # licença MIT
 ├── README.md
-├── ORGANIZACAO.md
-├── MELHORIAS-PARA-CURRICULO.md  # backlog vivo de portfólio/evolução
-├── CHANGELOG.md                  # histórico resumido de mudanças (Keep a Changelog)
-├── package.json                  # scripts npm run check / npm test
-├── scripts/check.mjs             # lint PHP, sintaxe JS, links Markdown e guarda de chaves
-├── .github/workflows/ci.yml      # CI (GitHub Actions): check + suíte funcional em MariaDB
+├── CHANGELOG.md                 # histórico resumido de mudanças (Keep a Changelog)
+├── package.json                 # scripts check, check:a11y, test, test:unit, test:perf + licença MIT
+├── includes/                    # bibliotecas PHP compartilhadas (bloqueadas na web)
+│   ├── .htaccess                # nega acesso web direto
+│   ├── config.php               # constantes globais (BASE_URL; chave do Maps via ambiente/config.local.php)
+│   ├── conexao.php              # conexão oficial com o banco Spark (SPARK_DB_HOST/PORT/USER/PASS/NAME)
+│   ├── csrf.php                 # funções de proteção CSRF
+│   ├── upload.php               # validação compartilhada de uploads
+│   ├── email.php                # envio de e-mail (transportes file, mail ou smtp)
+│   └── http.php                 # request ID, logs JSON Lines, erro 500 genérico
+├── scripts/
+│   ├── check.mjs                # lint PHP, sintaxe JS, links Markdown e guarda de chaves
+│   └── check-a11y.mjs           # auditoria estática de acessibilidade
+├── docs/                        # documentação técnica e de portfólio
+│   ├── README.md                # índice
+│   ├── ARQUITETURA.md           # componentes, ciclo de requisição, segurança e ER (Mermaid)
+│   ├── DEPLOY.md                # execução local, deploy público, CI/CD e release
+│   ├── MELHORIAS-PARA-CURRICULO.md # backlog vivo de portfólio/evolução
+│   ├── ORGANIZACAO.md           # este guia
+│   ├── APRESENTACAO.md          # roteiro de 2 min + Q&A
+│   ├── DESAFIOS-TECNICOS.md     # problemas reais e trade-offs
+│   ├── ROTEIRO-VIDEO-GIF.md     # roteiro de gravação
+│   ├── POST-LINKEDIN.md         # rascunho de post
+│   └── adr/                     # 6 ADRs (decisões de arquitetura)
+├── .github/workflows/
+│   ├── ci.yml                   # checks, a11y, unitários, performance e suíte funcional em MariaDB
+│   └── deploy.yml               # GHCR em tags/manual + deploy SSH opcional guardado por secrets
 │
 ├── assets/
 │   ├── css/style.css            # estilo global compartilhado
-│   └── js/csrf.js               # injeta o token CSRF nos formulários POST
+│   ├── css/tokens.css           # design tokens, foco visível e reduced motion
+│   ├── js/csrf.js               # injeta o token CSRF nos formulários POST
+│   └── js/denuncias.js          # modal acessível de denúncia (evento e parque)
+│
+├── storage/                     # e-mails e logs locais de desenvolvimento (bloqueado na web)
+│   ├── .htaccess                # bloqueia acesso web aos .eml/.log
+│   ├── mail/                    # arquivos .eml gravados pelo transporte file (.gitkeep versionado)
+│   └── logs/                    # logs JSON Lines diários app-AAAA-MM-DD.log (.gitkeep versionado)
 │
 ├── auth/
 │   ├── verificacao.php          # guard de sessão (require nas telas privadas)
 │   ├── login/                   # login.php, processa_login.php, logout.php, style.css
 │   ├── cadastro-usuario/        # cadastro-usuario.html, cadastro.php, verificar_*.php, src/
 │   ├── cadastro-instituicao/    # cadastro-instituicao.html/.php, src/ (JS + verificação CNPJ)
-│   └── recuperar-senha/         # esqueciSenha.html, confirmaEmail.php, redefinir-senha.php, javascript/, styles/
+│   └── recuperar-senha/         # esqueciSenha.html, confirmaEmail.php (token/e-mail), redefinir-senha.php, javascript/, styles/
 │
 ├── telas/
 │   ├── principal/               # telaprincipal.php/css + carregar_eventos.php + busca_rapida.php
@@ -63,16 +93,20 @@ Spark-main/
 │   ├── usuario/                 # área do usuário, perfil público, edição, senha, contato
 │   ├── favoritos/               # index.php + api.php (JSON/CSRF) + favoritos.js + style.css
 │   ├── mapa/                    # index.php + src/{javascript,styles,assets} + deep link ?place_id=
+│   ├── denuncias/               # api.php (JSON/CSRF) para registrar denúncias de avaliações
+│   ├── admin/                   # denuncias.php/css (moderação restrita a tipo = 'admin')
 │   └── criar-evento/            # criar_evento.html + cadastro_evento.php + style.css
 │
 ├── tests/
-│   ├── run-tests.mjs            # suíte funcional HTTP (Node.js, 139 verificações)
+│   ├── run-tests.mjs            # suíte funcional HTTP (Node.js, 220 verificações)
+│   ├── perf-smoke.mjs           # fumaça de performance (latência/throughput/erros)
+│   ├── unit/                    # runner PHP standalone + testes (17 verificações)
+│   ├── fixtures/seed-testes.sql # fixture sintética para testes/CI (nunca em produção)
 │   └── README.md                # pré-requisitos, variáveis e como rodar
 │
 ├── database/
-│   ├── banco-oficial.sql        # schema + dados iniciais (fonte oficial)
-│   ├── README.md
-│   └── seeds/                   # dados de teste opcionais
+│   ├── banco-oficial.sql        # schema + dados públicos (fonte oficial, sem contas/eventos demo)
+│   └── README.md
 │
 ├── uploads/                     # imagens de runtime (caminhos relativos à raiz do projeto)
 │   ├── .htaccess                # bloqueia execução de scripts enviados
@@ -93,7 +127,7 @@ Spark-main/
 | Login | `auth/login/login.php` | `processa_login.php`, `logout.php`, `style.css` |
 | Cadastro de usuário | `auth/cadastro-usuario/cadastro-usuario.html` | `cadastro.php`, `verificar_cpf/email/username.php`, `src/javascript/script.js`, `src/styles/styles.css` |
 | Cadastro de instituição | `auth/cadastro-instituicao/cadastro-instituicao.html` | `cadastro-instituicao.php`, `src/verificar_cnpj.php`, `src/javascript/script-instituicao.js`, CSS de `../cadastro-usuario/src/styles/styles.css` |
-| Recuperar senha | `auth/recuperar-senha/esqueciSenha.html` | `confirmaEmail.php`, `redefinir-senha.php` (fluxo simplificado, sem token por e-mail) |
+| Recuperar senha | `auth/recuperar-senha/esqueciSenha.html` | `confirmaEmail.php` (gera token, grava hash SHA-256 e envia e-mail), `redefinir-senha.php` (valida token de uso único), `javascript/script.js` |
 | Principal | `telas/principal/telaprincipal.php` | `telaprincipal.css`, `carregar_eventos.php`, `busca_rapida.php` |
 | Atividades | `telas/atividades/atividades.php` | `atividades.css`, `excluir-evento.php`, `avaliacoes.css` (usado por `minhas_avaliacoes.php`) |
 | Evento | `telas/evento/tela-evento.php` | `tela-evento.css/js`, `confirmar_presenca.php`, `avaliar_evento.php`, `excluir_avaliacao.php`, `iniciar_evento.php` |
@@ -101,10 +135,11 @@ Spark-main/
 | Minha conta | `telas/usuario/teladeusuario.php` | `teladeusuario.css`, `editar_perfil.php/css`, `alterar_senha.php/css`, `contato.php/css`, `minhas_avaliacoes.php`, `avaliacoes.css` |
 | Perfil público | `telas/usuario/usuario.php` | `usuario.css` |
 | Favoritos | `telas/favoritos/index.php` | `api.php` (JSON + CSRF), `favoritos.js` (busca/remoção), `style.css`; botão de favoritar no painel de `telas/mapa/index.php` |
+| Denúncias / moderação | `telas/admin/denuncias.php` | `denuncias.css`, `telas/denuncias/api.php` (JSON + CSRF), `assets/js/denuncias.js` (modal); link no menu apenas para `tipo = 'admin'` |
 | Mapas | `telas/mapa/index.php` | `src/javascript/script.js`, `park_amenities.php`, `park_reviews.php`, `salvar_evento_mapa.php`, `src/styles/style.css`; aceita `?place_id=` |
 | Criar evento | `telas/criar-evento/criar_evento.html` | `cadastro_evento.php`, `style.css` |
 | Erro | `404.html` | inline CSS |
-| Testes | `tests/run-tests.mjs` | suíte funcional Node.js sobre HTTP + MariaDB (ver `tests/README.md`) |
+| Testes | `tests/run-tests.mjs`, `tests/perf-smoke.mjs`, `tests/unit/` | suíte funcional HTTP (220 verificações), fumaça de performance e testes unitários PHP (17 verificações); ver `tests/README.md` |
 
 ---
 
@@ -258,7 +293,7 @@ Spark-main/
 - [x] Suíte funcional automatizada executada com **127 verificações, 127 aprovadas**: login/CSRF/sessão, páginas autenticadas, endpoints JSON, cadastro de usuário/instituição, recuperação/redefinição de senha, edição de perfil/avatar, alteração de senha, criação/exclusão de evento, presença, avaliação, uploads válidos/inválidos, seguir/amizades, endpoints do mapa e logout.
 - [x] Bug corrigido: `database/banco-oficial.sql` agora cria a tabela `Amizades` usada por `enviar_solicitacao.php` e `responder_solicitacao.php` (antes os endpoints davam erro fatal).
 - [x] Bug corrigido: adicionada a coluna `Parque.place_id` (com índice único) exigida por `salvar_evento_mapa.php`.
-- [x] Bug corrigido: CNPJ de instituição é normalizado para apenas dígitos no cadastro; `verificar_cnpj.php` compara CNPJs normalizados e o seed `Capoeira Social` foi atualizado para `63658239000173`.
+- [x] Bug corrigido: CNPJ de instituição é normalizado para apenas dígitos no cadastro; `verificar_cnpj.php` compara CNPJs normalizados.
 - [x] Bug corrigido: `Instituicao.cnpj` passou a aceitar NULL (campo opcional no formulário); cadastro sem CNPJ validado.
 - [x] Endpoints de amizade endurecidos: validação de entrada, `ON DUPLICATE KEY UPDATE` para reabrir solicitação e `try/catch` retornando JSON de erro em vez de erro fatal.
 - [x] `processar_edicao_perfil.php`: remoção do avatar antigo só ocorre com caminho não vazio e arquivo regular; redirecionamento de erro com fallback quando não há `HTTP_REFERER`.
@@ -317,11 +352,45 @@ Spark-main/
 - [x] **Validação:** `npm run check` com PHP lint 50/50, sintaxe JS 10/10, links de Markdown 6/6 e guarda de chaves OK; suíte **139/139 PASS** em runtime real (PHP 8.5.13 + MariaDB 11.4.14); banco restaurado ao seed oficial (13 tabelas, 0 favoritos), uploads de teste removidos e servidores locais encerrados.
 - [x] **Documentação:** `README.md`, `tests/README.md`, `database/README.md`, `MELHORIAS-PARA-CURRICULO.md`, `CHANGELOG.md`, `_arquivo/LEIA-ME.md` e este guia atualizados.
 
+### Fase 15 — Docker/licença, denúncias/moderação e token por e-mail (2026-12-21)
+
+- [x] **Docker Compose e Dockerfile:** `Dockerfile` (PHP 8.4 + Apache, `mysqli`, `mod_headers`/`mod_rewrite`), `docker/apache.conf` (VirtualHost com `AllowOverride All` para respeitar `.htaccess`), `docker-compose.yml` (app + MariaDB 11.4 com healthcheck, importação automática de `database/banco-oficial.sql`, volumes nomeados para banco/uploads/e-mails) e `.dockerignore`.
+- [x] **Configuração de ambiente:** `.env.example` documenta porta, URL pública, senha root, chave do Maps, transporte de e-mail e SMTP; `config.local.example.php` e `README.md` atualizados. Docker não foi executado nesta máquina (CLI indisponível); arquivos revisados estaticamente e execução real permanece como validação manual.
+- [x] **Licença e metadados:** `LICENSE` (MIT), `package.json` com `"license": "MIT"`, descrição e `"version": "1.0.0"`; seção de licença no `README.md`.
+- [x] **Recuperação de senha com token por e-mail:** tabela `Recuperacao_senha` no seed oficial (`idRecuperacao`, `idUsuario`, `token_hash`, `expira_em`, `usado_em`, `ip_solicitante`, `created_at`); `confirmaEmail.php` gera token aleatório de 64 hex, grava apenas SHA-256 com validade de 30 minutos, invalida tokens anteriores, limita a 3 solicitações por 15 minutos e responde de forma genérica; `redefinir-senha.php` valida token/CSRF e grava a nova senha com `password_hash` em transação de uso único; `email.php` abstrai os transportes `file` (`.eml` em `storage/mail/`), `mail` e `smtp` (TLS/SSL + AUTH LOGIN); `storage/.htaccess` bloqueia acesso web.
+- [x] **Denúncias e moderação:** tabela `Denuncias` no seed oficial; `telas/denuncias/api.php` aceita POST JSON com CSRF, exige login, valida motivo/tamanho, bloqueia auto-denúncia, avaliação inexistente e duplicidade; modal acessível em `assets/js/denuncias.js` integrado às avaliações de evento (`tela-evento.php/js`) e de parque (`telas/mapa/index.php` + `script.js`); `telas/admin/denuncias.php` + `denuncias.css` restritos no servidor a `Usuario.tipo = 'admin'` (403 para demais), com resumo por status, alteração de status (`pendente`, `em_analise`, `aceita`, `rejeitada`), rejeição/aceite e remoção da avaliação (incluindo imagem do evento); link condicional no menu de `teladeusuario.php`.
+- [x] **Seed administrativo:** conta administradora de exemplo com `tipo = 'admin'` e hash bcrypt documentada em `database/README.md` e `README.md` na Fase 15 (credenciais e dados de exemplo removidos do seed público na Fase 17); `database/banco-oficial.sql` usa `CREATE DATABASE IF NOT EXISTS Spark`.
+- [x] **Testes:** `tests/run-tests.mjs` ampliado de 139 para **182 verificações** (seção 4 de token por e-mail/expiração/uso único/rate limit e seção 10 de denúncias/moderação/403); `tests/README.md` atualizado.
+- [x] **Validação:** `npm run check` com PHP lint 53/53, sintaxe JS 11/11, links Markdown 6/6, guarda de chaves OK (71 itens); suíte **182/182 PASS** em runtime real (PHP + MariaDB); banco restaurado ao seed oficial (15 tabelas, 3 usuários), uploads de teste e `.eml` removidos.
+- [x] **Documentação:** `README.md`, `CHANGELOG.md`, `MELHORIAS-PARA-CURRICULO.md`, `database/README.md`, `tests/README.md`, `config.local.example.php` e este guia atualizados.
+
+### Fase 16 - fechamento de portfólio, qualidade e reorganização (2026-12-21)
+
+- [x] **Design tokens e acessibilidade:** `assets/css/tokens.css` (paleta, foco visível, `prefers-reduced-motion`) carregado nas telas ativas; CSS de telas principais (`style.css`, `admin/denuncias.css`, `usuario/alterar_senha.css`, `usuario/contato.css`, `mapa/src/styles/style.css`) refatorado para aliases dos tokens; `scripts/check-a11y.mjs` + `npm run check:a11y`; correções de `lang`, labels/`aria-*`, `alt`, botões de ícone e foco.
+- [x] **Testes unitários PHP:** runner standalone em `tests/unit/` (`bootstrap.php`, `run.php`, `csrf.test.php`, `upload.test.php`, `email.test.php`, `http.test.php`, `run-unit.mjs`) sem Composer/PHPUnit; `npm run test:unit` com 17/17 PASS; `email.php` com sanitização de cabeçalhos e handler CLI do `http.php` retornando código 1 em exceção não tratada.
+- [x] **Suíte funcional ampliada:** de 182 para 220 verificações (login da instituição de exemplo, `X-Request-Id`/logs JSON, moderação bloqueada para comum mesmo com token, exclusão de evento com ID inválido/anônimo, exclusão de avaliação inválida, iniciar/confirmar presença inválidos, auto-seguir/solicitação/resposta de amizade por terceiro, favoritos com ação/método inválidos e isolamento, denúncias inválidas, alteração de senha divergente/GET/anônimo e perfil inexistente).
+- [x] **Performance smoke:** `tests/perf-smoke.mjs` + `npm run test:perf` (login da conta da fixture via CSRF e medições em login, `csrf-token`, principal, `carregar_eventos`, `busca_rapida`, `park_amenities` e `park_reviews`), com limites de latência/throughput/erros configuráveis.
+- [x] **Logs e erros:** `includes/http.php` com `X-Request-Id`, logs JSON Lines diários em `storage/logs/`, redação de segredos, resposta 500 genérica em HTML/JSON e instrumentação de endpoints/eventos de negócio.
+- [x] **Deploy e CI:** `.github/workflows/ci.yml` executa check, a11y, unitários, performance e funcionais em MariaDB; `.github/workflows/deploy.yml` publica imagem no GHCR (tags `v*`/manual) e deploy SSH condicionado a secrets `DEPLOY_*`; `docker-compose.yml` aceita `SPARK_IMAGE`. Docker/deploy SSH não executados localmente (CLI Docker ausente/sem servidor de destino).
+- [x] **Documentação:** `docs/` criado com `README.md`, `ARQUITETURA.md` (Mermaid + ER), `DEPLOY.md`, `APRESENTACAO.md`, `DESAFIOS-TECNICOS.md`, `ROTEIRO-VIDEO-GIF.md`, `POST-LINKEDIN.md` e 6 ADRs em `docs/adr/`; `MELHORIAS-PARA-CURRICULO.md` e `ORGANIZACAO.md` movidos para `docs/` com links relativos corrigidos; `README.md`, `CHANGELOG.md`, `tests/README.md` e `database/README.md` atualizados.
+- [x] **Reorganização final:** bibliotecas PHP compartilhadas movidas da raiz para `includes/` (`config.php`, `conexao.php`, `csrf.php`, `upload.php`, `email.php`, `http.php`); raiz com entrypoints `index.php`/`csrf-token.php`, exemplo de config, Docker, licença, README e changelog; requires, Docker, CI e documentação ajustados.
+- [x] **Validação final:** `npm run check`, `npm run check:a11y`, `npm run test:unit` (17/17), `npm test` (220/220), `npm run test:perf`, banco restaurado ao seed oficial, uploads/e-mails/logs de teste removidos e servidores locais encerrados.
+
+### Fase 17 — seed público limpo, fixture sintética e entrega no GitHub (2026-12-21)
+
+- [x] **Seed público limpo:** `database/banco-oficial.sql` mantém schema (15 tabelas) + parques de referência, categorias e amenidades; contas, eventos, avaliações, seguidores e instituição de demonstração foram removidos.
+- [x] **Fixture sintética:** `tests/fixtures/seed-testes.sql` com contas `@example.com`, CPF/CNPJ de teste, eventos e avaliações fictícias, importada depois do seed oficial apenas em banco descartável de testes/CI.
+- [x] **Testes migrados:** `tests/run-tests.mjs` e `tests/perf-smoke.mjs` usam as contas da fixture; asserções de instituição/logs ajustadas; suíte funcional **220/220 PASS**, unitários **17/17 PASS** e performance smoke OK.
+- [x] **CI:** `.github/workflows/ci.yml` importa seed oficial + fixture antes dos testes; `database/seeds/dados-teste.sql` e `eventos-teste.sql` removidos.
+- [x] **Documentação:** README, `database/README.md`, `tests/README.md`, `CHANGELOG.md`, `docs/DEPLOY.md`, `docs/APRESENTACAO.md`, `docs/POST-LINKEDIN.md`, `docs/ROTEIRO-VIDEO-GIF.md`, `docs/DESAFIOS-TECNICOS.md`, este guia e o roadmap atualizados; sem credenciais de demonstração, com cadastro local documentado e publicação pública opcional sem VPS.
+- [x] **Git/GitHub:** `origin` configurado para `https://github.com/joaogmpereiradev/Spark.git`; README ajustado para projeto em grupo.
+- [x] **Validação final:** `npm run check` (95 itens), `npm run check:a11y` OK, `npm run test:unit` 17/17, `npm test` 220/220, `npm run test:perf` OK; banco restaurado ao seed oficial limpo e artefatos de teste removidos.
+
 ---
 
 ## 5. O que foi arquivado
 
-O manifesto completo está em [`_arquivo/LEIA-ME.md`](_arquivo/LEIA-ME.md).
+O manifesto completo está em [`_arquivo/LEIA-ME.md`](../_arquivo/LEIA-ME.md).
 
 Resumo:
 
@@ -344,7 +413,7 @@ Resumo:
 - [x] **Abrir o projeto em um servidor com PHP/MySQL** — validado em runtime portátil PHP 8.5.13 + MariaDB 11.4.14 em 2026-12-19 (Fase 10).
 - [x] Testar o fluxo completo: `index.php` → login → principal → atividades → evento → perfil → minha conta (suíte 127/127).
 - [x] Testar cadastro de usuário e de instituição (incluindo as verificações AJAX de CPF/e-mail/username/CNPJ) e uploads de avatar/evento/avaliação.
-- [x] Revalidar a suíte funcional após a reorganização de pastas (Fase 12) e a curadoria de portfólio (Fase 13): **127/127 aprovadas**; após a Fase 14 (favoritos, qualidade e CI): **139/139 aprovadas**.
+- [x] Revalidar a suíte funcional após a reorganização de pastas (Fase 12) e a curadoria de portfólio (Fase 13): **127/127 aprovadas**; após a Fase 14 (favoritos, qualidade e CI): **139/139 aprovadas**; após a Fase 15 (denúncias/moderação e token por e-mail): **182/182 aprovadas**.
 - [ ] Opcional: repetir a suíte funcional sob Apache/XAMPP para validar `.htaccess` e `ErrorDocument 404`.
 - [x] **Git inicializado** e baseline commitado (`2c81c0e`, ver seção 7).
 
@@ -355,6 +424,7 @@ Resumo:
 - [x] Chave do Google Maps centralizada em `config.php` e fora do versionamento (`SPARK_GOOGLE_MAPS_KEY` ou `config.local.php`); falta apenas restringir a chave no console do Google.
 - [x] Credenciais do banco lidas de variáveis de ambiente (`SPARK_DB_*`, incluindo `SPARK_DB_PORT`), com fallback local; `config.local.php` ignorado pelo git.
 - [x] Suíte funcional portável versionada em `tests/run-tests.mjs` + `tests/README.md` (URL, cliente do banco e credenciais configuráveis por ambiente).
+- [x] **Docker Compose** (`Dockerfile`, `docker-compose.yml`, `docker/apache.conf`, `.dockerignore`, `.env.example`) e **licença MIT** (`LICENSE`/`package.json`) — Fase 15; falta validar a subida em ambiente com Docker e publicar release/tag `v1.0.0`.
 
 ### P2 — consolidação de estrutura
 
@@ -363,17 +433,20 @@ Resumo:
 - [ ] Avaliar unificação de `telas/usuario/` + `telas/perfil/` — mantidas separadas na Fase 12 (área do usuário e perfil social).
 - [x] Padronizar um único avatar padrão em `uploads/avatars/default_avatar.jpg` (Fase 13); duplicatas arquivadas em `_arquivo/`.
 - [x] Revisar `auth/cadastro-instituicao/src/styles/styles.css` (a página carrega `../cadastro-usuario/src/styles/styles.css`); CSS não utilizado arquivado na Fase 13.
-- [x] Mover CSS/JS compartilhados para `assets/css/` e `assets/js/` (`assets/css/style.css` e `assets/js/csrf.js`).
+- [x] Mover CSS/JS compartilhados para `assets/css/` e `assets/js/` (`assets/css/style.css`, `assets/css/tokens.css` e `assets/js/csrf.js`).
+- [x] Mover bibliotecas PHP compartilhadas para `includes/` e documentação técnica/portfólio para `docs/` (Fase 16), mantendo a raiz enxuta.
 
 ### P3 — funcionalidades e segurança
 
-- [x] **Recuperação de senha corrigida:** consulta `Usuario.idUsuario`, valida e-mail/confirmação no servidor, cria sessão de recuperação, atualiza a senha com `password_hash` e está linkada no login. **Evolução recomendada:** token por e-mail com validade.
+- [x] **Recuperação de senha corrigida:** consulta `Usuario.idUsuario`, valida e-mail/confirmação no servidor, cria sessão de recuperação, atualiza a senha com `password_hash` e está linkada no login. **Evolução concluída na Fase 15:** token aleatório por e-mail com hash SHA-256, validade de 30 minutos, uso único e rate limit.
+- [x] **Canal de denúncias e moderação administrativa:** tabela `Denuncias`, API JSON com CSRF, modal no evento e no mapa, tela restrita a `tipo = 'admin'` e remoção de avaliação (Fase 15).
 - [x] Validar uploads (extensão, tamanho e imagem real) em `processar_edicao_perfil.php`, `avaliar_evento.php` e `cadastro_evento.php` via `upload.php`.
 - [x] Revisar consultas: `real_escape_string` eliminado; buscas e listagens usam prepared statements.
 - [x] **Proteção CSRF** aplicada em formulários e endpoints de escrita; `excluir-evento.php` não aceita mais GET.
-- [x] Seeds com senhas em hash bcrypt (`database/banco-oficial.sql`) e credenciais de demonstração documentadas.
+- [x] Seed público sem contas/eventos de demonstração; fixture de testes com hashes bcrypt próprios e cadastro local documentado (`database/README.md`, Fase 17).
 - [x] Favoritos de parques full-stack: tabela `Favoritos`, API JSON com CSRF e isolamento por usuário, tela autenticada com busca/deep link e botão no painel do mapa (Fase 14).
-- [x] `404.html` criado (renomeado de `pagina-erro.html`); exemplo de `ErrorDocument 404` comentado no `.htaccess` — descomente e ajuste o caminho conforme a publicação.
+- [x] `404.html` criado (renomeado de `pagina-erro.html`); exemplo de `ErrorDocument 404` comentado no `.htaccess` - descomente e ajuste o caminho conforme a publicação.
+- [x] Tokens de design/acessibilidade, testes unitários PHP, suíte com 220 verificações, logs JSON/erros, performance smoke, ADRs, diagramas e deploy preparado (Fase 16).
 
 ---
 
@@ -393,7 +466,7 @@ git commit -m "estado antes da proxima mudanca"
 5. Atualize a seção 4 com o que foi feito, a seção 6 com o que sobrou e a data no topo.
 6. Registre qualquer arquivamento novo em `_arquivo/LEIA-ME.md`.
 
-**Próxima tarefa sugerida:** restringir a chave do Maps no console do Google e, se quiser, repetir a suíte funcional sob Apache/XAMPP. Depois, seguir o backlog priorizado em `MELHORIAS-PARA-CURRICULO.md`: demo pública, CI, Docker e licença (P0/P1); favoritos, token por e-mail e denúncias (P2).
+**Próxima tarefa sugerida:** revisar o diff, fazer commit/push para o repositório existente (`joaogmpereiradev/Spark`) e publicar a release/tag `v1.0.0`; restringir a chave do Maps no console do Google; opcionalmente publicar uma demo pública sem VPS (PaaS gratuito/container), validar `docker compose up --build` em máquina com Docker, repetir a suíte sob Apache/XAMPP, gravar vídeo/GIF, publicar o post do LinkedIn e fixar o repositório no perfil. O backlog P3 restante opcional é migrar para Composer/PSR-4 e camadas de repositório/serviço.
 
 ---
 
@@ -403,11 +476,12 @@ git commit -m "estado antes da proxima mudanca"
 - **Autenticação:** `auth/<fluxo>/` (`login/`, `cadastro-usuario/`, `cadastro-instituicao/`, `recuperar-senha/`) e guard de sessão em `auth/verificacao.php`.
 - **Arquivos de tela:** `<nome>.php`, `<nome>.css`, `<nome>.js` dentro da própria pasta.
 - **Endpoints/actions:** verbos claros (`confirmar_presenca.php`, `excluir-evento.php`).
-- **Configuração:** `config.php` (constantes como `BASE_URL`, chave do Maps via ambiente ou `config.local.php`) e `conexao.php` (banco via `SPARK_DB_*`) na raiz; as telas não devem duplicar credenciais.
+- **Configuração e bibliotecas:** `includes/config.php` (constantes como `BASE_URL` e chave do Maps via ambiente/`config.local.php`), `includes/conexao.php` (banco via `SPARK_DB_*`), `includes/csrf.php`, `includes/upload.php`, `includes/email.php` e `includes/http.php`; as telas não devem duplicar credenciais nem lógica compartilhada.
+- **Documentação:** guias técnicos e de portfólio em `docs/` (`ARQUITETURA.md`, `DEPLOY.md`, `APRESENTACAO.md`, `DESAFIOS-TECNICOS.md`, `ROTEIRO-VIDEO-GIF.md`, `POST-LINKEDIN.md`, `adr/`); README e CHANGELOG na raiz.
 - **Banco:** `database/` para schema e seeds; nunca duplicar SQL dentro de pastas de formulário.
-- **Assets:** CSS global em `assets/css/`, JS compartilhado em `assets/js/`; imagens próprias de cada tela junto à tela; uploads de runtime em `uploads/{avatars,categorias,eventos,avaliacoes}/`, com avatar padrão em `uploads/avatars/default_avatar.jpg` e caminhos gravados no banco relativos à raiz (`uploads/...`).
+- **Assets:** CSS global/tokens em `assets/css/`, JS compartilhado em `assets/js/`; imagens próprias de cada tela junto à tela; uploads de runtime em `uploads/{avatars,categorias,eventos,avaliacoes}/`, com avatar padrão em `uploads/avatars/default_avatar.jpg` e caminhos gravados no banco relativos à raiz (`uploads/...`).
 - **Descarte:** sempre `_arquivo/` com o caminho original preservado e registro em `_arquivo/LEIA-ME.md`.
-- **Includes:** preferir `require_once __DIR__ . '/...'` a caminhos relativos ao diretório de trabalho, ajustando a profundidade (`../../` em `auth/` e `telas/`, `../../../` nos endpoints do mapa).
+- **Includes:** preferir `require_once __DIR__ . '/...'` a caminhos relativos ao diretório de trabalho, ajustando a profundidade conforme a pasta (ex.: `../../includes/...` em `auth/*` e `telas/*`, `../../../../includes/...` em `telas/mapa/src/javascript/*`).
 
 ---
 
@@ -491,10 +565,13 @@ npm run check
 | 2026-12-10 | Uploads | `upload.php` criado e aplicado nos 3 pontos de upload; redirecionamentos quebrados corrigidos. |
 | 2026-12-10 | Consultas preparadas | `real_escape_string` removido; buscas e listagens migradas para prepared statements. |
 | 2026-12-10 | CSRF | `csrf.php`, `csrf-token.php` e `assets/js/csrf.js`; formulários e endpoints de escrita protegidos; exclusão de evento e avaliação migradas para POST. |
-| 2026-12-10 | Seeds | Senhas de exemplo em hash bcrypt e credenciais documentadas em `database/README.md`. |
+| 2026-12-10 | Seeds | Senhas de exemplo passaram a usar hash bcrypt (dados de demonstração removidos do seed na Fase 17). |
 | 2026-12-10 | Endurecimento | `.htaccess` bloqueia scripts nos uploads e adiciona cabeçalhos de segurança. |
 | 2026-12-19 | Validação em runtime | PHP 8.5.13 + MariaDB 11.4.14; suíte funcional 127/127; corrigidos tabela `Amizades`, `Parque.place_id`, CNPJ (normalização/opcional) e robustez de amizades/avatar; banco restaurado ao seed. |
 | 2026-12-19 | Limpeza de órfãos | 9 arquivos sem referência arquivados (0,71 MB) preservando caminhos: logo PNG, map.svg, avatar solto, foto `matheus`, `telaprincipal.js`, pasta `splash/` e `CNAME`; ativos: 120 / 11,91 MB. |
 | 2026-12-19 | Reorganização de pastas | Estrutura em `auth/` + `telas/*` + `assets/css/`; `assets/uploads/` unificado em `uploads/avatars/`; requires/links/JS/uploads/docs atualizados; lint 47/47, JS 7/7, runtime 127/127; ativos: 119 / 11,92 MB. |
 | 2026-12-19 | Curadoria de portfólio (Fase 13) | README de portfólio e `MELHORIAS-PARA-CURRICULO.md`; chave do Maps fora do Git via `config.local.php`/ambiente e aviso no mapa; suíte portável em `tests/` (127/127); avatar padrão unificado; deep link de parque por `place_id` persistido em `park_reviews`; código morto removido; CSS órfão e imagens arquivados; ativos: 120 / 11,95 MB. |
 | 2026-12-19 | Favoritos, qualidade e CI (Fase 14) | Tabela `Favoritos` e API JSON com CSRF; tela “Meus Favoritos” com busca, remoção e deep link; botão de favoritar no painel do mapa; protótipo `index.html` arquivado em `_arquivo/`; `npm run check` (50/50 PHP, 10/10 JS, 6/6 docs), CI, `CHANGELOG.md` e suíte 139/139; ativos: 126 / 11,99 MB + 93 arquivados / 17,76 MB. |
+| 2026-12-21 | Docker, licença, denúncias/moderação e token por e-mail (Fase 15) | `Dockerfile`, `docker-compose.yml`, `docker/apache.conf`, `.dockerignore`, `.env.example`, `LICENSE` MIT e metadados; tabelas `Denuncias` e `Recuperacao_senha`; `email.php` (file/mail/smtp), reset com token hasheado/expiração/uso único/rate limit; API de denúncias com CSRF, modal acessível e tela admin restrita a `tipo = 'admin'`; conta administradora de exemplo no seed (removida na Fase 17); `npm run check` 71 itens (53/53 PHP, 11/11 JS, 6/6 docs) e suíte 182/182; ativos: 139 / ~12,07 MB + 93 arquivados / 17,76 MB. |
+| 2026-12-21 | Fechamento de portfólio e reorganização (Fase 16) | `includes/` para bibliotecas PHP compartilhadas, `docs/` para roadmap/organização/ADRs/guias e raiz enxuta; tokens CSS e auditoria de acessibilidade; testes unitários PHP (17/17) em runner standalone; suíte funcional 220/220 com autorização/bordas e seed institucional; logs JSON Lines/`X-Request-Id`/erro 500 genérico; `tests/perf-smoke.mjs`; deploy GHCR + SSH opcional; `docs/ARQUITETURA.md` com diagramas Mermaid/ER; README/CHANGELOG/tests README/database README atualizados; `npm run check` e `check:a11y` OK; banco restaurado ao seed e artefatos limpos. |
+| 2026-12-21 | Seed público limpo e fixture sintética (Fase 17) | `database/banco-oficial.sql` sem contas/eventos/avaliações de demonstração; `tests/fixtures/seed-testes.sql` sintética para testes/CI; `tests/run-tests.mjs` e `tests/perf-smoke.mjs` migrados (220/220 PASS); `database/seeds/*` removidos; CI importa seed + fixture; README/docs sem credenciais demo e com publicação pública opcional sem VPS; `origin` configurado para `joaogmpereiradev/Spark`; validação completa (check 95, a11y OK, unit 17/17, funcional 220/220, perf OK); banco restaurado ao seed oficial limpo e artefatos removidos. |

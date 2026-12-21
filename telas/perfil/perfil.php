@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/../../config.php';
+require_once __DIR__ . '/../../includes/config.php';
 session_start();
 
 // --- 1. VERIFICAÇÃO DE LOGIN ---
@@ -9,8 +9,8 @@ if (!isset($_SESSION['id_usuario'])) {
 }
 
 $meuId = $_SESSION['id_usuario'];
-require_once __DIR__ . '/../../conexao.php';
-require_once __DIR__ . '/../../config.php';
+require_once __DIR__ . '/../../includes/conexao.php';
+require_once __DIR__ . '/../../includes/config.php';
 $url_base = BASE_URL;
 
 // --- 2. BUSCAR QUEM EU SIGO ---
@@ -98,6 +98,7 @@ $jsonEventos = json_encode($listaEventosAmigos);
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+    <link rel="stylesheet" href="../../assets/css/tokens.css">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
   <title>Spark - Rede</title>
@@ -108,7 +109,7 @@ $jsonEventos = json_encode($listaEventosAmigos);
 <body>
 
   <header class="app-header">
-    <button class="back-btn" onclick="goBack()"><i class="fa-solid fa-arrow-left"></i></button>
+    <button type="button" class="back-btn" aria-label="Voltar" onclick="goBack()"><i class="fa-solid fa-arrow-left"></i></button>
     <h1><?php echo isset($_SESSION['username']) ? $_SESSION['username'] : 'Amigos'; ?></h1>
     <div style="width: 24px;"></div>
   </header>
@@ -127,7 +128,7 @@ $jsonEventos = json_encode($listaEventosAmigos);
 
   <section class="search-section" id="search-section">
     <div class="search-container">
-      <input type="text" id="searchInput" class="search-input" placeholder="Pesquisar pessoas...">
+      <input type="text" id="searchInput" class="search-input" placeholder="Pesquisar pessoas..." aria-label="Pesquisar pessoas">
       <i class="fa-solid fa-magnifying-glass search-icon"></i>
     </div>
   </section>

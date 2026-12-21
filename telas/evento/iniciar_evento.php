@@ -14,8 +14,8 @@ if (!isset($_POST['idEvento'])) {
 $idUsuario = $_SESSION['id_usuario'];
 $idEvento = $_POST['idEvento'];
 
-require_once __DIR__ . '/../../conexao.php';
-require_once __DIR__ . '/../../csrf.php';
+require_once __DIR__ . '/../../includes/conexao.php';
+require_once __DIR__ . '/../../includes/csrf.php';
 spark_csrf_exigir(true);
 // Atualiza o status do participante para 'ativo'
 $stmt = $conexao->prepare("UPDATE Participantes SET status = 'ativo' WHERE idUsuario = ? AND idEvento = ? AND status = 'inscrito'");

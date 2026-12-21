@@ -8,8 +8,8 @@ ini_set('display_errors', 0);
 
 header('Content-Type: application/json; charset=utf-8');
 
-require_once __DIR__ . '/../../conexao.php';
-require_once __DIR__ . '/../../config.php';
+require_once __DIR__ . '/../../includes/conexao.php';
+require_once __DIR__ . '/../../includes/config.php';
 $url_base = BASE_URL;
 // --- 1. RECEBE OS PARÂMETROS ---
 $pagina = isset($_GET['pagina']) ? (int)$_GET['pagina'] : 1;

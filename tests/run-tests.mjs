@@ -1,6 +1,7 @@
 // Suite funcional do Spark (HTTP real com cookies, CSRF, banco e uploads).
-// Requisitos: PHP + MariaDB/MySQL com database/banco-oficial.sql importado e
-// servidor PHP ativo. Use um banco descartavel: a suite grava dados e arquivos.
+// Requisitos: PHP + MariaDB/MySQL com database/banco-oficial.sql e
+// tests/fixtures/seed-testes.sql importados, e servidor PHP ativo. Use um banco
+// descartavel: a suite grava dados e arquivos.
 //
 // Uso:
 //   node tests/run-tests.mjs
@@ -34,6 +35,32 @@ const CPF = '9' + String(Date.now()).slice(-10);
 const CNPJ = '12' + String(Date.now()).slice(-12);
 const PLACE_ID = `place_test_${STAMP}`;
 const PLACE_ID2 = `place_test2_${STAMP}`;
+const MAIL_DIR = process.env.SPARK_MAIL_FILE_DIR || path.join(ROOT, 'storage', 'mail');
+
+function limparEmails() {
+  if (!fs.existsSync(MAIL_DIR)) return;
+  for (const nome of fs.readdirSync(MAIL_DIR)) {
+    if (nome.endsWith('.eml')) {
+      try { fs.unlinkSync(path.join(MAIL_DIR, nome)); } catch {}
+    }
+  }
+}
+
+function extrairTokenEmail(email) {
+  if (!fs.existsSync(MAIL_DIR)) return null;
+  const arquivos = fs.readdirSync(MAIL_DIR)
+    .filter((nome) => nome.endsWith('.eml'))
+    .map((nome) => ({ nome, mtime: fs.statSync(path.join(MAIL_DIR, nome)).mtimeMs }))
+    .sort((a, b) => b.mtime - a.mtime);
+  for (const arq of arquivos) {
+    const conteudo = fs.readFileSync(path.join(MAIL_DIR, arq.nome), 'utf8');
+    if (conteudo.includes(`To: <${email}>`)) {
+      const m = conteudo.match(/redefinir-senha\.php\?token=([a-f0-9]{64})/);
+      if (m) return m[1];
+    }
+  }
+  return null;
+}
 
 const results = [];
 function check(name, cond, detail = '') {
@@ -161,26 +188,26 @@ r = await sA.req('GET', '/auth/login/login.php');
 check('login GET 200 com erro?', r.status === 200, r.status);
 
 r = await sA.req('POST', '/auth/login/processa_login.php', {
-  form: { email: 'murilobaskas72@gmail.com', password: 'corinthiansbasquete' },
+  form: { email: 'usuario1@example.com', password: 'TesteSpark#1' },
 });
 check('login POST sem token -> 403', r.status === 403, `${r.status}`);
 
 r = await sA.req('POST', '/auth/login/processa_login.php', {
-  form: { csrf_token: '0'.repeat(64), email: 'murilobaskas72@gmail.com', password: 'corinthiansbasquete' },
+  form: { csrf_token: '0'.repeat(64), email: 'usuario1@example.com', password: 'TesteSpark#1' },
 });
 check('login POST token inválido -> 403', r.status === 403, `${r.status}`);
 
 r = await sA.req('POST', '/auth/login/processa_login.php', {
-  form: { csrf_token: tokLogin, email: 'murilobaskas72@gmail.com', password: 'senha-errada' },
+  form: { csrf_token: tokLogin, email: 'usuario1@example.com', password: 'senha-errada' },
 });
 check('login senha errada -> login.php?error=1', r.status === 302 && r.location.includes('login.php?error=1'), `${r.status} ${r.location}`);
 
 const preLoginCookie = sA.cookies.get('PHPSESSID');
 r = await sA.req('POST', '/auth/login/processa_login.php', {
-  form: { csrf_token: tokLogin, email: 'murilobaskas72@gmail.com', password: 'corinthiansbasquete' },
+  form: { csrf_token: tokLogin, email: 'usuario1@example.com', password: 'TesteSpark#1' },
 });
 const postLoginCookie = sA.cookies.get('PHPSESSID');
-check('login demo sucesso -> telaprincipal', r.status === 302 && r.location === '/telas/principal/telaprincipal.php', `${r.status} ${r.location}`);
+check('login conta de teste sucesso -> telaprincipal', r.status === 302 && r.location === '/telas/principal/telaprincipal.php', `${r.status} ${r.location}`);
 check('login regenera PHPSESSID', postLoginCookie && postLoginCookie !== preLoginCookie, `${preLoginCookie} -> ${postLoginCookie}`);
 
 const tokA = await sA.token();
@@ -229,17 +256,17 @@ check('buscar_usuarios.php JSON array', r.status === 200 && Array.isArray(parseJ
 r = await sA.req('GET', '/telas/perfil/buscar_usuarios.php?q=');
 check('buscar_usuarios.php termo vazio -> []', r.status === 200 && JSON.stringify(parseJson(r.text)) === '[]', `status=${r.status} body=${r.text.slice(0, 120)}`);
 
-r = await sA.req('GET', '/auth/cadastro-usuario/verificar_username.php?username=murilojackson');
+r = await sA.req('GET', '/auth/cadastro-usuario/verificar_username.php?username=usuario_teste1');
 check('verificar_username existente -> indisponível', r.status === 200 && parseJson(r.text).disponivel === false, r.text.slice(0, 150));
 r = await sA.req('GET', `/auth/cadastro-usuario/verificar_username.php?username=${TEST_USERNAME}_livre`);
 check('verificar_username livre -> disponível', r.status === 200 && parseJson(r.text).disponivel === true, r.text.slice(0, 150));
-r = await sA.req('GET', '/auth/cadastro-usuario/verificar_email.php?email=murilobaskas72@gmail.com');
+r = await sA.req('GET', '/auth/cadastro-usuario/verificar_email.php?email=usuario1@example.com');
 check('verificar_email existente -> indisponível', r.status === 200 && parseJson(r.text).disponivel === false, r.text.slice(0, 150));
-r = await sA.req('GET', '/auth/cadastro-usuario/verificar_cpf.php?cpf=224.423.008-26');
+r = await sA.req('GET', '/auth/cadastro-usuario/verificar_cpf.php?cpf=529.982.247-25');
 check('verificar_cpf existente -> indisponível', r.status === 200 && parseJson(r.text).disponivel === false, r.text.slice(0, 150));
 r = await sA.req('GET', `/auth/cadastro-usuario/verificar_cpf.php?cpf=${CPF}`);
 check('verificar_cpf livre -> disponível', r.status === 200 && parseJson(r.text).disponivel === true, r.text.slice(0, 150));
-r = await sA.req('GET', '/auth/cadastro-instituicao/src/verificar_cnpj.php?cnpj=63.658.239/0001-73');
+r = await sA.req('GET', '/auth/cadastro-instituicao/src/verificar_cnpj.php?cnpj=11.222.333/0001-81');
 check('verificar_cnpj existente -> indisponível', r.status === 200 && parseJson(r.text).disponivel === false, r.text.slice(0, 150));
 r = await sA.req('GET', `/auth/cadastro-instituicao/src/verificar_cnpj.php?cnpj=${CNPJ}`);
 check('verificar_cnpj livre -> disponível', r.status === 200 && parseJson(r.text).disponivel === true, r.text.slice(0, 150));
@@ -322,36 +349,99 @@ const inst2Row = sql(`SELECT u.tipo, IFNULL(i.cnpj, 'NULL') FROM Spark.Usuario u
 check('cadastro instituição sem CNPJ (opcional) funciona', r.status === 302 && r.location.includes('login.php') && inst2Row === 'instituicao\tNULL', `${r.status} ${r.location} row=${inst2Row} body=${r.text.slice(0, 160)}`);
 
 // ============================================================================
-// 4. Recuperação de senha
+// 4. Recuperação de senha com token por e-mail (expiração, uso único, rate limit)
 // ============================================================================
-console.log('\n=== 4. Recuperação de senha ===');
+console.log('\n=== 4. Recuperação de senha com token por e-mail ===');
+limparEmails();
 const sRec = new Sess('Rec');
 r = await sRec.req('GET', '/auth/recuperar-senha/redefinir-senha.php');
-check('redefinir-senha sem recuperação -> redireciona esqueciSenha', r.status === 302 && r.location.includes('esqueciSenha.html'), `${r.status} ${r.location}`);
+check('redefinir-senha sem token -> redireciona esqueciSenha?erro=token', r.status === 302 && r.location.includes('esqueciSenha.html?erro=token'), `${r.status} ${r.location}`);
 r = await sRec.req('GET', '/auth/recuperar-senha/esqueciSenha.html');
+check('esqueciSenha exibe área de status acessível', r.status === 200 && r.text.includes('id="sucesso-servidor"') && r.text.includes('role="status"'), `${r.status}`);
 const tokRec = await sRec.token();
+
+r = await sRec.req('POST', '/auth/recuperar-senha/confirmaEmail.php', {
+  form: { email: TEST_EMAIL, confirm_email: TEST_EMAIL },
+});
+check('confirmaEmail sem CSRF -> 403', r.status === 403, `${r.status}`);
+
 r = await sRec.req('POST', '/auth/recuperar-senha/confirmaEmail.php', {
   form: { csrf_token: tokRec, email: TEST_EMAIL, confirm_email: TEST_EMAIL + 'x' },
 });
-check('confirmaEmail emails diferentes -> erro', r.status === 302 && r.location.includes('esqueciSenha.html?erro=email'), `${r.status} ${r.location}`);
+check('confirmaEmail emails diferentes -> erro de validação', r.status === 302 && r.location.includes('esqueciSenha.html?erro=email'), `${r.status} ${r.location}`);
+
+limparEmails();
+const UNKNOWN_EMAIL = `desconhecido.${STAMP}@example.com`;
+r = await sRec.req('POST', '/auth/recuperar-senha/confirmaEmail.php', {
+  form: { csrf_token: tokRec, email: UNKNOWN_EMAIL, confirm_email: UNKNOWN_EMAIL },
+});
+check('confirmaEmail de e-mail inexistente responde de forma genérica (sem enumeração)', r.status === 302 && r.location.includes('esqueciSenha.html?enviado=1') && extrairTokenEmail(UNKNOWN_EMAIL) === null, `${r.status} ${r.location}`);
+
+limparEmails();
 r = await sRec.req('POST', '/auth/recuperar-senha/confirmaEmail.php', {
   form: { csrf_token: tokRec, email: TEST_EMAIL, confirm_email: TEST_EMAIL },
 });
-check('confirmaEmail válido -> redefinir-senha.php', r.status === 302 && r.location.includes('redefinir-senha.php'), `${r.status} ${r.location}`);
+check('confirmaEmail válido -> resposta genérica de envio', r.status === 302 && r.location.includes('esqueciSenha.html?enviado=1'), `${r.status} ${r.location}`);
+const tokenReset = extrairTokenEmail(TEST_EMAIL);
+check('e-mail de recuperação contém link com token de 64 hex', !!tokenReset && /^[a-f0-9]{64}$/.test(tokenReset), String(tokenReset).slice(0, 70));
+check('token salvo apenas como hash SHA-256 e dentro da validade', sql(`SELECT COUNT(*) FROM Spark.Recuperacao_senha WHERE token_hash=SHA2('${tokenReset}',256) AND usado_em IS NULL AND expira_em > NOW()`) === '1' && sql(`SELECT COUNT(*) FROM Spark.Recuperacao_senha WHERE token_hash='${tokenReset}'`) === '0', sql(`SELECT idRecuperacao, LEFT(token_hash,12), usado_em, expira_em FROM Spark.Recuperacao_senha ORDER BY idRecuperacao DESC LIMIT 1`));
+
 r = await sRec.req('GET', '/auth/recuperar-senha/redefinir-senha.php');
+check('redefinir-senha sem token após solicitar continua bloqueado', r.status === 302 && r.location.includes('esqueciSenha.html?erro=token'), `${r.status} ${r.location}`);
+
+r = await sRec.req('GET', `/auth/recuperar-senha/redefinir-senha.php?token=${tokenReset}`);
 const tokRedef = sRec.tokenFromHtml(r.text);
-check('redefinir-senha GET 200 e token', r.status === 200 && tokRedef && tokRedef.length === 64, `${r.status}`);
+check('redefinir-senha GET com token 200, e-mail e CSRF', r.status === 200 && tokRedef && tokRedef.length === 64 && r.text.includes(TEST_EMAIL) && r.text.includes('name="token"'), `${r.status}`);
+check('redefinir-senha com token sem erros PHP', findPhpErrors(r.text).length === 0, findPhpErrors(r.text).join(' | '));
+
 r = await sRec.req('POST', '/auth/recuperar-senha/redefinir-senha.php', {
-  form: { csrf_token: tokRedef, senha: TEST_PASS2, confirmar_senha: TEST_PASS2 + 'x' },
+  form: { token: tokenReset, senha: TEST_PASS2, confirmar_senha: TEST_PASS2 },
 });
-check('redefinir-senha senhas diferentes -> erro na página', r.status === 200 && r.text.includes('não coincidem'), `${r.status}`);
+check('redefinir-senha POST sem CSRF -> 403', r.status === 403, `${r.status}`);
+
 r = await sRec.req('POST', '/auth/recuperar-senha/redefinir-senha.php', {
-  form: { csrf_token: tokRedef, senha: TEST_PASS2, confirmar_senha: TEST_PASS2 },
+  form: { csrf_token: tokRedef, token: tokenReset, senha: TEST_PASS2, confirmar_senha: TEST_PASS2 + 'x' },
+});
+check('redefinir-senha senhas diferentes -> erro e token segue válido', r.status === 200 && r.text.includes('não coincidem') && sql(`SELECT COUNT(*) FROM Spark.Recuperacao_senha WHERE token_hash=SHA2('${tokenReset}',256) AND usado_em IS NULL`) === '1', `${r.status}`);
+
+r = await sRec.req('POST', '/auth/recuperar-senha/redefinir-senha.php', {
+  form: { csrf_token: tokRedef, token: tokenReset, senha: TEST_PASS2, confirmar_senha: TEST_PASS2 },
 });
 check('redefinir-senha sucesso -> login?senha=alterada', r.status === 302 && r.location.includes('login.php?senha=alterada'), `${r.status} ${r.location}`);
+check('token marcado como usado e demais tokens do usuário invalidados', sql(`SELECT COUNT(*) FROM Spark.Recuperacao_senha WHERE token_hash=SHA2('${tokenReset}',256) AND usado_em IS NOT NULL`) === '1' && sql(`SELECT COUNT(*) FROM Spark.Recuperacao_senha r JOIN Spark.Usuario u ON u.idUsuario=r.idUsuario WHERE u.email='${TEST_EMAIL}' AND r.usado_em IS NULL`) === '0', sql(`SELECT idRecuperacao, usado_em FROM Spark.Recuperacao_senha ORDER BY idRecuperacao DESC LIMIT 1`));
+
+r = await sRec.req('GET', `/auth/recuperar-senha/redefinir-senha.php?token=${tokenReset}`);
+check('token já usado -> link rejeitado (uso único)', r.status === 302 && r.location.includes('esqueciSenha.html?erro=token'), `${r.status} ${r.location}`);
+r = await sRec.req('GET', `/auth/recuperar-senha/redefinir-senha.php?token=${'a'.repeat(64)}`);
+check('token inexistente/adulterado -> link rejeitado', r.status === 302 && r.location.includes('esqueciSenha.html?erro=token'), `${r.status} ${r.location}`);
+
 const sOldPw = new Sess('OldPw');
 const oldTry = await login(sOldPw, TEST_EMAIL, TEST_PASS);
 check('senha antiga não loga mais', oldTry.res.status === 302 && oldTry.res.location.includes('login.php?error=1'), `${oldTry.res.status} ${oldTry.res.location}`);
+
+// Token expirado
+limparEmails();
+r = await sRec.req('POST', '/auth/recuperar-senha/confirmaEmail.php', {
+  form: { csrf_token: tokRec, email: TEST_EMAIL, confirm_email: TEST_EMAIL },
+});
+const tokenExpirado = extrairTokenEmail(TEST_EMAIL);
+if (tokenExpirado) {
+  sql(`UPDATE Spark.Recuperacao_senha SET expira_em = DATE_SUB(NOW(), INTERVAL 1 MINUTE) WHERE token_hash=SHA2('${tokenExpirado}',256)`);
+}
+check('novo pedido gera outro token', r.status === 302 && !!tokenExpirado && tokenExpirado !== tokenReset, `${r.status} token=${String(tokenExpirado).slice(0, 12)}`);
+r = await sRec.req('GET', `/auth/recuperar-senha/redefinir-senha.php?token=${tokenExpirado}`);
+check('token expirado -> link rejeitado', r.status === 302 && r.location.includes('esqueciSenha.html?erro=token'), `${r.status} ${r.location}`);
+
+// Rate limit: 3 pedidos em 15 min; o 4º deve ser bloqueado.
+// Já houve 2 pedidos para este usuário (1 usado + 1 expirado); o próximo é o 3º.
+r = await sRec.req('POST', '/auth/recuperar-senha/confirmaEmail.php', {
+  form: { csrf_token: tokRec, email: TEST_EMAIL, confirm_email: TEST_EMAIL },
+});
+check('terceiro pedido em 15 min ainda é aceito', r.status === 302 && r.location.includes('esqueciSenha.html?enviado=1'), `${r.status} ${r.location}`);
+r = await sRec.req('POST', '/auth/recuperar-senha/confirmaEmail.php', {
+  form: { csrf_token: tokRec, email: TEST_EMAIL, confirm_email: TEST_EMAIL },
+});
+check('quarto pedido em 15 min -> erro de limite', r.status === 302 && r.location.includes('esqueciSenha.html?erro=limite'), `${r.status} ${r.location}`);
 
 // ============================================================================
 // 5. Login do usuário de teste, edição de perfil, avatar e senha
@@ -501,7 +591,7 @@ r = await sU.req('GET', `/telas/principal/busca_rapida.php?termo=${encodeURIComp
 let buscaList = parseJson(r.text);
 check('busca_rapida encontra evento criado', Array.isArray(buscaList) && buscaList.some(e => Number(e.idEvento) === EVENT_ID), `body=${r.text.slice(0, 200)}`);
 r = await sU.req('GET', '/telas/principal/telaprincipal.php');
-check('telaprincipal renderiza sem erro PHP', r.status === 200 && findPhpErrors(r.text).length === 0, findPhpErrors(r.text).join(' | '));
+check('institui??o da fixture acessa a tela principal sem erros PHP', r.status === 200 && findPhpErrors(r.text).length === 0, `${r.status} errs=${findPhpErrors(r.text).join(' | ')}`);
 r = await sU.req('GET', `/telas/evento/tela-evento.php?id=${EVENT_ID}`);
 check('tela-evento do novo evento 200 sem erro', r.status === 200 && r.text.includes(EVENT_NAME) && findPhpErrors(r.text).length === 0, `${r.status} errs=${findPhpErrors(r.text).join(' | ')}`);
 
@@ -517,8 +607,8 @@ check('status do criador virou ativo', sql(`SELECT status FROM Spark.Participant
 
 // confirmar presença com usuário 2
 const s2 = new Sess('User2');
-const login2 = await login(s2, 'rezendog.adr@gmail.com', 'aliancaDoResende');
-check('login demo usuário 2 funciona', login2.res.status === 302 && login2.res.location === '/telas/principal/telaprincipal.php', `${login2.res.status} ${login2.res.location} tok=${login2.tok}`);
+const login2 = await login(s2, 'usuario2@example.com', 'TesteSpark#2');
+check('login usuário 2 da fixture funciona', login2.res.status === 302 && login2.res.location === '/telas/principal/telaprincipal.php', `${login2.res.status} ${login2.res.location} tok=${login2.tok}`);
 const tok2 = await s2.token();
 r = await s2.req('POST', '/telas/evento/confirmar_presenca.php', { form: { csrf_token: tok2, idEvento: EVENT_ID } });
 check('confirmar presença -> status=confirmado', r.status === 302 && r.location.includes(`tela-evento.php?id=${EVENT_ID}&status=confirmado`), `${r.status} ${r.location}`);
@@ -762,9 +852,153 @@ j = parseJson(r.text);
 check('favoritos toggle remove -> sucesso', r.status === 200 && j.success === true && j.favorito === false && sql(`SELECT COUNT(*) FROM Spark.Favoritos WHERE idUsuario=${TEST_USER_ID} AND place_id='${FAV_PLACE_ID}'`) === '0', `status=${r.status} body=${r.text.slice(0, 200)}`);
 
 // ============================================================================
-// 10. Logout e proteção de rotas
+// 10. Denúncias e moderação (admin)
 // ============================================================================
-console.log('\n=== 10. Logout / proteção de rotas ===');
+console.log('\n=== 10. Denúncias / moderação ===');
+const DEN_API = '/telas/denuncias/api.php';
+const parkReviewRow = sql(`SELECT idAvaliacao FROM Spark.Avaliacao_parque WHERE idUsuario=${TEST_USER_ID} AND idParque=${parkReviewId} LIMIT 1`);
+const PARK_REVIEW_ID = Number(parkReviewRow);
+check('avaliação de parque disponível para denúncia', PARK_REVIEW_ID > 0, parkReviewRow);
+
+r = await sU.req('GET', DEN_API);
+j = parseJson(r.text);
+check('denuncias GET -> 405', r.status === 405 && j.success === false, `status=${r.status} body=${r.text.slice(0, 160)}`);
+
+const sAnonDen = new Sess('AnonDen');
+const tokAnonDen = await sAnonDen.token();
+r = await sAnonDen.req('POST', DEN_API, {
+  form: { csrf_token: tokAnonDen, tipo: 'evento', id_avaliacao: 1, motivo: 'spam' },
+});
+j = parseJson(r.text);
+check('denuncia anônima -> exige login e não grava', r.status === 200 && j.success === false && sql(`SELECT COUNT(*) FROM Spark.Denuncias WHERE idUsuarioDenunciante=0`) === '0', `status=${r.status} body=${r.text.slice(0, 200)}`);
+
+r = await sU.req('POST', DEN_API, { form: { tipo: 'parque', id_avaliacao: PARK_REVIEW_ID, motivo: 'spam' } });
+check('denuncia sem CSRF -> 403', r.status === 403, `${r.status}`);
+
+r = await sU.req('POST', DEN_API, {
+  form: { csrf_token: tokU, tipo: 'parque', id_avaliacao: PARK_REVIEW_ID, motivo: 'spam' },
+});
+j = parseJson(r.text);
+check('denúncia da própria avaliação bloqueada', r.status === 200 && j.success === false && sql(`SELECT COUNT(*) FROM Spark.Denuncias WHERE tipoAvaliacao='parque' AND idAvaliacao=${PARK_REVIEW_ID}`) === '0', `body=${r.text.slice(0, 200)}`);
+
+r = await s2.req('POST', DEN_API, {
+  form: { csrf_token: tok2, tipo: 'parque', id_avaliacao: PARK_REVIEW_ID, motivo: 'motivo_invalido' },
+});
+j = parseJson(r.text);
+check('denúncia com motivo inválido -> rejeitada', r.status === 200 && j.success === false && sql(`SELECT COUNT(*) FROM Spark.Denuncias WHERE idAvaliacao=${PARK_REVIEW_ID}`) === '0', `body=${r.text.slice(0, 200)}`);
+
+r = await s2.req('POST', DEN_API, {
+  form: { csrf_token: tok2, tipo: 'parque', id_avaliacao: 99999999, motivo: 'spam' },
+});
+j = parseJson(r.text);
+check('denúncia de avaliação inexistente -> rejeitada', r.status === 200 && j.success === false, `body=${r.text.slice(0, 200)}`);
+
+r = await s2.req('POST', DEN_API, {
+  form: {
+    csrf_token: tok2, tipo: 'parque', id_avaliacao: PARK_REVIEW_ID,
+    motivo: 'informacao_falsa', detalhes: 'Comentário enganoso sobre o parque.',
+  },
+});
+j = parseJson(r.text);
+const DEN_PARQUE_ID = Number(j.idDenuncia || 0);
+check('denúncia de avaliação de parque -> sucesso pendente', r.status === 200 && j.success === true && DEN_PARQUE_ID > 0 && j.status === 'pendente' && sql(`SELECT CONCAT(idUsuarioDenunciante,'|',motivo,'|',status) FROM Spark.Denuncias WHERE idDenuncia=${DEN_PARQUE_ID}`) === `2|informacao_falsa|pendente`, `status=${r.status} body=${r.text.slice(0, 240)}`);
+
+r = await s2.req('POST', DEN_API, {
+  form: { csrf_token: tok2, tipo: 'parque', id_avaliacao: PARK_REVIEW_ID, motivo: 'spam' },
+});
+j = parseJson(r.text);
+check('denúncia duplicada do mesmo usuário -> bloqueada', r.status === 200 && j.success === false && sql(`SELECT COUNT(*) FROM Spark.Denuncias WHERE tipoAvaliacao='parque' AND idAvaliacao=${PARK_REVIEW_ID} AND idUsuarioDenunciante=2`) === '1', `body=${r.text.slice(0, 200)}`);
+
+// Cria avaliação de evento com imagem pelo usuário 2 para testar moderação
+fd = new FormData();
+fd.append('csrf_token', tok2);
+fd.append('idEvento', '1');
+fd.append('nota', '1');
+fd.append('comentario', `Avaliação ofensiva de teste ${STAMP}`);
+fd.append('imagemAvaliacao', new Blob([PNG], { type: 'image/png' }), 'denuncia_evento.png');
+r = await s2.req('POST', '/telas/evento/avaliar_evento.php', { multipart: fd });
+const evDenRow = sql(`SELECT idAvaliacao, IFNULL(imagem_path,'') FROM Spark.Avaliacao_evento WHERE idEvento=1 AND idUsuario=2 ORDER BY idAvaliacao DESC LIMIT 1`);
+const evDenParts = evDenRow.split('\t');
+const EV_DEN_AV_ID = Number(evDenParts[0]);
+const EV_DEN_IMG = evDenParts[1] || '';
+check('avaliação de evento com imagem criada para denúncia', r.status === 302 && r.location.includes('status=avaliado') && EV_DEN_AV_ID > 0 && EV_DEN_IMG.startsWith('uploads/avaliacoes/') && fs.existsSync(path.join(ROOT, EV_DEN_IMG)), `${r.status} ${r.location} row=${evDenRow}`);
+
+r = await sU.req('POST', DEN_API, {
+  form: {
+    csrf_token: tokU, tipo: 'evento', id_avaliacao: EV_DEN_AV_ID,
+    motivo: 'ofensa', detalhes: 'Texto ofensivo durante o evento.',
+  },
+});
+j = parseJson(r.text);
+const DEN_EVENTO_ID = Number(j.idDenuncia || 0);
+check('denúncia de avaliação de evento -> sucesso', r.status === 200 && j.success === true && DEN_EVENTO_ID > 0 && sql(`SELECT COUNT(*) FROM Spark.Denuncias WHERE idDenuncia=${DEN_EVENTO_ID} AND tipoAvaliacao='evento' AND idAvaliacao=${EV_DEN_AV_ID}`) === '1', `status=${r.status} body=${r.text.slice(0, 220)}`);
+
+r = await sU.req('POST', DEN_API, {
+  form: { csrf_token: tokU, tipo: 'evento', id_avaliacao: EV_DEN_AV_ID, motivo: 'spam', detalhes: 'x'.repeat(501) },
+});
+j = parseJson(r.text);
+check('detalhes acima de 500 caracteres -> rejeitados', r.status === 200 && j.success === false, `body=${r.text.slice(0, 200)}`);
+
+// Acesso à moderação
+r = await sAnonDen.req('GET', '/telas/admin/denuncias.php');
+check('moderação anônima -> redireciona login', r.status === 302 && r.location.includes('login.php'), `${r.status} ${r.location}`);
+r = await sU.req('GET', '/telas/admin/denuncias.php');
+check('moderação por usuário comum -> 403', r.status === 403 && r.text.includes('Acesso negado') && !r.text.includes('denuncia-card'), `${r.status}`);
+r = await sU.req('GET', '/telas/usuario/teladeusuario.php');
+check('menu do usuário comum não exibe link de moderação', r.status === 200 && !r.text.includes('Moderação de Denúncias'), `${r.status}`);
+
+const ADMIN_ID = Number(sql(`SELECT idUsuario FROM Spark.Usuario WHERE email='admin@example.com'`));
+const sAdmin = new Sess('Admin');
+const adminLogin = await login(sAdmin, 'admin@example.com', 'TesteSpark#4');
+check('login administrador da fixture funciona', adminLogin.res.status === 302 && adminLogin.res.location === '/telas/principal/telaprincipal.php', `${adminLogin.res.status} ${adminLogin.res.location}`);
+const tokAdmin = await sAdmin.token();
+r = await sAdmin.req('GET', '/telas/usuario/teladeusuario.php');
+check('menu do administrador exibe link de moderação', r.status === 200 && r.text.includes('Moderação de Denúncias') && r.text.includes('../admin/denuncias.php'), `${r.status}`);
+
+r = await sAdmin.req('GET', '/telas/admin/denuncias.php');
+let adminErrs = findPhpErrors(r.text);
+check('moderação GET 200 lista denúncias de evento e parque', r.status === 200 && adminErrs.length === 0 && r.text.includes(`#${DEN_PARQUE_ID}`) && r.text.includes(`#${DEN_EVENTO_ID}`) && r.text.includes('Informação falsa') && r.text.includes('Ofensa'), `status=${r.status} errs=${adminErrs.join(' | ')}`);
+check('moderação não expõe erros PHP', adminErrs.length === 0, adminErrs.join(' | '));
+
+r = await sAdmin.req('POST', '/telas/admin/denuncias.php', { form: { idDenuncia: DEN_EVENTO_ID, acao: 'em_analise' } });
+check('moderação sem CSRF -> 403', r.status === 403, `${r.status}`);
+
+r = await sAdmin.req('POST', '/telas/admin/denuncias.php', {
+  form: { csrf_token: tokAdmin, idDenuncia: DEN_EVENTO_ID, acao: 'em_analise' },
+});
+check('moderação marcar em análise', r.status === 302 && r.location.includes('denuncias.php?msg=status') && sql(`SELECT CONCAT(status,'|',IFNULL(resolvido_em,'NULL')) FROM Spark.Denuncias WHERE idDenuncia=${DEN_EVENTO_ID}`) === 'em_analise|NULL', `${r.status} ${r.location} row=${sql(`SELECT status, IFNULL(resolvido_em,'NULL') FROM Spark.Denuncias WHERE idDenuncia=${DEN_EVENTO_ID}`)}`);
+
+r = await sAdmin.req('POST', '/telas/admin/denuncias.php', {
+  form: { csrf_token: tokAdmin, idDenuncia: DEN_EVENTO_ID, acao: 'rejeitada' },
+});
+check('moderação rejeitar denúncia registra revisor', r.status === 302 && r.location.includes('denuncias.php?msg=status') && sql(`SELECT CONCAT(status,'|',resolvido_por) FROM Spark.Denuncias WHERE idDenuncia=${DEN_EVENTO_ID}`) === `rejeitada|${ADMIN_ID}` && sql(`SELECT resolvido_em IS NOT NULL FROM Spark.Denuncias WHERE idDenuncia=${DEN_EVENTO_ID}`) === '1', `${r.status} ${r.location}`);
+
+r = await sAdmin.req('POST', '/telas/admin/denuncias.php', {
+  form: { csrf_token: tokAdmin, idDenuncia: DEN_EVENTO_ID, acao: 'invalida' },
+});
+check('moderação ação inválida -> msg=invalida sem alterar status', r.status === 302 && r.location.includes('denuncias.php?msg=invalida') && sql(`SELECT status FROM Spark.Denuncias WHERE idDenuncia=${DEN_EVENTO_ID}`) === 'rejeitada', `${r.status} ${r.location}`);
+
+r = await sAdmin.req('POST', '/telas/admin/denuncias.php', {
+  form: { csrf_token: tokAdmin, idDenuncia: 99999999, acao: 'aceita' },
+});
+check('moderação denúncia inexistente -> msg=nao_encontrada', r.status === 302 && r.location.includes('denuncias.php?msg=nao_encontrada'), `${r.status} ${r.location}`);
+
+r = await sAdmin.req('POST', '/telas/admin/denuncias.php', {
+  form: { csrf_token: tokAdmin, idDenuncia: DEN_EVENTO_ID, acao: 'remover' },
+});
+check('moderação remover avaliação de evento -> 302 msg=removida', r.status === 302 && r.location.includes('denuncias.php?msg=removida'), `${r.status} ${r.location}`);
+check('avaliação de evento removida do banco e imagem apagada', sql(`SELECT COUNT(*) FROM Spark.Avaliacao_evento WHERE idAvaliacao=${EV_DEN_AV_ID}`) === '0' && !fs.existsSync(path.join(ROOT, EV_DEN_IMG)), `existsImg=${fs.existsSync(path.join(ROOT, EV_DEN_IMG))}`);
+check('denúncia de evento marcada como aceita e resolvida pelo admin', sql(`SELECT CONCAT(status,'|',resolvido_por) FROM Spark.Denuncias WHERE idDenuncia=${DEN_EVENTO_ID}`) === `aceita|${ADMIN_ID}` && sql(`SELECT resolvido_em IS NOT NULL FROM Spark.Denuncias WHERE idDenuncia=${DEN_EVENTO_ID}`) === '1', sql(`SELECT status, resolvido_por, resolvido_em FROM Spark.Denuncias WHERE idDenuncia=${DEN_EVENTO_ID}`));
+
+r = await sAdmin.req('POST', '/telas/admin/denuncias.php', {
+  form: { csrf_token: tokAdmin, idDenuncia: DEN_PARQUE_ID, acao: 'remover' },
+});
+check('moderação remover avaliação de parque -> sucesso', r.status === 302 && r.location.includes('denuncias.php?msg=removida') && sql(`SELECT COUNT(*) FROM Spark.Avaliacao_parque WHERE idAvaliacao=${PARK_REVIEW_ID}`) === '0' && sql(`SELECT status FROM Spark.Denuncias WHERE idDenuncia=${DEN_PARQUE_ID}`) === 'aceita', `${r.status} ${r.location} av=${sql(`SELECT COUNT(*) FROM Spark.Avaliacao_parque WHERE idAvaliacao=${PARK_REVIEW_ID}`)}`);
+
+// ============================================================================
+// 11. Logout e proteção de rotas
+// ============================================================================
+console.log('\n=== 11. Logout / proteção de rotas ===');
 const sOut = new Sess('Logout');
 await login(sOut, TEST_EMAIL, TEST_PASS3);
 r = await sOut.req('GET', '/auth/login/logout.php');
@@ -774,6 +1008,195 @@ check('após logout página protegida redireciona login', r.status === 302 && r.
 r = await sOut.req('POST', '/telas/evento/iniciar_evento.php', { form: { idEvento: 1 } });
 j = parseJson(r.text);
 check('endpoint protegido após logout -> não autenticado', r.status === 200 && j.success === false, `status=${r.status} body=${r.text.slice(0, 160)}`);
+
+// ============================================================================
+// 12. Casos de borda, autorização adicional, fixture institucional e logs
+// ============================================================================
+console.log('\n=== 12. Casos de borda / autorização / fixture / logs ===');
+
+// 12.1 Fixture institucional
+const sInstSeed = new Sess('InstSeed');
+const instSeedLogin = await login(sInstSeed, 'instituicao@example.com', 'TesteSpark#3');
+check('login da instituição da fixture funciona', instSeedLogin.res.status === 302 && instSeedLogin.res.location === '/telas/principal/telaprincipal.php', `${instSeedLogin.res.status} ${instSeedLogin.res.location}`);
+const instSeedDb = sql("SELECT CONCAT(u.tipo,'|',u.username,'|',i.nome,'|',i.cnpj,'|',i.idInstituicao) FROM Spark.Usuario u JOIN Spark.Instituicao i ON i.idUsuario=u.idUsuario WHERE u.email='instituicao@example.com'");
+check('fixture instituição vincula Usuario(tipo=instituicao) e Instituicao', instSeedDb === 'instituicao|instituicao_teste|Instituição Teste|11222333000181|1', instSeedDb);
+r = await sInstSeed.req('GET', '/telas/principal/telaprincipal.php');
+check('instituição da fixture acessa a tela principal sem erros PHP', r.status === 200 && findPhpErrors(r.text).length === 0, `${r.status} errs=${findPhpErrors(r.text).join(' | ')}`);
+r = await sInstSeed.req('GET', '/telas/evento/tela-evento.php?id=1');
+check('instituição da fixture visualiza evento de exemplo', r.status === 200 && r.text.includes('Oficina Teste da Instituição') && findPhpErrors(r.text).length === 0, `${r.status} errs=${findPhpErrors(r.text).join(' | ')}`);
+
+// 12.2 Request ID e logs estruturados
+const REQ_ID = `req-test-${STAMP}`;
+r = await sA.req('GET', '/csrf-token.php', { headers: { 'X-Request-Id': REQ_ID } });
+j = parseJson(r.text);
+check('X-Request-Id vindo do cliente � preservado na resposta', r.status === 200 && (r.headers.get('x-request-id') || '') === REQ_ID && typeof j.token === 'string' && /^[a-f0-9]{64}$/.test(j.token), `status=${r.status} rid=${r.headers.get('x-request-id')} body=${r.text.slice(0, 120)}`);
+const UTC_DATE = sql('SELECT UTC_DATE()');
+const LOG_FILE = path.join(ROOT, 'storage', 'logs', `app-${UTC_DATE}.log`);
+const LOG_EXISTS = fs.existsSync(LOG_FILE);
+const LOG_LINES = LOG_EXISTS ? fs.readFileSync(LOG_FILE, 'utf8').split(/\r?\n/).filter(Boolean) : [];
+let LOG_PARSED = [];
+try { LOG_PARSED = LOG_LINES.map((l) => JSON.parse(l)); } catch { LOG_PARSED = []; }
+const LOG_EVENTS = LOG_PARSED.map((l) => l.event);
+const LOG_OK = LOG_EXISTS && LOG_LINES.length > 0 && LOG_PARSED.length === LOG_LINES.length
+  && LOG_PARSED.every((l) => l && typeof l.ts === 'string' && typeof l.level === 'string' && typeof l.event === 'string' && typeof l.request_id === 'string')
+  && LOG_EVENTS.includes('login.sucesso') && LOG_EVENTS.includes('denuncia.criada') && LOG_EVENTS.includes('moderacao.acao');
+check('log JSON Lines di�rio registra eventos e campos estruturados', LOG_OK, `file=${LOG_FILE} lines=${LOG_LINES.length} parsed=${LOG_PARSED.length} events=${[...new Set(LOG_EVENTS)].slice(0, 12).join(',')}`);
+const LOG_TEXT = LOG_EXISTS ? fs.readFileSync(LOG_FILE, 'utf8') : '';
+check('logs não contêm senhas de contas da fixture/teste', LOG_EXISTS && !LOG_TEXT.includes('TesteSpark#1') && !LOG_TEXT.includes('TesteSpark#2') && !LOG_TEXT.includes('TesteSpark#3') && !LOG_TEXT.includes('TesteSpark#4') && !LOG_TEXT.includes('SenhaInicial#1') && !LOG_TEXT.includes('SenhaFinal#3'), `exists=${LOG_EXISTS} len=${LOG_TEXT.length}`);
+
+// 12.3 Modera��o: usu�rio comum com token v�lido continua bloqueado no POST
+r = await sU.req('POST', '/telas/admin/denuncias.php', {
+  form: { csrf_token: tokU, idDenuncia: DEN_PARQUE_ID, acao: 'rejeitada' },
+});
+check('modera��o POST por usu�rio comum com CSRF -> 403 sem alterar status', r.status === 403 && sql(`SELECT CONCAT(status,'|',IFNULL(resolvido_por,'NULL')) FROM Spark.Denuncias WHERE idDenuncia=${DEN_PARQUE_ID}`) === `aceita|${ADMIN_ID}`, `${r.status} row=${sql(`SELECT status, resolvido_por FROM Spark.Denuncias WHERE idDenuncia=${DEN_PARQUE_ID}`)}`);
+
+// 12.4 Exclus�o de evento: ID inv�lido, an�nimo e m�todos
+r = await sU.req('POST', '/telas/atividades/excluir-evento.php', {
+  form: { csrf_token: tokU, id: 'invalido' },
+});
+check('excluir evento com ID inv�lido volta para meus eventos sem excluir', r.status === 302 && r.location.includes('atividades.php?aba=meus-eventos') && sql('SELECT COUNT(*) FROM Spark.Evento WHERE idEvento=1') === '1', `${r.status} ${r.location}`);
+r = await sAnonDen.req('POST', '/telas/atividades/excluir-evento.php', {
+  form: { csrf_token: tokAnonDen, id: 1 },
+});
+check('excluir evento an�nimo redireciona para login', r.status === 302 && r.location.includes('login.php') && sql('SELECT COUNT(*) FROM Spark.Evento WHERE idEvento=1') === '1', `${r.status} ${r.location}`);
+
+// 12.5 Excluir avalia��o: par�metros ausentes/imposs�veis
+r = await sU.req('POST', '/telas/evento/excluir_avaliacao.php', {
+  form: { csrf_token: tokU },
+});
+j = parseJson(r.text);
+check('excluir avalia��o sem id -> falha controlada', r.status === 200 && j.success === false, `status=${r.status} body=${r.text.slice(0, 160)}`);
+r = await sU.req('POST', '/telas/evento/excluir_avaliacao.php', {
+  form: { csrf_token: tokU, id_avaliacao: 99999999 },
+});
+j = parseJson(r.text);
+check('excluir avalia��o inexistente/terceiros -> falha controlada', r.status === 200 && j.success === false, `status=${r.status} body=${r.text.slice(0, 160)}`);
+
+// 12.6 Eventos: iniciar e confirmar presen�a com entradas inv�lidas
+r = await sU.req('POST', '/telas/evento/iniciar_evento.php', {
+  form: { csrf_token: tokU },
+});
+j = parseJson(r.text);
+check('iniciar evento sem idEvento -> falha controlada', r.status === 200 && j.success === false, `status=${r.status} body=${r.text.slice(0, 160)}`);
+const statusUser1Evt1Before = sql('SELECT IFNULL((SELECT status FROM Spark.Participantes WHERE idUsuario=1 AND idEvento=1 LIMIT 1),"nenhum")');
+r = await s2.req('POST', '/telas/evento/iniciar_evento.php', {
+  form: { csrf_token: tok2, idEvento: 1 },
+});
+j = parseJson(r.text);
+const statusUser1Evt1After = sql('SELECT IFNULL((SELECT status FROM Spark.Participantes WHERE idUsuario=1 AND idEvento=1 LIMIT 1),"nenhum")');
+check('iniciar evento por quem n�o est� inscrito n�o altera participante', r.status === 200 && j.success === false && statusUser1Evt1After === statusUser1Evt1Before, `status=${r.status} body=${r.text.slice(0, 140)} before=${statusUser1Evt1Before} after=${statusUser1Evt1After}`);
+r = await s2.req('POST', '/telas/evento/confirmar_presenca.php', {
+  form: { idEvento: 99999999 },
+});
+check('confirmar presen�a sem token -> 403', r.status === 403, `${r.status}`);
+r = await s2.req('POST', '/telas/evento/confirmar_presenca.php', {
+  form: { csrf_token: tok2, idEvento: 99999999 },
+});
+check('confirmar presen�a em evento inexistente n�o cria participante', r.status === 302 && r.location.includes('atividades.php') && sql('SELECT COUNT(*) FROM Spark.Participantes WHERE idEvento=99999999') === '0', `${r.status} ${r.location}`);
+r = await s2.req('POST', '/telas/evento/confirmar_presenca.php', {
+  form: { csrf_token: tok2, idEvento: 'abc' },
+});
+check('confirmar presen�a com id n�o num�rico redireciona atividades', r.status === 302 && r.location.includes('atividades.php'), `${r.status} ${r.location}`);
+r = await sAnonDen.req('POST', '/telas/evento/confirmar_presenca.php', {
+  form: { csrf_token: tokAnonDen, idEvento: 1 },
+});
+check('confirmar presen�a an�nimo redireciona login', r.status === 302 && r.location.includes('login.php'), `${r.status} ${r.location}`);
+
+// 12.7 Social: auto-seguir, solicita��es inv�lidas e tentativa de responder por terceiro
+r = await sU.req('POST', '/telas/perfil/seguir.php', {
+  form: { id: TEST_USER_ID }, headers: { 'X-CSRF-Token': tokU },
+});
+j = parseJson(r.text);
+check('seguir a si mesmo -> bloqueado', r.status === 200 && j.success === false && sql(`SELECT COUNT(*) FROM Spark.Seguidores WHERE idSeguidor=${TEST_USER_ID} AND idSeguido=${TEST_USER_ID}`) === '0', `body=${r.text.slice(0, 140)}`);
+r = await sU.req('POST', '/telas/perfil/seguir.php', {
+  headers: { 'X-CSRF-Token': tokU },
+});
+j = parseJson(r.text);
+check('seguir sem id -> falha controlada', r.status === 200 && j.success === false, `body=${r.text.slice(0, 140)}`);
+r = await sU.req('POST', '/telas/perfil/enviar_solicitacao.php', {
+  json: { idAmigo: TEST_USER_ID }, headers: { 'X-CSRF-Token': tokU },
+});
+j = parseJson(r.text);
+check('solicita��o de amizade para si mesmo -> bloqueada', r.status === 200 && j.success === false, `body=${r.text.slice(0, 140)}`);
+r = await sU.req('POST', '/telas/perfil/enviar_solicitacao.php', {
+  json: { idAmigo: 2 }, headers: { 'X-CSRF-Token': tokU },
+});
+j = parseJson(r.text);
+check('preparar solicita��o pendente para teste de autoriza��o', r.status === 200 && j.success === true && sql(`SELECT status FROM Spark.Amizades WHERE idUsuarioSolicitante=${TEST_USER_ID} AND idUsuarioRecebedor=2`) === 'pendente', `body=${r.text.slice(0, 140)}`);
+r = await sU.req('POST', '/telas/perfil/responder_solicitacao.php', {
+  json: { idSolicitante: TEST_USER_ID, acao: 'aceitar' }, headers: { 'X-CSRF-Token': tokU },
+});
+check('quem enviou a solicita��o n�o consegue aceit�-la', r.status === 200 && sql(`SELECT status FROM Spark.Amizades WHERE idUsuarioSolicitante=${TEST_USER_ID} AND idUsuarioRecebedor=2`) === 'pendente', `status=${r.status} body=${r.text.slice(0, 140)}`);
+r = await sU.req('POST', '/telas/perfil/responder_solicitacao.php', {
+  json: { idSolicitante: TEST_USER_ID, acao: 'invalida' }, headers: { 'X-CSRF-Token': tokU },
+});
+j = parseJson(r.text);
+check('responder solicita��o com a��o inv�lida -> rejeitada', r.status === 200 && j.success === false && sql(`SELECT status FROM Spark.Amizades WHERE idUsuarioSolicitante=${TEST_USER_ID} AND idUsuarioRecebedor=2`) === 'pendente', `body=${r.text.slice(0, 140)}`);
+r = await s2.req('POST', '/telas/perfil/responder_solicitacao.php', {
+  json: { idSolicitante: TEST_USER_ID, acao: 'recusar' }, headers: { 'X-CSRF-Token': tok2 },
+});
+j = parseJson(r.text);
+check('destinat�rio recusa e remove a solicita��o pendente', r.status === 200 && j.success === true && sql(`SELECT COUNT(*) FROM Spark.Amizades WHERE idUsuarioSolicitante=${TEST_USER_ID} AND idUsuarioRecebedor=2`) === '0', `body=${r.text.slice(0, 140)}`);
+
+// 12.8 Favoritos: a��es inv�lidas, m�todo n�o suportado e isolamento na remo��o
+r = await sU.req('POST', '/telas/favoritos/api.php', {
+  form: { csrf_token: tokU, action: 'invalida', place_id: 'x' },
+});
+j = parseJson(r.text);
+check('favoritos a��o inv�lida -> falha controlada', r.status === 200 && j.success === false, `body=${r.text.slice(0, 140)}`);
+r = await sU.req('POST', '/telas/favoritos/api.php', {
+  form: { csrf_token: tokU, action: 'add', place_id: '' },
+});
+j = parseJson(r.text);
+check('favoritos sem place_id -> falha controlada', r.status === 200 && j.success === false, `body=${r.text.slice(0, 140)}`);
+r = await sU.req('GET', '/telas/favoritos/api.php?action=status');
+j = parseJson(r.text);
+check('favoritos status sem place_id -> falha controlada', r.status === 200 && j.success === false, `body=${r.text.slice(0, 140)}`);
+r = await sU.req('DELETE', '/telas/favoritos/api.php', { headers: { 'X-CSRF-Token': tokU } });
+j = parseJson(r.text);
+check('favoritos m�todo DELETE -> n�o suportado', r.status === 200 && j.success === false, `status=${r.status} body=${r.text.slice(0, 140)}`);
+const FAV_EDGE = `place_edge_${STAMP}`;
+r = await sU.req('POST', '/telas/favoritos/api.php', {
+  form: { csrf_token: tokU, action: 'add', place_id: FAV_EDGE, nome: 'Parque Edge' },
+});
+j = parseJson(r.text);
+check('favoritos add para teste de isolamento', r.status === 200 && j.success === true && j.favorito === true, `body=${r.text.slice(0, 140)}`);
+r = await s2.req('POST', '/telas/favoritos/api.php', {
+  form: { csrf_token: tok2, action: 'remove', place_id: FAV_EDGE },
+});
+j = parseJson(r.text);
+check('outro usu�rio n�o remove favorito de terceiro', r.status === 200 && j.success === true && sql(`SELECT COUNT(*) FROM Spark.Favoritos WHERE idUsuario=${TEST_USER_ID} AND place_id='${FAV_EDGE}'`) === '1', `body=${r.text.slice(0, 160)}`);
+r = await sU.req('POST', '/telas/favoritos/api.php', {
+  form: { csrf_token: tokU, action: 'remove', place_id: FAV_EDGE },
+});
+check('dono remove o pr�prio favorito (limpeza)', r.status === 200 && parseJson(r.text).success === true && sql(`SELECT COUNT(*) FROM Spark.Favoritos WHERE place_id='${FAV_EDGE}'`) === '0', `${r.status}`);
+
+// 12.9 Den�ncias: tipo/action inv�lidos
+r = await sU.req('POST', DEN_API, {
+  form: { csrf_token: tokU, tipo: 'invalido', id_avaliacao: 1, motivo: 'spam' },
+});
+j = parseJson(r.text);
+check('den�ncia com tipo inv�lido -> rejeitada', r.status === 200 && j.success === false, `body=${r.text.slice(0, 160)}`);
+r = await sU.req('POST', DEN_API, {
+  form: { csrf_token: tokU, action: 'outra', tipo: 'parque', id_avaliacao: 1, motivo: 'spam' },
+});
+j = parseJson(r.text);
+check('den�ncia com action inv�lida -> rejeitada', r.status === 200 && j.success === false, `body=${r.text.slice(0, 160)}`);
+
+// 12.10 Conta: valida��o de senha, m�todos e perfil inexistente
+const hashEdgeBefore = sql(`SELECT senha FROM Spark.Usuario WHERE idUsuario=${TEST_USER_ID}`);
+r = await sU.req('POST', '/telas/usuario/processar_alteracao_senha.php', {
+  form: { csrf_token: tokU, senha_atual: TEST_PASS3, nova_senha: TEST_PASS3 + 'a', confirmar_senha: TEST_PASS3 + 'b' },
+});
+check('alterar senha com confirma��o divergente -> volta sem alterar hash', r.status === 302 && r.location.includes('alterar_senha.php') && sql(`SELECT senha FROM Spark.Usuario WHERE idUsuario=${TEST_USER_ID}`) === hashEdgeBefore, `${r.status} ${r.location}`);
+r = await sU.req('GET', '/telas/usuario/processar_alteracao_senha.php');
+check('alterar senha via GET redireciona para o formul�rio', r.status === 302 && r.location.includes('alterar_senha.php'), `${r.status} ${r.location}`);
+r = await sAnonDen.req('POST', '/telas/usuario/processar_alteracao_senha.php', {
+  form: { csrf_token: tokAnonDen, senha_atual: 'x', nova_senha: 'y', confirmar_senha: 'y' },
+});
+check('alterar senha an�nimo redireciona login', r.status === 302 && r.location.includes('login.php'), `${r.status} ${r.location}`);
+r = await sU.req('GET', '/telas/usuario/usuario.php?id=99999999');
+check('perfil de usu�rio inexistente -> mensagem controlada sem erro PHP', r.status === 200 && /n.o encontrado/i.test(r.text) && findPhpErrors(r.text).length === 0 && !/<html/i.test(r.text), `status=${r.status} body=${r.text.slice(0, 120)}`);
 
 // ============================================================================
 // Resumo

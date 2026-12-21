@@ -13,14 +13,14 @@ if (!isset($_POST['id_avaliacao'])) {
     exit;
 }
 
-require_once __DIR__ . '/../../csrf.php';
+require_once __DIR__ . '/../../includes/csrf.php';
 spark_csrf_exigir(true);
 
 $idUsuario = $_SESSION['id_usuario'];
 $idAvaliacao = intval($_POST['id_avaliacao']);
 
 // Conexão
-require_once __DIR__ . '/../../conexao.php';
+require_once __DIR__ . '/../../includes/conexao.php';
 // 1. Verifica se a avaliação pertence mesmo ao usuário logado (Segurança)
 $stmtCheck = $conexao->prepare("SELECT idAvaliacao FROM Avaliacao_evento WHERE idAvaliacao = ? AND idUsuario = ?");
 $stmtCheck->bind_param("ii", $idAvaliacao, $idUsuario);

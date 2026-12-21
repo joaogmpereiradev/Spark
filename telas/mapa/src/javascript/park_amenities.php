@@ -13,7 +13,7 @@ date_default_timezone_set('America/Sao_Paulo');
 
 if (session_status() === PHP_SESSION_NONE) session_start();
 
-require_once __DIR__ . '/../../../../csrf.php';
+require_once __DIR__ . '/../../../../includes/csrf.php';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     spark_csrf_exigir(true);
 }
@@ -56,7 +56,7 @@ try {
     }
 
     // CONEXÃO COM O BANCO DE DADOS
-    require_once __DIR__ . '/../../../../conexao.php';
+    require_once __DIR__ . '/../../../../includes/conexao.php';
 // ------------------------------------
     // LÓGICA DE REQUISIÇÃO (GET ou POST)
     // ------------------------------------

@@ -12,7 +12,7 @@ date_default_timezone_set('America/Sao_Paulo');
 
 if (session_status() === PHP_SESSION_NONE) session_start();
 
-require_once __DIR__ . '/../../csrf.php';
+require_once __DIR__ . '/../../includes/csrf.php';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     spark_csrf_exigir(true);
 }
@@ -28,7 +28,7 @@ function sendJson($success, $message, $data = []) {
 }
 
 try {
-    require_once __DIR__ . '/../../conexao.php';
+    require_once __DIR__ . '/../../includes/conexao.php';
 
     $idUsuario = isset($_SESSION['id_usuario']) ? (int) $_SESSION['id_usuario'] : 0;
     $method = $_SERVER['REQUEST_METHOD'];
@@ -166,6 +166,7 @@ try {
     throw new Exception("Método de requisição não suportado.");
 } catch (Exception $e) {
     error_log("ERRO em favoritos/api.php: " . $e->getMessage());
+    spark_log('error', 'favoritos.erro', ['erro' => $e->getMessage()]);
     if (isset($conn)) $conn->close();
     sendJson(false, $e->getMessage());
 }

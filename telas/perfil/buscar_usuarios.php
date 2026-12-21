@@ -3,12 +3,12 @@ header('Content-Type: application/json');
 session_start();
 
 // --- CONEXÃO ---
-require_once __DIR__ . '/../../conexao.php';
+require_once __DIR__ . '/../../includes/conexao.php';
 // VERIFICAÇÃO DE LOGIN CORRIGIDA
 if (!isset($_SESSION['id_usuario'])) { echo json_encode([]); exit; }
 $meuId = (int)$_SESSION['id_usuario']; // <--- CORRIGIDO
 
-require_once __DIR__ . '/../../config.php';
+require_once __DIR__ . '/../../includes/config.php';
 $url_base = BASE_URL;
 $termo = isset($_GET['q']) ? trim($_GET['q']) : '';
 

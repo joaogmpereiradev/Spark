@@ -1,0 +1,57 @@
+services:
+  app:
+    image: ${SPARK_IMAGE:-spark-local:latest}
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "${SPARK_PORT:-8080}:80"
+    environment:
+      SPARK_DB_HOST: db
+      SPARK_DB_PORT: "3306"
+      SPARK_DB_USER: spark
+      SPARK_DB_PASS: spark
+      SPARK_DB_NAME: Spark
+      SPARK_GOOGLE_MAPS_KEY: "${SPARK_GOOGLE_MAPS_KEY:-}"
+      SPARK_APP_URL: "${SPARK_APP_URL:-http://localhost:8080}"
+      SPARK_MAIL_TRANSPORT: "${SPARK_MAIL_TRANSPORT:-file}"
+      SPARK_MAIL_FROM: "${SPARK_MAIL_FROM:-no-reply@spark.local}"
+      SPARK_MAIL_FROM_NAME: "${SPARK_MAIL_FROM_NAME:-Spark}"
+      SPARK_SMTP_HOST: "${SPARK_SMTP_HOST:-}"
+      SPARK_SMTP_PORT: "${SPARK_SMTP_PORT:-587}"
+      SPARK_SMTP_USER: "${SPARK_SMTP_USER:-}"
+      SPARK_SMTP_PASS: "${SPARK_SMTP_PASS:-}"
+      SPARK_SMTP_SECURE: "${SPARK_SMTP_SECURE:-tls}"
+      SPARK_SMTP_VERIFY_PEER: "${SPARK_SMTP_VERIFY_PEER:-1}"
+    volumes:
+      - spark_uploads:/var/www/html/uploads
+      - spark_mail:/var/www/html/storage/mail
+      - spark_logs:/var/www/html/storage/logs
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  db:
+    image: mariadb:11.4
+    environment:
+      MARIADB_ROOT_PASSWORD: "${SPARK_DB_ROOT_PASSWORD:-root}"
+      MARIADB_DATABASE: Spark
+      MARIADB_USER: spark
+      MARIADB_PASSWORD: spark
+    volumes:
+      - spark_db:/var/lib/mysql
+      - ./database/banco-oficial.sql:/docker-entrypoint-initdb.d/01-banco-oficial.sql:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+    restart: unless-stopped
+
+volumes:
+  spark_db:
+  spark_uploads:
+  spark_mail:
+  spark_logs:

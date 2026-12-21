@@ -6,10 +6,11 @@ body {
 
 /* Variáveis de cores */
 :root {
-    --texto-claro: #FFFFFF;
-    --cor-primaria: #1A9929; /* Verde */
-    --texto-mutado: #666; /* Cinza para labels */
-    --cor-divisor: #ccc; /* Cinza claro para divisores */
+    /* Aliases aos tokens globais (assets/css/tokens.css) */
+    --texto-claro: var(--spark-superficie);
+    --cor-primaria: var(--spark-verde);
+    --texto-mutado: var(--spark-texto-mutado);
+    --cor-divisor: var(--spark-borda);
 }
 
 /* 1. Cabeçalho (Appbar) - NOVO ESTILO */

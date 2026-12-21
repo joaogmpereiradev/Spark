@@ -3,7 +3,7 @@
 require_once __DIR__ . '/../../auth/verificacao.php';
 
 // Define a URL base do projeto para links corretetos.
-require_once __DIR__ . '/../../config.php';
+require_once __DIR__ . '/../../includes/config.php';
 $url_base = BASE_URL;
 
 // O avatar na imagem de contato é um operador, vamos definir o path.
@@ -17,6 +17,7 @@ if (session_status() == PHP_SESSION_NONE) {
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+    <link rel="stylesheet" href="../../assets/css/tokens.css">
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Spark — Contato</title>

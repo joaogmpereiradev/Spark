@@ -2,8 +2,8 @@
 session_start();
 if (!isset($_SESSION['id_usuario'])) { die("Acesso negado."); }
 
-require_once __DIR__ . '/../../upload.php';
-require_once __DIR__ . '/../../csrf.php';
+require_once __DIR__ . '/../../includes/upload.php';
+require_once __DIR__ . '/../../includes/csrf.php';
 
 spark_csrf_exigir();
 
@@ -34,7 +34,7 @@ if (isset($_FILES['imagemAvaliacao']) && $_FILES['imagemAvaliacao']['error'] ===
 }
 
 // Conexão e Transação no Banco
-require_once __DIR__ . '/../../conexao.php';
+require_once __DIR__ . '/../../includes/conexao.php';
 $conexao->begin_transaction();
 try {
     // 1. Insere a avaliação na nova tabela

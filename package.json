@@ -2,10 +2,14 @@
   "name": "spark",
   "version": "1.0.0",
   "private": true,
+  "license": "MIT",
   "description": "Aplicação web full-stack para descobrir parques, organizar eventos e conectar pessoas.",
   "scripts": {
     "check": "node scripts/check.mjs",
-    "test": "node tests/run-tests.mjs"
+    "check:a11y": "node scripts/check-a11y.mjs",
+    "test": "node tests/run-tests.mjs",
+    "test:unit": "node tests/unit/run-unit.mjs",
+    "test:perf": "node tests/perf-smoke.mjs"
   },
   "engines": {
     "node": ">=18"

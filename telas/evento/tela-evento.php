@@ -9,9 +9,9 @@ $idEvento = $_GET['id'];
 $idUsuarioLogado = $_SESSION['id_usuario'];
 
 // Conexão com o Banco de Dados
-require_once __DIR__ . '/../../conexao.php';
-require_once __DIR__ . '/../../config.php';
-require_once __DIR__ . '/../../csrf.php';
+require_once __DIR__ . '/../../includes/conexao.php';
+require_once __DIR__ . '/../../includes/config.php';
+require_once __DIR__ . '/../../includes/csrf.php';
 $url_base = BASE_URL;
 
 // Busca os detalhes do Evento
@@ -74,6 +74,7 @@ $data_inicio_evento_js = date('c', $data_inicio_ts);
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+    <link rel="stylesheet" href="../../assets/css/tokens.css">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Detalhes: <?php echo htmlspecialchars($evento['nome']); ?></title>
@@ -166,6 +167,7 @@ $data_inicio_evento_js = date('c', $data_inicio_ts);
                         $avatar_participante = !empty($participante['avatar_path']) ? $participante['avatar_path'] : 'uploads/avatars/default_avatar.jpg';
                     ?>
                         <img src="<?php echo $url_base; ?><?php echo htmlspecialchars($avatar_participante); ?>" 
+                             alt="Avatar de <?php echo htmlspecialchars($participante['nome']); ?>"
                              title="<?php echo htmlspecialchars($participante['nome']); ?> (@<?php echo htmlspecialchars($participante['username']); ?>)"
                              class="participant-avatar"
                              onerror="this.onerror=null;this.src='<?php echo $url_base; ?>uploads/avatars/default_avatar.jpg';">
@@ -197,7 +199,7 @@ $data_inicio_evento_js = date('c', $data_inicio_ts);
                             </h3>
                             
                             <div class="review-menu-container">
-                                <button class="menu-dots-btn" onclick="toggleReviewMenu(this, event)">
+                                <button type="button" class="menu-dots-btn" aria-label="Opções da avaliação" onclick="toggleReviewMenu(this, event)">
                                     <i class="fa-solid fa-ellipsis-vertical"></i>
                                 </button>
                                 <div class="review-dropdown">
@@ -206,7 +208,7 @@ $data_inicio_evento_js = date('c', $data_inicio_ts);
                                             <i class="fa-solid fa-trash"></i> Excluir
                                         </a>
                                     <?php else: ?>
-                                        <a href="#" class="text-warning" onclick="denunciarAvaliacao(<?php echo $avaliacao['idAvaliacao']; ?>); return false;">
+                                        <a href="#" class="text-warning" data-spark-denunciar data-tipo="evento" data-id="<?php echo (int) $avaliacao['idAvaliacao']; ?>" data-autor="<?php echo htmlspecialchars($avaliacao['nome'], ENT_QUOTES, 'UTF-8'); ?>">
                                             <i class="fa-solid fa-flag"></i> Denunciar
                                         </a>
                                     <?php endif; ?>
@@ -233,29 +235,29 @@ $data_inicio_evento_js = date('c', $data_inicio_ts);
     </main>
     
     <nav class="bottombar">
-        <button class="nav-btn" onclick="window.location.href='<?php echo $url_base; ?>telas/perfil/perfil.php'"><i class="fa-solid fa-users"></i><span></span></button>
-        <button class="nav-btn active"><i class="fa-solid fa-person-walking"></i><span></span></button>
-        <button class="nav-btn" onclick="window.location.href='<?php echo $url_base; ?>telas/principal/telaprincipal.php'"><i class="fa-solid fa-house"></i><span></span></button>
-        <button class="nav-btn"><i class="fa-solid fa-star"></i><span></span></button>
-        <button class="nav-btn" onclick="window.location.href='<?php echo $url_base; ?>telas/usuario/teladeusuario.php'"><i class="fa-solid fa-user"></i><span></span></button>
+        <button class="nav-btn" aria-label="Perfil e amigos" onclick="window.location.href='<?php echo $url_base; ?>telas/perfil/perfil.php'"><i class="fa-solid fa-users"></i><span></span></button>
+        <button class="nav-btn active" aria-label="Atividades" aria-current="page"><i class="fa-solid fa-person-walking"></i><span></span></button>
+        <button class="nav-btn" aria-label="Início" onclick="window.location.href='<?php echo $url_base; ?>telas/principal/telaprincipal.php'"><i class="fa-solid fa-house"></i><span></span></button>
+        <button class="nav-btn" aria-label="Favoritos"><i class="fa-solid fa-star"></i><span></span></button>
+        <button class="nav-btn" aria-label="Minha conta" onclick="window.location.href='<?php echo $url_base; ?>telas/usuario/teladeusuario.php'"><i class="fa-solid fa-user"></i><span></span></button>
     </nav>
 
     <div id="evaluation-modal" class="modal-overlay">
         <div class="modal-content">
-            <button class="close-modal" onclick="closeEvaluationModal()">&times;</button>
+            <button type="button" class="close-modal" aria-label="Fechar avaliação" onclick="closeEvaluationModal()">&times;</button>
             <h2>Avaliar Evento</h2>
             <p>Conte-nos como foi sua experiência no evento "<?php echo htmlspecialchars($evento['nome']); ?>"!</p>
             <form action="avaliar_evento.php" method="POST" enctype="multipart/form-data">
                 <?php echo spark_csrf_field(); ?>
                 <input type="hidden" name="idEvento" value="<?php echo $evento['idEvento']; ?>">
                 <div class="star-rating">
-                    <input type="radio" id="star5" name="nota" value="5" required/><label for="star5"></label>
-                    <input type="radio" id="star4" name="nota" value="4"/><label for="star4"></label>
-                    <input type="radio" id="star3" name="nota" value="3"/><label for="star3"></label>
-                    <input type="radio" id="star2" name="nota" value="2"/><label for="star2"></label>
-                    <input type="radio" id="star1" name="nota" value="1"/><label for="star1"></label>
+                    <input type="radio" id="star5" name="nota" value="5" aria-label="5 estrelas" required/><label for="star5"></label>
+                    <input type="radio" id="star4" name="nota" value="4" aria-label="4 estrelas"/><label for="star4"></label>
+                    <input type="radio" id="star3" name="nota" value="3" aria-label="3 estrelas"/><label for="star3"></label>
+                    <input type="radio" id="star2" name="nota" value="2" aria-label="2 estrelas"/><label for="star2"></label>
+                    <input type="radio" id="star1" name="nota" value="1" aria-label="1 estrela"/><label for="star1"></label>
                 </div>
-                <textarea name="comentario" placeholder="Escreva seu comentário (opcional)..."></textarea>
+                <textarea name="comentario" aria-label="Comentário da avaliação" placeholder="Escreva seu comentário (opcional)..."></textarea>
                 <label for="imagemAvaliacao" class="file-upload-label"><i class="fa-solid fa-camera"></i> Adicionar Foto (Opcional)</label>
                 <input type="file" id="imagemAvaliacao" name="imagemAvaliacao" accept="image/*" style="display:none;">
                 <div id="image-preview-container"></div>
@@ -265,6 +267,7 @@ $data_inicio_evento_js = date('c', $data_inicio_ts);
     </div>
 
     <script src="<?php echo $url_base; ?>assets/js/csrf.js"></script>
+    <script src="<?php echo $url_base; ?>assets/js/denuncias.js"></script>
     <script src="tela-evento.js"></script>
 </body>
 </html>

@@ -3,7 +3,7 @@
 require_once __DIR__ . '/../../auth/verificacao.php';
 
 // Define a URL base do projeto para links corretos.
-require_once __DIR__ . '/../../config.php';
+require_once __DIR__ . '/../../includes/config.php';
 $url_base = BASE_URL;
 
 // Define a URL para onde o formulário enviará os dados.
@@ -14,11 +14,12 @@ if (session_status() == PHP_SESSION_NONE) {
     session_start();
 }
 
-require_once __DIR__ . '/../../csrf.php';
+require_once __DIR__ . '/../../includes/csrf.php';
 ?>
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+    <link rel="stylesheet" href="../../assets/css/tokens.css">
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Spark — Alterar Senha</title>

@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/../../config.php';
+require_once __DIR__ . '/../../includes/config.php';
 session_start();
 if (!isset($_SESSION['id_usuario'])) {
     // Se o usuário não estiver logado, não pode confirmar presença
@@ -7,19 +7,31 @@ if (!isset($_SESSION['id_usuario'])) {
     exit();
 }
 
-if (!isset($_POST['idEvento']) || !is_numeric($_POST['idEvento'])) {
+if (!isset($_POST['idEvento']) || !is_numeric($_POST['idEvento']) || (int) $_POST['idEvento'] <= 0) {
     // Se o ID do evento não for enviado, volta para a página de atividades
     header("Location: " . BASE_URL . "telas/atividades/atividades.php");
     exit();
 }
 
 $idUsuario = $_SESSION['id_usuario'];
-$idEvento = $_POST['idEvento'];
+$idEvento = (int) $_POST['idEvento'];
 
-require_once __DIR__ . '/../../conexao.php';
-require_once __DIR__ . '/../../csrf.php';
+require_once __DIR__ . '/../../includes/conexao.php';
+require_once __DIR__ . '/../../includes/csrf.php';
 
 spark_csrf_exigir();
+
+// 0. Garante que o evento existe antes de inscrever o usuário
+$stmt_evento = $conexao->prepare("SELECT idEvento FROM Evento WHERE idEvento = ? LIMIT 1");
+$stmt_evento->bind_param("i", $idEvento);
+$stmt_evento->execute();
+if ($stmt_evento->get_result()->num_rows === 0) {
+    $stmt_evento->close();
+    $conexao->close();
+    header("Location: " . BASE_URL . "telas/atividades/atividades.php");
+    exit();
+}
+$stmt_evento->close();
 
 // 1. Verifica se o usuário JÁ ESTÁ inscrito no evento para não duplicar
 $stmt_check = $conexao->prepare("SELECT idUsuario FROM Participantes WHERE idUsuario = ? AND idEvento = ?");

@@ -11,9 +11,9 @@ permissions:
 
 jobs:
   test:
-    name: Lint, estática e testes funcionais
+    name: Lint, acessibilidade, unitários, performance e funcionais
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
 
     steps:
       - uses: actions/checkout@v4
@@ -22,7 +22,7 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.4'
-          extensions: mysqli
+          extensions: mysqli, gd, fileinfo
           coverage: none
 
       - name: Configurar Node.js
@@ -30,16 +30,43 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Preparar MariaDB e importar o seed oficial
+      - name: Preparar MariaDB, seed oficial e fixture de testes
         run: |
           sudo apt-get update
           sudo apt-get install -y mariadb-server
           sudo service mariadb start
           sudo mariadb < database/banco-oficial.sql
+          sudo mariadb < tests/fixtures/seed-testes.sql
           sudo mariadb -e "CREATE USER 'spark'@'127.0.0.1' IDENTIFIED BY 'spark'; GRANT ALL PRIVILEGES ON Spark.* TO 'spark'@'127.0.0.1'; FLUSH PRIVILEGES;"
 
       - name: Verificações estáticas
         run: npm run check
+
+      - name: Auditoria de acessibilidade estática
+        run: npm run check:a11y
+
+      - name: Testes unitários PHP
+        run: npm run test:unit
+
+      - name: Subir servidor PHP embutido
+        run: |
+          php -S 127.0.0.1:8000 -t . > php-server.log 2>&1 &
+          echo $! > php-server.pid
+          for i in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:8000/auth/login/login.php > /dev/null; then
+              exit 0
+            fi
+            sleep 0.5
+          done
+          cat php-server.log
+          exit 1
+
+      - name: Teste de fumaça de performance
+        env:
+          SPARK_TEST_BASE_URL: http://127.0.0.1:8000
+          SPARK_PERF_ITERATIONS: '20'
+          SPARK_PERF_MIN_RPS: '2'
+        run: npm run test:perf
 
       - name: Testes funcionais em runtime
         env:
@@ -50,14 +77,10 @@ jobs:
           SPARK_DB_NAME: Spark
           SPARK_MARIADB: mariadb
           SPARK_TEST_BASE_URL: http://127.0.0.1:8000
+        run: npm test
+
+      - name: Encerrar servidor e publicar log em caso de falha
+        if: always()
         run: |
-          php -S 127.0.0.1:8000 -t . > php-server.log 2>&1 &
-          SERVER_PID=$!
-          trap 'kill $SERVER_PID 2>/dev/null || true' EXIT
-          for i in $(seq 1 20); do
-            if curl -fsS http://127.0.0.1:8000/auth/login/login.php > /dev/null; then
-              break
-            fi
-            sleep 0.5
-          done
-          npm test
+          if [ -f php-server.pid ]; then kill "$(cat php-server.pid)" 2>/dev/null || true; fi
+          if [ -f php-server.log ]; then cat php-server.log; fi

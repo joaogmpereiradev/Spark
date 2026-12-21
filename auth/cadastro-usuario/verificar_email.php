@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/../../conexao.php';
+require_once __DIR__ . '/../../includes/conexao.php';
 header('Content-Type: application/json');
 
 $response = ['disponivel' => false, 'mensagem' => 'E-mail não fornecido.'];

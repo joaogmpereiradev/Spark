@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/../config.php';
+require_once __DIR__ . '/../includes/config.php';
 // 1. Inicia a sessão
 // Esta função precisa ser a PRIMEIRA coisa no script, antes de qualquer HTML.
 session_start();

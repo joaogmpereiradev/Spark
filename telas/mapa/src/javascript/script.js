@@ -1,6 +1,15 @@
 // Base do projeto derivada da URL da página (funciona em qualquer pasta)
 const SPARK_BASE_URL = window.location.pathname.replace(/telas\/mapa\/.*$/, '');
 
+function escapeHtml(valor) {
+    return String(valor == null ? '' : valor)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
 // ====================================================
 // VARIÁVEIS GLOBAIS E FUNÇÕES GLOBAIS DE EVENTO (TOPO DO ARQUIVO)
 // ====================================================
@@ -802,17 +811,24 @@ function showDetailsPane(placeId, title) {
                         return stars;
                     };
 
+                    const fotoSegura = escapeHtml(review.user_photo || PLACEHOLDER_AVATAR_URL);
+                    const podeDenunciar = Number(window.SPARK_CURRENT_USER_ID || 0) > 0
+                        && Number(review.idUsuario) !== Number(window.SPARK_CURRENT_USER_ID);
+                    const botaoDenunciar = podeDenunciar
+                        ? `<button type="button" data-spark-denunciar data-tipo="parque" data-id="${Number(review.idAvaliacao)}" data-autor="${escapeHtml(review.user_name || 'Usuário')}" style="margin-top:8px;padding:4px 8px;border:1px solid #f0b3ad;border-radius:6px;background:#fde8e6;color:#b42318;font-size:.75rem;font-weight:600;cursor:pointer;">Denunciar</button>`
+                        : '';
                     return `
                     <div class="review-card">
-                        <img src="${review.user_photo || PLACEHOLDER_AVATAR_URL}"
+                        <img src="${fotoSegura}"
                             class="reviewer-photo"
                             onerror="this.onerror=null; this.src='${PLACEHOLDER_AVATAR_URL}';"
                             alt="Foto do Avaliador">
                         <div>
-                            <p class="font-bold text-sm">${review.user_name || 'Usuário'}</p>
+                            <p class="font-bold text-sm">${escapeHtml(review.user_name || 'Usuário')}</p>
                             <div class="stars">${renderStars(review.rating)}</div>
-                            <p class="text-xs text-gray-600 mt-1">${review.review_text}</p>
-                            <p class="text-xs text-gray-400 mt-1">${review.created_at || ''}</p>
+                            <p class="text-xs text-gray-600 mt-1">${escapeHtml(review.review_text)}</p>
+                            <p class="text-xs text-gray-400 mt-1">${escapeHtml(review.created_at || '')}</p>
+                            ${botaoDenunciar}
                         </div>
                     </div>
                     `;

@@ -1,0 +1,2 @@
+# Bloqueia acesso web ao diretório de arquivos internos (ex.: e-mails de desenvolvimento).
+Require all denied

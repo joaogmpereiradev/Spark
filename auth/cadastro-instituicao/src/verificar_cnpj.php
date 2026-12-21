@@ -1,6 +1,6 @@
 <?php
 header('Content-Type: application/json');
-require_once __DIR__ . '/../../../conexao.php';
+require_once __DIR__ . '/../../../includes/conexao.php';
 
 $response = ['disponivel' => false, 'mensagem' => 'CNPJ não fornecido.'];
 

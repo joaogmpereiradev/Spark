@@ -2,6 +2,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+    <link rel="stylesheet" href="../../assets/css/tokens.css">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Adicionar Amigo - Spark</title>
@@ -10,14 +11,14 @@
 </head>
 <body>
     <header class="appbar">
-        <a href="perfil.php" class="back-button"><i class="fa-solid fa-chevron-left"></i></a>
+        <a href="perfil.php" class="back-button" aria-label="Voltar"><i class="fa-solid fa-chevron-left"></i></a>
         <h1>Adicionar Amigo</h1>
     </header>
 
     <main class="app-content">
         <div class="search-box">
-            <input type="text" id="search-input" placeholder="Digite o username (ex: @joao123)">
-            <button id="search-button"><i class="fa-solid fa-magnifying-glass"></i></button>
+            <input type="text" id="search-input" placeholder="Digite o username (ex: @joao123)" aria-label="Buscar usuários">
+            <button type="button" id="search-button" aria-label="Buscar"><i class="fa-solid fa-magnifying-glass"></i></button>
         </div>
         
         <div id="search-results-container">

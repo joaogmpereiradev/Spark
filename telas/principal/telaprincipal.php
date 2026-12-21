@@ -1,7 +1,7 @@
 <?php
 // --- 1. CONEXÃO ---
-require_once __DIR__ . '/../../conexao.php';
-require_once __DIR__ . '/../../config.php';
+require_once __DIR__ . '/../../includes/conexao.php';
+require_once __DIR__ . '/../../includes/config.php';
 $url_base = BASE_URL;
 // --- 1B. FILTROS ---
 $filtros_ativos = [];
@@ -78,6 +78,7 @@ $result_categorias = $conexao->query($sql_categorias);
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
+    <link rel="stylesheet" href="../../assets/css/tokens.css">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Spark - Início</title>
@@ -93,7 +94,7 @@ $result_categorias = $conexao->query($sql_categorias);
         <header class="search-header">
             <div class="search-bar">
                 <?php if ($tem_busca_ativa): ?>
-                    <a href="telaprincipal.php" class="back-icon-link" title="Limpar busca">
+                    <a href="telaprincipal.php" class="back-icon-link" title="Limpar busca" aria-label="Limpar busca">
                         <i class="fas fa-arrow-left"></i>
                     </a>
                 <?php endif; ?>
@@ -102,11 +103,11 @@ $result_categorias = $conexao->query($sql_categorias);
                     <?php foreach($filtros_ativos as $cat_id): ?>
                         <input type="hidden" name="categoria[]" value="<?php echo $cat_id; ?>">
                     <?php endforeach; ?>
-                    <input type="text" id="input-busca" name="busca" placeholder="Buscar evento ou parque..." value="<?php echo htmlspecialchars($termo_busca); ?>" autocomplete="off">
+                    <input type="text" id="input-busca" name="busca" placeholder="Buscar evento ou parque..." aria-label="Buscar evento ou parque" value="<?php echo htmlspecialchars($termo_busca); ?>" autocomplete="off">
                     <div id="sugestoes-lista" class="suggestions-dropdown"></div>
                 </form>
                 
-                <a href="<?php echo $url_base; ?>telas/mapa/index.php" class="search-icon-link">
+                <a href="<?php echo $url_base; ?>telas/mapa/index.php" class="search-icon-link" aria-label="Abrir mapa">
                     <i class="fas fa-search"></i>
                 </a>
             </div>

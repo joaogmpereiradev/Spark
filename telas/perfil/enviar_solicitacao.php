@@ -3,7 +3,7 @@ require_once __DIR__ . '/../../auth/verificacao.php';
 header('Content-Type: application/json');
 
 $idUsuarioLogado = $_SESSION['id_usuario'];
-require_once __DIR__ . '/../../csrf.php';
+require_once __DIR__ . '/../../includes/csrf.php';
 spark_csrf_exigir(true);
 
 $input = json_decode(file_get_contents('php://input'));
@@ -14,7 +14,7 @@ if ($idAmigoParaAdd <= 0 || $idAmigoParaAdd === (int) $idUsuarioLogado) {
     exit;
 }
 
-require_once __DIR__ . '/../../conexao.php';
+require_once __DIR__ . '/../../includes/conexao.php';
 
 try {
     // Se já existir solicitação/amizade entre os dois, reabre como pendente.
