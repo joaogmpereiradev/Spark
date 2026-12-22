@@ -1,212 +1,274 @@
-// ==========================================================
-// FUNÇÕES GLOBAIS (acessíveis pelo HTML via onclick)
-// ==========================================================
+(function () {
+    'use strict';
 
-// Função para abrir/fechar o menu de opções da avaliação
-function toggleReviewMenu(button, event) {
-    // 1. Fecha todos os outros menus abertos primeiro
-    const allDropdowns = document.querySelectorAll('.review-dropdown');
-    const thisDropdown = button.nextElementSibling;
-
-    allDropdowns.forEach(dropdown => {
-        if (dropdown !== thisDropdown) {
-            dropdown.classList.remove('show');
+    function csrfHeaders() {
+        if (typeof window.sparkCsrfToken !== 'function') {
+            return Promise.resolve({});
         }
-    });
-
-    // 2. Alterna o menu atual
-    thisDropdown.classList.toggle('show');
-
-    // 3. Impede que o clique feche o menu imediatamente
-    if (event) {
-        event.stopPropagation();
-    }
-}
-
-// Fecha o menu se clicar fora dele
-window.onclick = function(event) {
-    if (!event.target.matches('.menu-dots-btn') && !event.target.matches('.menu-dots-btn i')) {
-        const dropdowns = document.querySelectorAll('.review-dropdown');
-        dropdowns.forEach(openDropdown => {
-            if (openDropdown.classList.contains('show')) {
-                openDropdown.classList.remove('show');
-            }
+        return window.sparkCsrfToken().then(function (token) {
+            return token ? { 'X-CSRF-Token': token } : {};
         });
     }
-}
 
-// Ações das avaliações: exclusão via POST com CSRF e denúncia informativa
-function excluirAvaliacao(id) {
-    if (!confirm('Tem certeza que deseja excluir sua avaliação?')) {
-        return;
-    }
-
-    const dados = new FormData();
-    dados.append('id_avaliacao', id);
-
-    window.sparkCsrfToken().then(function (token) {
-        return fetch('excluir_avaliacao.php', {
-            method: 'POST',
-            body: dados,
-            headers: token ? { 'X-CSRF-Token': token } : {}
-        });
-    })
-        .then(response => response.json())
-        .then(function (data) {
-            if (data.success) {
-                window.location.reload();
-            } else {
-                alert(data.msg || 'Não foi possível excluir a avaliação.');
-            }
-        })
-        .catch(function (error) {
-            console.error('Erro ao excluir avaliação:', error);
-            alert('Erro de conexão ao excluir a avaliação.');
-        });
-}
-
-// Função para abrir o pop-up (modal) de avaliação
-function openEvaluationModal() {
-    const modal = document.getElementById('evaluation-modal');
-    if (modal) {
+    function abrirModalAvaliacao() {
+        var modal = document.getElementById('evaluation-modal');
+        if (!modal) return;
         modal.style.display = 'flex';
+        var closeButton = modal.querySelector('[data-close-evaluation-modal]');
+        if (closeButton) closeButton.focus();
     }
-}
 
-// Função para fechar o pop-up (modal) de avaliação
-function closeEvaluationModal() {
-    const modal = document.getElementById('evaluation-modal');
-    if (modal) {
-        modal.style.display = 'none';
+    function fecharModalAvaliacao() {
+        var modal = document.getElementById('evaluation-modal');
+        if (modal) modal.style.display = 'none';
     }
-}
 
-// Função que envia o comando para "iniciar" um evento
-function iniciarEvento(idEvento) {
-    const btn = document.getElementById('btnIniciarEvento');
-    if (!btn) return;
+    function iniciarEvento(idEvento, button) {
+        if (!button || button.disabled) return;
 
-    btn.textContent = 'Iniciando...';
-    btn.disabled = true;
+        button.textContent = 'Iniciando...';
+        button.disabled = true;
 
-    const formData = new FormData();
-    formData.append('idEvento', idEvento);
+        var formData = new FormData();
+        formData.append('idEvento', idEvento);
 
-    // Envia os dados para o script PHP em segundo plano
-    window.sparkCsrfToken().then(function (token) {
-        fetch('iniciar_evento.php', {
-            method: 'POST',
-            body: formData,
-            headers: token ? { 'X-CSRF-Token': token } : {}
-        })
-        .then(response => response.json())
-        .then(data => {
-            if (data.success) {
-                // Se o PHP responder com sucesso, recarrega a página para mostrar o novo botão "Finalizar Evento"
-                window.location.reload();
-            } else {
+        csrfHeaders()
+            .then(function (headers) {
+                return fetch('iniciar_evento.php', {
+                    method: 'POST',
+                    body: formData,
+                    headers: headers
+                });
+            })
+            .then(function (response) {
+                return response.json();
+            })
+            .then(function (data) {
+                if (data.success) {
+                    window.location.reload();
+                    return;
+                }
                 alert('Erro: ' + (data.message || 'Não foi possível iniciar o evento.'));
-                btn.textContent = 'Tente Novamente';
-                btn.disabled = false;
-            }
-        })
-        .catch(error => {
-            console.error('Erro de conexão:', error);
-            alert('Ocorreu um erro de conexão.');
-        });
-    });
-}
+                button.textContent = 'Tente Novamente';
+                button.disabled = false;
+            })
+            .catch(function () {
+                alert('Ocorreu um erro de conexão.');
+                button.textContent = 'Tente Novamente';
+                button.disabled = false;
+            });
+    }
 
-
-// ==========================================================
-// LÓGICAS QUE RODAM APÓS O CARREGAMENTO DA PÁGINA
-// ==========================================================
-document.addEventListener('DOMContentLoaded', function() {
-
-    // --- Lógica do Contador Regressivo ---
-    const btnIniciar = document.getElementById('btnIniciarEvento');
-    if (btnIniciar && btnIniciar.hasAttribute('data-starttime-ms')) {
-        
-        const eventoStartTime = parseInt(btnIniciar.dataset.starttimeMs, 10);
-
-        if (isNaN(eventoStartTime)) {
-            btnIniciar.textContent = "Data inválida";
+    function excluirAvaliacao(id) {
+        if (!window.confirm('Tem certeza que deseja excluir sua avaliação?')) {
             return;
         }
 
-        const timerInterval = setInterval(function() {
-            const agora = new Date().getTime();
-            const distancia = eventoStartTime - agora;
+        var dados = new FormData();
+        dados.append('id_avaliacao', id);
 
-            if (distancia <= 0) {
-                clearInterval(timerInterval);
-                // O tempo acabou, recarrega a página para o PHP mostrar o botão "Iniciar Evento"
-                window.location.reload();
-            } else {
-                const dias = Math.floor(distancia / (1000 * 60 * 60 * 24));
-                const horas = Math.floor((distancia % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-                const minutos = Math.floor((distancia % (1000 * 60 * 60)) / (1000 * 60));
-                const segundos = Math.floor((distancia % (1000 * 60)) / 1000);
-                
-                let timerText = "Começa em: ";
-                if (dias > 0) timerText += dias + "d ";
-                timerText += horas.toString().padStart(2, '0') + ":" + 
-                             minutos.toString().padStart(2, '0') + ":" + 
-                             segundos.toString().padStart(2, '0');
-                btnIniciar.textContent = timerText;
-            }
-        }, 1000);
+        csrfHeaders()
+            .then(function (headers) {
+                return fetch('excluir_avaliacao.php', {
+                    method: 'POST',
+                    body: dados,
+                    headers: headers
+                });
+            })
+            .then(function (response) {
+                return response.json();
+            })
+            .then(function (data) {
+                if (data.success) {
+                    window.location.reload();
+                } else {
+                    alert(data.msg || 'Não foi possível excluir a avaliação.');
+                }
+            })
+            .catch(function () {
+                alert('Erro de conexão ao excluir a avaliação.');
+            });
     }
 
-    // --- Lógica da Pré-visualização da Imagem no Modal ---
-    const fileInput = document.getElementById('imagemAvaliacao');
-    const previewContainer = document.getElementById('image-preview-container');
-    
-    if (fileInput && previewContainer) {
-        fileInput.addEventListener('change', function() {
-            const file = this.files[0];
-            if (file) {
-                const reader = new FileReader();
-                reader.onload = function(e) {
-                    previewContainer.innerHTML = '';
-                    const img = document.createElement('img');
-                    img.src = e.target.result;
-                    img.classList.add('image-preview');
-                    const removeBtn = document.createElement('button');
-                    removeBtn.type = "button";
-                    removeBtn.textContent = 'Remover Foto';
-                    removeBtn.classList.add('remove-image-btn');
-                    removeBtn.onclick = function() {
-                        fileInput.value = '';
-                        previewContainer.innerHTML = '';
-                    };
-                    previewContainer.appendChild(img);
-                    previewContainer.appendChild(removeBtn);
-                }
-                reader.readAsDataURL(file);
-            } else {
-                previewContainer.innerHTML = '';
+    function alternarMenuAvaliacao(button) {
+        var dropdown = button.nextElementSibling;
+        if (!dropdown) return;
+
+        document.querySelectorAll('.review-dropdown.show').forEach(function (openDropdown) {
+            if (openDropdown !== dropdown) {
+                openDropdown.classList.remove('show');
             }
+        });
+
+        dropdown.classList.toggle('show');
+    }
+
+    function fecharMenusAbertos() {
+        document.querySelectorAll('.review-dropdown.show').forEach(function (dropdown) {
+            dropdown.classList.remove('show');
         });
     }
 
-    // --- Lógica para Rolar até um Comentário Destacado ---
-    const params = new URLSearchParams(window.location.search);
-    const highlightId = params.get('highlight');
+    function iniciarContador(button) {
+        var eventoStartTime = parseInt(button.dataset.starttimeMs, 10);
 
-    if (highlightId) {
-        const commentElement = document.getElementById('avaliacao-' + highlightId);
-        if (commentElement) {
-            // Rola a tela até o comentário de forma suave
-            commentElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
-
-            // Adiciona uma classe de destaque temporária
-            commentElement.classList.add('highlight');
-
-            // Remove a classe de destaque após alguns segundos
-            setTimeout(() => {
-                commentElement.classList.remove('highlight');
-            }, 2500); // 2.5 segundos
+        if (Number.isNaN(eventoStartTime)) {
+            button.textContent = 'Data inválida';
+            return;
         }
+
+        var timerInterval = setInterval(function () {
+            var distancia = eventoStartTime - Date.now();
+
+            if (distancia <= 0) {
+                clearInterval(timerInterval);
+                window.location.reload();
+                return;
+            }
+
+            var dias = Math.floor(distancia / (1000 * 60 * 60 * 24));
+            var horas = Math.floor((distancia % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            var minutos = Math.floor((distancia % (1000 * 60 * 60)) / (1000 * 60));
+            var segundos = Math.floor((distancia % (1000 * 60)) / 1000);
+
+            var timerText = 'Começa em: ';
+            if (dias > 0) timerText += dias + 'd ';
+            timerText += String(horas).padStart(2, '0') + ':' +
+                String(minutos).padStart(2, '0') + ':' +
+                String(segundos).padStart(2, '0');
+            button.textContent = timerText;
+        }, 1000);
     }
-});
+
+    function iniciarPreviewImagem() {
+        var fileInput = document.getElementById('imagemAvaliacao');
+        var previewContainer = document.getElementById('image-preview-container');
+        if (!fileInput || !previewContainer) return;
+
+        fileInput.addEventListener('change', function () {
+            var file = fileInput.files[0];
+            previewContainer.replaceChildren();
+
+            if (!file) return;
+
+            var reader = new FileReader();
+            reader.onload = function (event) {
+                previewContainer.replaceChildren();
+
+                var img = document.createElement('img');
+                img.src = event.target.result;
+                img.classList.add('image-preview');
+                img.alt = 'Pré-visualização da foto';
+
+                var removeBtn = document.createElement('button');
+                removeBtn.type = 'button';
+                removeBtn.textContent = 'Remover Foto';
+                removeBtn.classList.add('remove-image-btn');
+                removeBtn.addEventListener('click', function () {
+                    fileInput.value = '';
+                    previewContainer.replaceChildren();
+                });
+
+                previewContainer.appendChild(img);
+                previewContainer.appendChild(removeBtn);
+            };
+            reader.readAsDataURL(file);
+        });
+    }
+
+    function destacarComentario() {
+        var params = new URLSearchParams(window.location.search);
+        var highlightId = params.get('highlight');
+        if (!highlightId) return;
+
+        var commentElement = document.getElementById('avaliacao-' + highlightId);
+        if (!commentElement) return;
+
+        commentElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        commentElement.classList.add('highlight');
+        setTimeout(function () {
+            commentElement.classList.remove('highlight');
+        }, 2500);
+    }
+
+    document.addEventListener('error', function (event) {
+        var img = event.target;
+        if (!img || !img.matches || !img.matches('img[data-fallback-src]')) return;
+        var fallback = img.getAttribute('data-fallback-src');
+        if (fallback && img.dataset.fallbackApplied !== '1') {
+            img.dataset.fallbackApplied = '1';
+            img.src = fallback;
+        }
+    }, true);
+
+    document.addEventListener('click', function (event) {
+        var backButton = event.target.closest('[data-action="back"]');
+        if (backButton) {
+            if (window.history.length > 1) {
+                window.history.back();
+            } else {
+                window.location.href = document.querySelector('.bottombar a')?.getAttribute('href') || '/';
+            }
+            return;
+        }
+
+        var openModal = event.target.closest('[data-open-evaluation-modal]');
+        if (openModal) {
+            abrirModalAvaliacao();
+            return;
+        }
+
+        var closeModal = event.target.closest('[data-close-evaluation-modal]');
+        if (closeModal) {
+            fecharModalAvaliacao();
+            return;
+        }
+
+        if (event.target.matches('.modal-overlay')) {
+            fecharModalAvaliacao();
+            return;
+        }
+
+        var menuButton = event.target.closest('.menu-dots-btn');
+        if (menuButton) {
+            alternarMenuAvaliacao(menuButton);
+            event.stopPropagation();
+            return;
+        }
+
+        var deleteButton = event.target.closest('[data-delete-review]');
+        if (deleteButton) {
+            event.preventDefault();
+            fecharMenusAbertos();
+            excluirAvaliacao(deleteButton.dataset.deleteReview);
+            return;
+        }
+
+        var startButton = event.target.closest('[data-start-event-id]');
+        if (startButton) {
+            iniciarEvento(startButton.dataset.startEventId, startButton);
+            return;
+        }
+
+        if (!event.target.closest('.review-menu-container')) {
+            fecharMenusAbertos();
+        }
+    });
+
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') {
+            fecharModalAvaliacao();
+            fecharMenusAbertos();
+        }
+    });
+
+    document.addEventListener('DOMContentLoaded', function () {
+        var btnIniciar = document.getElementById('btnIniciarEvento');
+        if (btnIniciar && btnIniciar.hasAttribute('data-starttime-ms')) {
+            iniciarContador(btnIniciar);
+        }
+
+        iniciarPreviewImagem();
+        destacarComentario();
+    });
+})();

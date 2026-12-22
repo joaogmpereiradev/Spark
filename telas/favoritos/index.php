@@ -22,14 +22,13 @@ $conexao->close();
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <link rel="stylesheet" href="../../assets/css/tokens.css">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Favoritos - Spark</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="../../assets/css/style.css">
 </head>
-<body>
+<body class="page-favoritos">
     <div class="main-content">
         <header class="favorites-header">
             <h1>Meus Favoritos</h1>
@@ -110,11 +109,11 @@ $conexao->close();
         </div>
 
         <nav class="bottombar">
-            <button class="nav-btn" aria-label="Perfil e amigos" onclick="window.location.href='<?php echo htmlspecialchars($url_base, ENT_QUOTES, 'UTF-8'); ?>telas/perfil/perfil.php'"><i class="fa-solid fa-users"></i></button>
-            <button class="nav-btn" aria-label="Atividades" onclick="window.location.href='<?php echo htmlspecialchars($url_base, ENT_QUOTES, 'UTF-8'); ?>telas/atividades/atividades.php'"><i class="fa-solid fa-person-walking"></i></button>
-            <button class="nav-btn" aria-label="Início" onclick="window.location.href='<?php echo htmlspecialchars($url_base, ENT_QUOTES, 'UTF-8'); ?>telas/principal/telaprincipal.php'"><i class="fa-solid fa-house"></i></button>
-            <button class="nav-btn active" aria-label="Favoritos" aria-current="page"><i class="fa-solid fa-star"></i></button>
-            <button class="nav-btn" aria-label="Minha conta" onclick="window.location.href='<?php echo htmlspecialchars($url_base, ENT_QUOTES, 'UTF-8'); ?>telas/usuario/teladeusuario.php'"><i class="fa-solid fa-user"></i></button>
+            <a class="nav-btn" href="<?php echo htmlspecialchars($url_base, ENT_QUOTES, 'UTF-8'); ?>telas/perfil/perfil.php" aria-label="Perfil e amigos"><i class="fa-solid fa-users"></i></a>
+            <a class="nav-btn" href="<?php echo htmlspecialchars($url_base, ENT_QUOTES, 'UTF-8'); ?>telas/atividades/atividades.php" aria-label="Atividades"><i class="fa-solid fa-person-walking"></i></a>
+            <a class="nav-btn" href="<?php echo htmlspecialchars($url_base, ENT_QUOTES, 'UTF-8'); ?>telas/principal/telaprincipal.php" aria-label="Início"><i class="fa-solid fa-house"></i></a>
+            <a class="nav-btn active" href="index.php" aria-label="Favoritos" aria-current="page"><i class="fa-solid fa-star"></i></a>
+            <a class="nav-btn" href="<?php echo htmlspecialchars($url_base, ENT_QUOTES, 'UTF-8'); ?>telas/usuario/teladeusuario.php" aria-label="Minha conta"><i class="fa-solid fa-user"></i></a>
         </nav>
     </div>
 

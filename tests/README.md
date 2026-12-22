@@ -5,7 +5,7 @@ O repositório tem cinco camadas de verificação:
 | Comando | Arquivo | Precisa de servidor/banco? | O que cobre |
 | --- | --- | --- | --- |
 | `npm run check` | `scripts/check.mjs` | Não (só PHP/Node) | Lint PHP (`php -l`), sintaxe JS/MJS, links relativos do Markdown e guarda de chave `AIza...` do Maps |
-| `npm run check:a11y` | `scripts/check-a11y.mjs` | Não | Acessibilidade estática: `lang`, `title`, `alt`, labels/`aria-*`, botões de ícone, tokens CSS e foco visível |
+| `npm run check:a11y` | `scripts/check-a11y.mjs` | Não | Acessibilidade estática: `lang`, `title`, `alt`, labels/`aria-*`, botões de ícone, folha única `assets/css/style.css` e foco visível |
 | `npm run test:unit` | `tests/unit/run-unit.mjs` | Não | Testes unitários PHP de `includes/csrf.php`, `upload.php`, `email.php` e `http.php` (17 verificações) |
 | `npm run test:perf` | `tests/perf-smoke.mjs` | Sim | Fumaça de performance nos endpoints de leitura: latência (média/p50/p95/máx), throughput e erros |
 | `npm test` | `tests/run-tests.mjs` | Sim | Suíte funcional HTTP completa: 220 verificações com cookies, CSRF, banco, uploads e e-mails |
@@ -96,6 +96,6 @@ A suíte funcional pode deixar arquivos/registros temporários. Para restaurar o
 
 ## Notas de implementação
 
-- `tests/unit/` usa um runner PHP standalone (`run.php` + `bootstrap.php`) porque o ambiente de desenvolvimento não tem Composer/PHPUnit; o CI executa o mesmo runner via `npm run test:unit`.
+- `tests/unit/` usa um runner PHP standalone (`run.php` + `bootstrap.php`) sem dependências externas (Composer/PHPUnit); o CI executa o mesmo runner via `npm run test:unit`.
 - O teste de performance é sequencial (adequado ao servidor embutido de thread única) e usa `redirect: 'manual'`, validando status, JSON/HTML e ausência de erros PHP.
-- O workflow `.github/workflows/ci.yml` roda checks, acessibilidade, unitários, performance e funcionais em MariaDB, importando o seed oficial e a fixture de testes. O `.github/workflows/deploy.yml` é separado e opcional (ver `docs/DEPLOY.md`).
+- O workflow `.github/workflows/ci.yml` roda checks, acessibilidade, unitários, performance e funcionais em MariaDB, importando o seed oficial e a fixture de testes. O `.github/workflows/deploy.yml` é separado e executado em tags/execução manual (ver `docs/DEPLOY.md`).

@@ -1,11 +1,566 @@
-/* /css/global.css */
+/*
+ * Spark — folha de estilo única do projeto.
+ *
+ * Este é o único CSS local carregado pelas páginas. Cada seção de tela é
+ * escopada por uma classe page-* aplicada no <body>, evitando que estilos de
+ * uma tela vazem para outra. Para alterar qualquer tela do projeto, edite a
+ * seção correspondente neste arquivo.
+ *
+ * Convenção:
+ * - Estilos globais (tokens, foco, acessibilidade e base do app) ficam no topo.
+ * - Estilos de tela ficam em :where(body.page-*) para preservar a especificidade
+ *   original dos seletores e limitar a aplicação à página certa.
+ * - As classes page-* usadas no <body> estão documentadas em cada seção.
+ */
+
+/* Fontes (Google Fonts) */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap');
+
+/* ==========================================================================
+   1. Tokens globais e acessibilidade
+   ========================================================================== */
+
+/*
+ * Tokens globais de design e acessibilidade.
+ *
+ * Use estas variáveis em novas telas e componentes para manter tipografia,
+ * cores, foco visível e preferências de movimento consistentes.
+ */
+
+:root {
+    /* Paleta principal */
+    --spark-verde: #178724;
+    --spark-verde-vivo: #3A8517;
+    --spark-verde-claro: #DCF8DC;
+    --spark-verde-selecao: #467833;
+    --spark-verde-escuro: #448019;
+    --spark-verde-suave: #F3F6EE;
+    --spark-fundo-neutro: #F3F4F6;
+    --spark-perigo: #B42318;
+    --spark-perigo-claro: #FEE2E2;
+    --spark-aviso: #8A5A00;
+
+    /* Superfícies e texto */
+    --spark-texto: #212529;
+    --spark-texto-mutado: #5C6670;
+    --spark-fundo: #F8F9FA;
+    --spark-superficie: #FFFFFF;
+    --spark-borda: #D1D5DB;
+    --spark-borda-suave: #DFE5D8;
+    --spark-divisor: #E9ECEF;
+
+    /* Tipografia e formas */
+    --spark-fonte: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --spark-raio: 12px;
+    --spark-raio-pequeno: 8px;
+    --spark-sombra: 0 10px 25px rgba(0, 0, 0, 0.12);
+
+    /* Foco acessível (alto contraste em superfícies claras e escuras) */
+    --spark-foco: #0B57D0;
+    --spark-foco-largura: 3px;
+}
+
+/* Foco visível consistente para navegação por teclado. */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: var(--spark-foco-largura) solid var(--spark-foco) !important;
+    outline-offset: 2px !important;
+}
+
+/* Indicadores de foco em botões/ícones sobre fundos verdes. */
+.appbar :where(a, button):focus-visible,
+.bottombar :where(a, button):focus-visible {
+    outline-color: #0B3D91;
+    box-shadow: 0 0 0 2px #FFFFFF;
+}
+
+/* Conteúdo apenas para leitores de tela. */
+.sr-only {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+}
+
+/* Respeita usuários que preferem menos animação. */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+/* ==========================================================================
+   Evento (telas/evento/tela-evento.php)
+   Escopo: body.page-evento
+   ========================================================================== */
+
+/* =========================================
+   RESET E BASE
+========================================= */
+:where(body.page-evento), :where(body.page-evento) * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Inter', sans-serif;
+}
+
+body:where(.page-evento) {
+    background-color: #ffffff;
+    color: #333;
+    padding-bottom: 80px; /* Espaço para a bottombar */
+    position: relative;
+    min-height: 100vh;
+}
+
+/* --- O BLOCO VERDE (Fundo Superior) --- */
+body:where(.page-evento)::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 200px; /* Altura do verde atrás da imagem */
+    background-color: #17872B; /* Verde do design */
+    z-index: 0; /* Fica acima do body, mas abaixo do conteúdo */
+}
+
+/* =========================================
+   HEADER (TOPBAR)
+========================================= */
+:where(body.page-evento) .topbar {
+    background-color: transparent; /* Transparente para mostrar o verde do fundo */
+    color: white;
+    position: relative;
+    width: 100%;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2; /* Fica acima de tudo */
+}
+
+:where(body.page-evento) .topbar .back-button {
+    position: absolute;
+    left: 15px;
+    background: none;
+    border: none;
+    color: white;
+    font-size: 24px;
+    cursor: pointer;
+}
+
+:where(body.page-evento) .topbar h1 {
+    font-size: 20px;
+    font-weight: 700;
+    margin: 0;
+}
+
+/* =========================================
+   MAIN CONTAINER
+========================================= */
+:where(body.page-evento) main {
+    padding: 0 16px;
+    max-width: 600px;
+    margin: 0 auto;
+    position: relative; 
+    z-index: 1; /* Garante que o conteúdo fique sobre o fundo verde */
+}
+
+/* =========================================
+   IMAGEM DO EVENTO
+========================================= */
+:where(body.page-evento) .event-image-header {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+    border-radius: 24px;
+    margin-top: 10px;
+    margin-bottom: 20px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.15); 
+    background-color: #fff;
+}
+
+/* =========================================
+   TÍTULO E CONTEÚDO
+========================================= */
+:where(body.page-evento) .event-title {
+    font-size: 24px;
+    font-weight: 800;
+    margin-bottom: 4px;
+    line-height: 1.2;
+}
+
+:where(body.page-evento) .event-park {
+    font-size: 16px;
+    color: #666;
+    margin-bottom: 20px;
+}
+
+/* --- Detalhes (Ícones Verdes) --- */
+:where(body.page-evento) .event-details {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+:where(body.page-evento) .event-details li {
+    display: flex;
+    align-items: center;
+    font-size: 15px;
+    color: #000;
+    font-weight: 500;
+}
+
+:where(body.page-evento) .event-details li i {
+    color: #17872B;
+    font-size: 36px;
+    width: 45px;
+    display: flex;
+    justify-content: flex-start;
+    flex-shrink: 0;
+}
+
+/* Exibe os rótulos "Data:", "Horário:" */
+:where(body.page-evento) .event-details li strong {
+    display: inline-block; /* Faz o texto aparecer */
+    margin-right: 5px;     /* Adiciona um espaço entre o rótulo e o valor */
+    color: #333;           /* Cor do texto */
+    font-weight: 600;      /* Deixa em negrito */
+}
+
+/* --- Descrição --- */
+/* Linha Separadora */
+:where(body.page-evento) .event-info ~ .event-description h2 {
+    border-top: 1px solid #eee;
+    padding-top: 25px;
+    margin-top: 20px;
+}
+
+:where(body.page-evento) .event-description h2 {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+:where(body.page-evento) .event-description p {
+    font-size: 15px;
+    line-height: 1.6;
+    color: #555;
+    margin-bottom: 20px;
+}
+
+/* =========================================
+   BOTÃO DE AÇÃO (CTA)
+========================================= */
+:where(body.page-evento) .button-container {
+    margin-top: 10px;
+    margin-bottom: 30px;
+}
+
+:where(body.page-evento) .cta-button {
+    width: 100%;
+    height: 50px;
+    background-color: #17872B;
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+    transition: background 0.3s;
+    box-shadow: 0 4px 10px rgba(26, 156, 50, 0.25);
+}
+
+:where(body.page-evento) .cta-button:hover {
+    background-color: #147a27;
+}
+
+:where(body.page-evento) .cta-button.disabled {
+    background-color: #556B55;
+    cursor: default;
+    box-shadow: none;
+}
+
+/* Estilo para botão de Sair/Cancelar se houver */
+:where(body.page-evento) .btn-sair {
+    width: 100%;
+    padding: 15px;
+    background: transparent;
+    border: 2px solid #DF2E1C;
+    color: #DF2E1C;
+    border-radius: 12px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+/* =========================================
+   PARTICIPANTES
+========================================= */
+:where(body.page-evento) .participants-section h2 {
+    font-size: 18px; font-weight: 700; margin-bottom: 15px;
+}
+:where(body.page-evento) .participants-list { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 10px; }
+:where(body.page-evento) .participant-avatar { width: 50px; height: 50px; border-radius: 50%; object-fit: cover; border: 2px solid white; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+
+/* =========================================
+   AVALIAÇÕES (REVIEW CARDS)
+========================================= */
+:where(body.page-evento) .reviews-section h2 {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 15px;
+}
+
+:where(body.page-evento) .review-card {
+    background-color: #f9f9f9;
+    border-radius: 12px;
+    padding: 15px;
+    margin-bottom: 15px;
+    display: flex;
+    gap: 15px;
+    align-items: flex-start;
+}
+
+:where(body.page-evento) .review-card .avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    object-fit: cover;
+}
+
+:where(body.page-evento) .review-content {
+    flex: 1;
+    width: 100%;
+}
+
+/* --- Cabeçalho da Avaliação (Nome + Menu) --- */
+:where(body.page-evento) .review-header {
+    display: flex;
+    justify-content: space-between; /* Separa nome e menu */
+    align-items: flex-start;
+    width: 100%;
+    margin-bottom: 5px;
+}
+
+:where(body.page-evento) .review-header h3 {
+    font-size: 14px;
+    font-weight: 700;
+    margin: 0;
+    padding-right: 10px;
+}
+
+:where(body.page-evento) .review-header span {
+    display: none; /* Esconde o username se houver */
+}
+
+/* --- Menu Três Pontinhos --- */
+:where(body.page-evento) .review-menu-container {
+    position: relative;
+    flex-shrink: 0;
+}
+
+:where(body.page-evento) .menu-dots-btn {
+    background: none;
+    border: none;
+    color: #717171;
+    font-size: 18px;
+    cursor: pointer;
+    padding: 0 5px;
+    margin-top: -2px;
+}
+
+:where(body.page-evento) .menu-dots-btn:hover {
+    color: #333;
+}
+
+:where(body.page-evento) .review-dropdown {
+    display: none;
+    position: absolute;
+    right: 0;
+    top: 25px;
+    background-color: white;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+    border-radius: 8px;
+    width: 140px;
+    z-index: 10;
+    overflow: hidden;
+    border: 1px solid #eee;
+}
+
+:where(body.page-evento) .review-dropdown.show {
+    display: block;
+}
+
+:where(body.page-evento) .review-dropdown a {
+    display: block;
+    padding: 12px 15px;
+    text-decoration: none;
+    color: #333;
+    font-size: 13px;
+    text-align: left;
+}
+
+:where(body.page-evento) .review-dropdown a:hover { background-color: #f5f5f5; }
+:where(body.page-evento) .review-dropdown a i { margin-right: 8px; width: 16px; text-align: center; }
+:where(body.page-evento) .review-dropdown a.text-danger { color: #DF2E1C; }
+:where(body.page-evento) .review-dropdown a.text-warning { color: #f39c12; }
+
+/* --- Conteúdo da Review --- */
+:where(body.page-evento) .stars {
+    color: #f1c40f;
+    font-size: 12px;
+    margin-bottom: 8px;
+    display: block;
+}
+
+:where(body.page-evento) .review-content p {
+    font-size: 13px;
+    color: #555;
+    line-height: 1.4;
+}
+
+/* Imagem dentro da avaliação (Limitada) */
+:where(body.page-evento) .review-card img:not(.avatar) {
+    max-width: 100%;
+    height: auto;
+    border-radius: 8px;
+    margin-top: 10px;
+    display: block;
+}
+
+/* =========================================
+   MODAL DE AVALIAÇÃO
+========================================= */
+:where(body.page-evento) .modal-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.5);
+    z-index: 2000;
+    align-items: center;
+    justify-content: center;
+}
+
+:where(body.page-evento) .modal-content {
+    background: white;
+    padding: 25px;
+    border-radius: 16px;
+    width: 90%;
+    max-width: 400px;
+    position: relative;
+    text-align: center;
+}
+
+:where(body.page-evento) .close-modal {
+    position: absolute;
+    top: 10px;
+    right: 15px;
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+}
+
+/* Estrelas do Modal */
+:where(body.page-evento) .star-rating {
+    display: flex;
+    flex-direction: row-reverse;
+    justify-content: center;
+    gap: 5px;
+    margin: 15px 0;
+}
+:where(body.page-evento) .star-rating input { display: none; }
+:where(body.page-evento) .star-rating label { cursor: pointer; font-size: 25px; color: #ccc; }
+:where(body.page-evento) .star-rating label:before { content: '\f005'; font-family: "Font Awesome 6 Free"; font-weight: 900; }
+:where(body.page-evento) .star-rating input:checked ~ label,
+:where(body.page-evento) .star-rating input:checked ~ label ~ label { color: #f1c40f; }
+
+:where(body.page-evento) textarea {
+    width: 100%;
+    height: 80px;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    resize: none;
+}
+
+:where(body.page-evento) .file-upload-label {
+    display: block;
+    margin: 10px 0;
+    color: #17872B;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+/* --- Pré-visualização da Foto no Modal --- */
+:where(body.page-evento) #image-preview-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: 10px;
+    margin-bottom: 15px;
+    gap: 10px;
+}
+
+:where(body.page-evento) .image-preview {
+    max-width: 150px;
+    max-height: 150px;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 1px solid #ddd;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+
+:where(body.page-evento) .remove-image-btn {
+    background-color: #DF2E1C;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 16px;
+    font-size: 13px;
+    cursor: pointer;
+    width: fit-content;
+}
+
+/* =========================================
+   AJUSTES GERAIS
+========================================= */
+:where(body.page-evento) section {
+    margin-bottom: 25px;
+}
+
+:where(body.page-evento) .review-card { scroll-margin-top: 80px; }
+
+/* ==========================================================================
+   Base do aplicativo — páginas com a classe spark-app no <body>
+   Escopo: body.spark-app
+   ========================================================================== */
 
 /* 1. Importação da Fonte */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
 
 /* 2. Paleta de Cores e Variáveis Globais (Baseado na Imagem) */
-:root {
-    /* Aliases aos tokens globais (assets/css/tokens.css) */
+.spark-app {
+    /* Aliases aos tokens globais */
     --cor-primaria: var(--spark-verde);
     --cor-perigo: var(--spark-perigo);
     --cor-detalhes: var(--spark-verde-vivo);
@@ -23,30 +578,31 @@
 }
 
 /* 3. Estilos Gerais e Reset */
-* { 
+:where(body.spark-app), :where(body.spark-app) * { 
     box-sizing: border-box; 
     margin: 0;
     padding: 0;
 }
 
-html, body {
+html:where(:has(> body.spark-app)),
+body:where(.spark-app) {
     font-family: 'Inter', sans-serif;
     color: var(--texto-escuro);
     background-color: var(--fundo-claro);
 }
 
-a {
+:where(body.spark-app) a {
     text-decoration: none;
     color: inherit;
 }
 
 /* 4. Layout Principal */
-body { 
+body:where(.spark-app) { 
     display: flex; 
     flex-direction: column; 
     min-height: 100vh; 
 }
-.app-content { 
+:where(body.spark-app) .app-content { 
     flex: 1; 
     padding: 0 0 88px;
     max-width: 480px; 
@@ -55,7 +611,7 @@ body {
 }
 
 /* --- ESTILOS DE NAVEGAÇÃO --- */
-.bottombar {
+:where(body.spark-app) .bottombar {
   background: #ffffff;
   display: flex;
   justify-content: space-around;
@@ -67,7 +623,7 @@ body {
   border-top: 1px solid #ddd;
   z-index: 1000;
 }
-.bottombar .nav-btn {
+:where(body.spark-app) .bottombar .nav-btn {
   background: transparent;
   border: none;
   color: #333;
@@ -81,28 +637,28 @@ body {
   padding: 5px;
   flex: 1;
 }
-.bottombar .nav-btn i {
+:where(body.spark-app) .bottombar .nav-btn i {
   font-size: 22px;
   margin-bottom: 2px;
   height: 24px;
   display: flex;
   align-items: center;
 }
-.bottombar .nav-btn span {
+:where(body.spark-app) .bottombar .nav-btn span {
   font-size: 12px;
 }
-.bottombar .nav-btn.active {
+:where(body.spark-app) .bottombar .nav-btn.active {
   color: #ffffff; /* Cor do texto e do ícone quando ativo */
   font-weight: bold;
   position: relative;
 }
 
-.bottombar .nav-btn.active span {
-  color: #364b36; /* Cor do texto específica, se desejar */
+:where(body.spark-app) .bottombar .nav-btn.active span {
+  color: #ffffff; /* Cor do texto específica, se desejar */
 }
 
 /* O EFEITO PRINCIPAL: um pseudo-elemento para o "pílula" de fundo */
-.bottombar .nav-btn.active::before {
+:where(body.spark-app) .bottombar .nav-btn.active::before {
   content: '';
   position: absolute;
   top: 50%;
@@ -116,7 +672,7 @@ body {
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 
-.sidebar {
+:where(body.spark-app) .sidebar {
   display: none;
 }
 
@@ -125,7 +681,7 @@ body {
 
 
 /* Cabeçalho (Appbar) */
-.appbar {
+:where(body.spark-app) .appbar {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -135,14 +691,14 @@ body {
     width: 100%;
 }
 
-.appbar h1 {
+:where(body.spark-app) .appbar h1 {
     font-size: 1.25rem;
     font-weight: 500;
     text-align: center;
     flex-grow: 1; /* Faz o título ocupar o espaço restante */
 }
 
-.icon-btn {
+:where(body.spark-app) .icon-btn {
     background: none;
     border: none;
     color: white;
@@ -151,7 +707,7 @@ body {
 }
 
 /* Conteúdo Principal */
-.app-content {
+:where(body.spark-app) .app-content {
     background-color: white;
     flex-grow: 1;
     padding: 24px;
@@ -161,7 +717,7 @@ body {
     flex-direction: column;
 }
 
-form {
+:where(body.spark-app) form {
     width: 100%;
     display: flex;
     flex-direction: column;
@@ -169,18 +725,18 @@ form {
 }
 
 /* Grupo de Campos do Formulário */
-.form-field-group {
+:where(body.spark-app) .form-field-group {
     margin-bottom: 24px;
 }
 
-.form-field-group label {
+:where(body.spark-app) .form-field-group label {
     display: block;
     margin-bottom: 8px;
     color: var(--texto-mutado);
     font-size: 0.9rem;
 }
 
-.form-field-group input {
+:where(body.spark-app) .form-field-group input {
     width: 100%;
     border: none;
     border-bottom: 1px solid var(--cor-do-form);
@@ -189,13 +745,13 @@ form {
     transition: border-color 0.3s;
 }
 
-.form-field-group input:focus {
+:where(body.spark-app) .form-field-group input:focus {
     outline: none;
     border-bottom-color: var(--cor-primaria);
 }
 
 /* Botão Principal */
-.btn-primary-large {
+:where(body.spark-app) .btn-primary-large {
     background-color: var(--cor-primaria);
     color: white;
     border: none;
@@ -209,12 +765,12 @@ form {
     transition: background-color 0.3s;
 }
 
-.btn-primary-large:hover {
+:where(body.spark-app) .btn-primary-large:hover {
     background-color: var(--texto-escuro);
 }
 
 /* Mensagens de Feedback */
-.message {
+:where(body.spark-app) .message {
     padding: 15px;
     margin-bottom: 20px;
     border-radius: 10px;
@@ -222,7 +778,4568 @@ form {
     text-align: center;
 }
 
-.message.error {
+:where(body.spark-app) .message.error {
     background-color: #FEE2E2;
     color: var(--cor-perigo);
+}
+
+/* ==========================================================================
+   Página 404 (404.html)
+   Escopo: body.page-404
+   ========================================================================== */
+
+body:where(.page-404) { 
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            text-align: center; 
+            padding: 20px; 
+            background-color: #448019;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+        :where(body.page-404) .container {
+            max-width: 600px;
+            width: 100%; 
+            margin: auto;
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        :where(body.page-404) h1 { 
+            font-size: 72px; 
+            color: #4a4a4a; 
+            margin: 0;
+        }
+        :where(body.page-404) h2 {
+            font-size: 24px;
+            color: #333;
+        }
+        :where(body.page-404) p { 
+            font-size: 16px; 
+            color: #666; 
+            line-height: 1.6; 
+        }
+        :where(body.page-404) a.botao {
+            display: inline-block;
+            margin-top: 25px;
+            padding: 12px 25px;
+            font-size: 16px; 
+            background-color: #007BFF;
+            color: #fff;
+            text-decoration: none;
+            border-radius: 5px;
+            transition: background-color 0.3s ease;
+        }
+        :where(body.page-404) a.botao:hover {
+            background-color: #06b300;
+        }
+
+        @media (max-width: 600px) {
+
+            :where(body.page-404) h1 {
+                font-size: 56px; 
+            }
+            :where(body.page-404) h2 {
+                font-size: 20px; 
+            }
+            :where(body.page-404) .container {
+                padding: 20px; 
+            }
+        
+}
+
+/* ==========================================================================
+   Login (auth/login/login.php)
+   Escopo: body.page-login
+   ========================================================================== */
+
+:where(body.page-login), :where(body.page-login) * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Poppins', sans-serif;
+}
+
+body:where(.page-login) {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    background-color: #7CBD64;
+}
+
+:where(body.page-login) .btn-default {
+    background-color: #448019;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 500;
+    color: #ffffff;
+    text-decoration: none;
+    cursor: pointer;
+    gap: 8px;
+    height: fit-content;
+    box-shadow: 0px 10px 15px -3px rgba(0, 0, 0, 0.1);
+    transition: background-color 0.3s ease;
+}
+
+:where(body.page-login) .btn-default:hover {
+    background-color: #448019;
+}
+
+:where(body.page-login) #form_container {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    height: 100%;
+    background-color:  #f6f8ff;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0px 10px 15px -3px rgba(0, 0, 0, 0.1);    
+}
+
+:where(body.page-login) #form_header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+:where(body.page-login) #form_title {
+    font-weight: 500;
+    color: #272727;
+    position: relative;
+}
+
+:where(body.page-login) #form_title::after {
+    content: '';
+    position: absolute;
+    width: 100px;
+    height: 3px;
+    border-radius: 30px;
+    background-color: #448019;
+    left: 0;
+    bottom: 0;
+}
+
+:where(body.page-login) #form {
+    display: flex;
+    justify-content: space-between;
+    flex-direction: column;
+    gap: 32px;
+    height: 100%;
+}
+
+:where(body.page-login) #input_container {
+    display: grid;
+    gap: 24px;
+    
+}
+
+:where(body.page-login) .form-label {
+    font-size: 12px;
+    color: #404044;
+    font-weight: 500;
+
+}
+
+:where(body.page-login) .input-field {
+    display: flex;
+    align-items: center;
+    background-color: #fff;
+    border-radius: 8px;
+    box-shadow: 0px 10px 15px -3px rgba(0, 0, 0, 0.1);
+}
+
+:where(body.page-login) .input-field i {
+    display: flex;
+    align-items: center;
+    width: 30px;
+    height: 20px;
+    color: #404044;
+    
+}
+
+:where(body.page-login) .form-control {
+    padding: 10px;
+    width: 100%;
+    border: none;
+    border-radius: 8px;
+}
+
+:where(body.page-login) .input-field .password-icon:hover {
+    cursor: pointer;
+    color: #676770;
+}
+
+:where(body.page-login) .form-control:focus {
+    outline: none;
+}
+
+:where(body.page-login) .input-box .input-field:focus-within {
+    outline: 2px solid #448019;
+}
+
+:where(body.page-login) input:-webkit-autofill {
+    -webkit-box-shadow: 0 0 0 1000px white inset !important;
+    color: #000;
+}
+
+:where(body.page-login) .radio-container {
+    grid-column: span 2;
+}
+
+:where(body.page-login) #gender_inputs {
+    display: flex;
+    gap: 20px;
+}
+
+:where(body.page-login) .radio-box {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+}
+
+:where(body.page-login) .form-control[type="radio"] {
+    accent-color: #448019;
+}
+
+@media screen and (max-width: 500px) {
+
+    :where(body.page-login) #form_container {
+        width: 100%;
+        min-height: 100vh;
+        padding: 32px;
+    }
+
+    :where(body.page-login) #input_container {
+        display: flex;
+        flex-direction: column;
+        gap: 38px;
+    }
+
+    :where(body.page-login) .form-control[type="date"] {
+        background-color: #fff;
+    }
+
+}
+
+/* Estilo para a mensagem de erro */
+        :where(body.page-login) .error-message {
+            color: #D32F2F; /* Vermelho escuro */
+            background-color: #FFCDD2; /* Fundo vermelho claro */
+            padding: 10px;
+            border-radius: 5px;
+            text-align: center;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 20px;
+        }
+        :where(body.page-login) .success-message {
+            color: #1B5E20;
+            background-color: #C8E6C9;
+            padding: 10px;
+            border-radius: 5px;
+            text-align: center;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 20px;
+        }
+
+/* ==========================================================================
+   Cadastro de usuário e de instituição
+   Escopo: body.page-cadastro
+   ========================================================================== */
+
+:where(body.page-cadastro), :where(body.page-cadastro) * {margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif}
+body:where(.page-cadastro) {display:flex;justify-content:center;align-items:center;min-height:100vh;background:#7CBD64;padding:20px}
+:where(body.page-cadastro) #form_container {width:100%;max-width:800px;background:#f6f8ff;padding:30px;border-radius:12px;box-shadow:0 10px 25px rgba(0,0,0,.1)}
+:where(body.page-cadastro) #form_header {display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+:where(body.page-cadastro) #form_title {font-weight:700;font-size:24px;color:#272727;position:relative;padding-bottom:8px}
+:where(body.page-cadastro) #form_title span::after {
+    content: '';
+    position: absolute;
+    width: 100%; /* A linha terá 100% da largura do span */
+    height: 4px;
+    background-color: #448019; /* Sua cor verde */
+    left: 0;
+    bottom: -1px; /* Distância da linha para o texto */
+    border-radius: 30px;
+}
+:where(body.page-cadastro) #form {display:flex;flex-direction:column;gap:30px}
+:where(body.page-cadastro) #input_container {display:grid;grid-template-columns:repeat(2,1fr);gap:20px 30px}
+:where(body.page-cadastro) .full-width {grid-column:span 2}
+:where(body.page-cadastro) .input-box {display:flex;flex-direction:column}
+:where(body.page-cadastro) .form-label {font-size:14px;color:#555;font-weight:500;margin-bottom:8px}
+:where(body.page-cadastro) .input-field {display:flex;align-items:center;background:#fff;border-radius:10px;border:1px solid #e0e0e0;padding-right:15px;transition:.2s}
+:where(body.page-cadastro) .input-field:focus-within {border-color:#448019;box-shadow:0 0 0 3px rgba(68,128,25,.2)}
+:where(body.page-cadastro) .input-field i {color:#999;font-size:16px}
+:where(body.page-cadastro) .form-control {flex-grow:1;padding:12px 15px;width:100%;border:none;background:0 0;border-radius:10px;font-size:15px}
+:where(body.page-cadastro) .form-control:focus {outline:none}
+:where(body.page-cadastro) .password-icon {cursor:pointer}
+:where(body.page-cadastro) .radio-container-1 {grid-column:span 2;display:flex;justify-content:center; margin-bottom: 20px;}
+:where(body.page-cadastro) .radio-container {grid-column:span 2}
+:where(body.page-cadastro) #gender_inputs, :where(body.page-cadastro) #gender_options {display:flex;gap:30px;align-items:center;margin-top:10px}
+:where(body.page-cadastro) .radio-box {display:flex;gap:8px;align-items:center}
+:where(body.page-cadastro) .radio-box label {margin-bottom:0}
+:where(body.page-cadastro) input[type=radio] {accent-color:#448019}
+/* Validação de disponibilidade */
+:where(body.page-cadastro) .feedback-message {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    margin-top: 6px;
+    height: 15px; /* Reserva o espaço */
+    transition: color 0.3s ease;
+}
+
+/* Aplica o alinhamento à direita especificamente ao span de feedback da senha */
+:where(body.page-cadastro) #password-feedback {
+    text-align: right;
+    padding-right: 5px;
+}
+:where(body.page-cadastro) .feedback-message.disponivel,
+:where(body.page-cadastro) .feedback-message.forte {color:#388E3C}
+:where(body.page-cadastro) .feedback-message.indisponivel,
+:where(body.page-cadastro) .feedback-message.fraca {color:#D32F2F}
+:where(body.page-cadastro) .feedback-message.media {color:#F57C00}
+:where(body.page-cadastro) .btn-default {background:#448019;display:flex;align-items:center;justify-content:center;border:none;padding:12px;border-radius:8px;font-size:16px;font-weight:600;color:#fff;text-decoration:none;cursor:pointer;gap:8px;box-shadow:0 4px 10px rgba(0,0,0,.1);transition:background-color .3s}
+:where(body.page-cadastro) .btn-default:hover {background:#3a6d15}
+@media screen and (max-width:700px) {
+:where(body.page-cadastro) #input_container {grid-template-columns:1fr;gap:20px}:where(body.page-cadastro) .full-width {grid-column:span 1}:where(body.page-cadastro) #form_container {padding:20px}
+}
+/* --- ESTILO PARA O BOTÃO DESABILITADO --- */
+
+:where(body.page-cadastro) .btn-default[disabled] {
+    background-color: #A5D6A7; /* Um tom de verde mais claro e 'apagado' */
+    cursor: not-allowed; /* Mostra um ícone de 'proibido' ao passar o mouse */
+    box-shadow: none;
+}
+
+:where(body.page-cadastro) .btn-default[disabled]:hover {
+    background-color: #A5D6A7; /* Garante que a cor não mude no hover */
+}
+
+/* ==========================================================================
+   Recuperar e redefinir senha
+   Escopo: body.page-recuperar
+   ========================================================================== */
+
+:where(body.page-recuperar), :where(body.page-recuperar) * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Poppins', sans-serif;
+}
+
+body:where(.page-recuperar) {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    background-color: #7CBD64;
+}
+
+:where(body.page-recuperar) .btn-default {
+    background-color: #448019;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 500;
+    color: #ffffff;
+    text-decoration: none;
+    cursor: pointer;
+    gap: 8px;
+    height: fit-content;
+    box-shadow: 0px 10px 15px -3px rgba(0, 0, 0, 0.1);
+    transition: background-color 0.3s ease;
+}
+
+:where(body.page-recuperar) .btn-default:hover {
+    background-color: #448019;
+}
+
+:where(body.page-recuperar) #form_container {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    height: 100%;
+    background-color: #f6f8ff;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0px 10px 15px -3px rgba(0, 0, 0, 0.1);    
+}
+
+:where(body.page-recuperar) #form_header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+:where(body.page-recuperar) #form_title {
+    font-weight: 500;
+    color: #272727;
+    position: relative;
+}
+
+:where(body.page-recuperar) #form_title::after {
+    content: '';
+    position: absolute;
+    width: 250px;
+    height: 3px;
+    border-radius: 30px;
+    background-color: #448019;
+    left: 0;
+    bottom: 0;
+}
+
+:where(body.page-recuperar) #form {
+    display: flex;
+    justify-content: space-between;
+    flex-direction: column;
+    gap: 32px;
+    height: 100%;
+}
+
+:where(body.page-recuperar) #input_container {
+    display: grid;
+    gap: 24px;
+    
+}
+
+:where(body.page-recuperar) .form-label {
+    font-size: 12px;
+    color: #404044;
+    font-weight: 500;
+
+}
+
+:where(body.page-recuperar) .input-field {
+    display: flex;
+    align-items: center;
+    background-color: #fff;
+    border-radius: 8px;
+    box-shadow: 0px 10px 15px -3px rgba(0, 0, 0, 0.1);
+}
+
+:where(body.page-recuperar) .input-field i {
+    display: flex;
+    align-items: center;
+    width: 30px;
+    height: 20px;
+    color: #404044;
+    
+}
+
+:where(body.page-recuperar) .form-control {
+    padding: 10px;
+    width: 100%;
+    border: none;
+    border-radius: 8px;
+}
+
+:where(body.page-recuperar) .input-field .password-icon:hover {
+    cursor: pointer;
+    color: #676770;
+}
+
+:where(body.page-recuperar) .form-control:focus {
+    outline: none;
+}
+
+:where(body.page-recuperar) .input-box .input-field:focus-within {
+    outline: 2px solid #448019;
+}
+
+:where(body.page-recuperar) input:-webkit-autofill {
+    -webkit-box-shadow: 0 0 0 1000px white inset !important;
+    color: #000;
+}
+
+:where(body.page-recuperar) .radio-container {
+    grid-column: span 2;
+}
+
+:where(body.page-recuperar) #gender_inputs {
+    display: flex;
+    gap: 20px;
+}
+
+:where(body.page-recuperar) .radio-box {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+}
+
+:where(body.page-recuperar) .form-control[type="radio"] {
+    accent-color: #448019;
+}
+
+@media screen and (max-width: 500px) {
+
+    :where(body.page-recuperar) #form_container {
+        width: 100%;
+        min-height: 100vh;
+        padding: 32px;
+    }
+
+    :where(body.page-recuperar) #input_container {
+        display: flex;
+        flex-direction: column;
+        gap: 38px;
+    }
+
+    :where(body.page-recuperar) .form-control[type="date"] {
+        background-color: #fff;
+    }
+
+}
+
+/* Estilo base para a mensagem de erro */
+:where(body.page-recuperar) #password-error {
+    color: #ff3860; /* Um tom de vermelho */
+    font-size: 0.9em;
+    display: none; /* Começa oculto */
+    margin-top: 5px;
+}
+
+/* Classe que será adicionada via JS para ativar a animação */
+:where(body.page-recuperar) .shake-error {
+    /* Nome da animação, duração, e curva de tempo */
+    animation: shake 0.3s ease-in-out;
+}
+
+/* Definição da animação "shake" */
+@keyframes shake {
+    0%, 100% {
+        transform: translateX(0);
+    }
+    10%, 30%, 50%, 70%, 90% {
+        transform: translateX(-6px);
+    }
+    20%, 40%, 60%, 80% {
+        transform: translateX(6px);
+    }
+}
+
+:where(body.page-recuperar) .feedback-erro {
+            color: #D32F2F;
+            background-color: #FFCDD2;
+            padding: 10px;
+            border-radius: 5px;
+            text-align: center;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        :where(body.page-recuperar) .texto-ajuda {
+            font-size: 13px;
+            color: #555;
+            text-align: center;
+        }
+
+/* ==========================================================================
+   Criar evento (telas/criar-evento/criar_evento.html)
+   Escopo: body.page-criar-evento
+   ========================================================================== */
+
+:where(body.page-criar-evento), :where(body.page-criar-evento) * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Inter', sans-serif;
+}
+
+body:where(.page-criar-evento) {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    background-color: #178724;
+}
+
+:where(body.page-criar-evento) .btn-default {
+    background-color: #3A8517;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 500;
+    color: #ffffff;
+    text-decoration: none;
+    cursor: pointer;
+    gap: 8px;
+    height: fit-content;
+    box-shadow: 0px 10px 15px -3px rgba(0, 0, 0, 0.1);
+    transition: background-color 0.3s ease;
+}
+
+:where(body.page-criar-evento) .btn-default:hover {
+    background-color: #3A8517;
+}
+
+:where(body.page-criar-evento) #form_container {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    height: 100%;
+    background-color: #178724;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0px 10px 15px -3px rgba(0, 0, 0, 0.1);    
+}
+
+:where(body.page-criar-evento) #form_header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+:where(body.page-criar-evento) #form_title {
+    font-weight: 500;
+    color: #ffffff;
+    position: relative;
+}
+
+:where(body.page-criar-evento) #form_title::after {
+    content: '';
+    position: absolute;
+    width: 100px;
+    height: 3px;
+    border-radius: 30px;
+    background-color: #448019;
+    left: 0;
+    bottom: 0;
+}
+
+:where(body.page-criar-evento) #form {
+    display: flex;
+    justify-content: space-between;
+    flex-direction: column;
+    gap: 32px;
+    height: 100%;
+}
+
+:where(body.page-criar-evento) #input_container {
+    display: grid;
+    gap: 24px;
+    
+}
+
+:where(body.page-criar-evento) .form-label {
+    font-size: 16px;
+    color: #ffffff;
+    font-weight: 500;
+
+}
+
+:where(body.page-criar-evento) .input-field {
+    display: flex;
+    align-items: center;
+    background-color: #fff;
+    border-radius: 8px;
+    box-shadow: 0px 10px 15px -3px rgba(0, 0, 0, 0.1);
+}
+
+:where(body.page-criar-evento) .input-field i {
+    display: flex;
+    align-items: center;
+    width: 30px;
+    height: 20px;
+    color: #404044;
+    
+}
+
+:where(body.page-criar-evento) .form-control {
+    padding: 10px;
+    width: 100%;
+    border: none;
+    border-radius: 8px;
+}
+
+:where(body.page-criar-evento) .input-field .password-icon:hover {
+    cursor: pointer;
+    color: #676770;
+}
+
+:where(body.page-criar-evento) .form-control:focus {
+    outline: none;
+}
+
+:where(body.page-criar-evento) .input-box .input-field:focus-within {
+    outline: 2px solid #448019;
+}
+
+:where(body.page-criar-evento) input:-webkit-autofill {
+    -webkit-box-shadow: 0 0 0 1000px white inset !important;
+    color: #000;
+}
+
+:where(body.page-criar-evento) .radio-container {
+    grid-column: span 2;
+}
+
+:where(body.page-criar-evento) #gender_inputs {
+    display: flex;
+    gap: 20px;
+}
+
+:where(body.page-criar-evento) .radio-box {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+}
+
+:where(body.page-criar-evento) .form-control[type="radio"] {
+    accent-color: #448019;
+}
+
+@media screen and (max-width: 500px) {
+
+    :where(body.page-criar-evento) #form_container {
+        width: 100%;
+        min-height: 100vh;
+        padding: 32px;
+    }
+
+    :where(body.page-criar-evento) #input_container {
+        display: flex;
+        flex-direction: column;
+        gap: 38px;
+    }
+
+    :where(body.page-criar-evento) .form-control[type="date"] {
+        background-color: #fff;
+    }
+
+}
+
+:where(body.page-criar-evento) .pac-input {
+        border: none;
+            padding: 10px;
+    width: 100%;
+    border: none;
+    border-radius: 8px;
+}
+
+/* ==========================================================================
+   Confirmação de cadastro de evento (telas/criar-evento/cadastro_evento.php)
+   Escopo: body.page-cadastro-evento-sucesso
+   ========================================================================== */
+
+body:where(.page-cadastro-evento-sucesso) {font-family:sans-serif;text-align:center;padding-top:50px;}:where(body.page-cadastro-evento-sucesso) h1 {color:green;}
+
+/* ==========================================================================
+   Atividades (telas/atividades/atividades.php)
+   Escopo: body.page-atividades
+   ========================================================================== */
+
+/* RESET E BASES */
+:where(body.page-atividades), :where(body.page-atividades) * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Inter', sans-serif;
+}
+
+body:where(.page-atividades) {
+    background-color: #ffffff;
+    color: #333;
+}
+
+/* --- CABEÇALHO FIXO --- */
+:where(body.page-atividades) .activity-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    background-color: #ffffff; 
+    padding: 10px 20px 0 20px;
+    z-index: 1000;
+    border-bottom: none; 
+}
+
+:where(body.page-atividades) .header-content-wrapper {
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+/* --- TOPO: BARRA ESTILO PÍLULA --- */
+:where(body.page-atividades) .header-top-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 10px;
+    width: 100%;
+}
+
+:where(body.page-atividades) .search-pill {
+    position: relative;
+    width: 100%;
+    height: 50px; 
+    background-color: #f3f4f6; 
+    border-radius: 999px; 
+    display: flex;
+    align-items: center;
+    padding: 0 20px;
+    transition: background-color 0.3s ease;
+}
+
+:where(body.page-atividades) .search-pill:focus-within {
+    background-color: #ebebeb; 
+}
+
+:where(body.page-atividades) .search-input-pill {
+    width: 100%;
+    height: 100%;
+    border: none;
+    background: transparent;
+    outline: none;
+    font-size: 18px;
+    color: #333;
+    font-weight: 500;
+    text-align: center;
+    padding-right: 30px; 
+}
+
+:where(body.page-atividades) .search-input-pill::placeholder {
+    color: #666;
+    opacity: 1;
+    transition: opacity 0.2s ease;
+}
+
+:where(body.page-atividades) .search-input-pill:focus::placeholder {
+    opacity: 0;
+    color: transparent;
+}
+
+:where(body.page-atividades) .search-input-pill:focus,
+:where(body.page-atividades) .search-input-pill:not(:placeholder-shown) {
+    text-align: left;
+}
+
+:where(body.page-atividades) .search-icon-pill {
+    position: absolute;
+    right: 20px;
+    font-size: 20px; 
+    color: #000; 
+    pointer-events: none; 
+}
+
+/* --- ABAS DE NAVEGAÇÃO --- */
+:where(body.page-atividades) .tabs-container {
+    display: flex;
+    justify-content: space-between;
+    padding-bottom: 0;
+    position: relative; 
+    margin-top: 5px;
+}
+
+:where(body.page-atividades) .tab-button {
+    flex: 1;
+    background: none;
+    border: none;
+    padding: 12px 0;
+    font-size: 14px;
+    color: #757575;
+    cursor: pointer;
+    font-weight: 500;
+    line-height: 1.2;
+    transition: color 0.3s ease;
+    border-bottom: none; 
+}
+
+:where(body.page-atividades) .tab-button.active {
+    color: #000;
+    font-weight: 700;
+}
+
+:where(body.page-atividades) .active-tab-indicator {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    height: 3px; 
+    background-color: #3A8517; 
+    transition: transform 0.3s cubic-bezier(0.4, 0.0, 0.2, 1), width 0.3s ease;
+    width: 0; 
+    border-radius: 3px 3px 0 0;
+}
+
+/* --- CONTEÚDO PRINCIPAL --- */
+:where(body.page-atividades) .app-content {
+    padding-top: 140px; 
+    padding-bottom: 90px; 
+    padding-left: 20px;
+    padding-right: 20px;
+    min-height: 100vh;
+    max-width: 640px;
+    margin: 0 auto;
+}
+
+:where(body.page-atividades) .tab-content {
+    display: none;
+}
+:where(body.page-atividades) .tab-content.active {
+    display: block;
+    animation: fadeIn 0.4s ease; 
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* --- MENSAGENS --- */
+:where(body.page-atividades) .no-results-box {
+    display: none;
+    background-color: #f9f9f9;
+    border: 1px dashed #ccc;
+    border-radius: 12px;
+    padding: 30px 20px;
+    text-align: center;
+    margin: 20px auto;
+    color: #666;
+}
+
+:where(body.page-atividades) .no-results-box h4 { margin: 0 0 8px 0; color: #333; font-size: 16px; }
+:where(body.page-atividades) .no-results-box p { font-size: 14px; line-height: 1.5; }
+:where(body.page-atividades) .highlight-term { color: #d32f2f; font-weight: 600; }
+:where(body.page-atividades) .highlight-tab { color: #2e7d32; font-weight: 600; }
+:where(body.page-atividades) .empty-message { text-align: center; color: #888; margin-top: 40px; font-size: 15px; }
+
+/* --- Card de atividade e menu --- */
+
+/* Wrapper para posicionamento relativo do menu sobre o card */
+:where(body.page-atividades) .card-container {
+    position: relative;
+    display: block;
+    margin-bottom: 20px;
+}
+
+/* Botão do Menu (Três pontinhos) */
+:where(body.page-atividades) .card-menu-btn {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    background: transparent;
+    border: none;
+    color: #fff; /* Branco para contrastar com o fundo verde */
+    font-size: 20px;
+    cursor: pointer;
+    z-index: 20; /* Fica acima do link do card */
+    padding: 5px;
+    border-radius: 50%;
+    transition: background 0.2s;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+:where(body.page-atividades) .card-menu-btn:hover {
+    background-color: rgba(255, 255, 255, 0.2);
+}
+
+/* Dropdown do Menu */
+:where(body.page-atividades) .card-menu-dropdown {
+    display: none; /* Oculto por padrão */
+    position: absolute;
+    top: 45px;
+    right: 15px;
+    background-color: #fff;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+    z-index: 30;
+    min-width: 140px;
+    overflow: hidden;
+    flex-direction: column;
+    padding: 5px 0;
+}
+
+:where(body.page-atividades) .card-menu-dropdown.show {
+    display: flex;
+    animation: fadeInMenu 0.2s ease;
+}
+
+@keyframes fadeInMenu {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+:where(body.page-atividades) .card-menu-item {
+    padding: 12px 15px;
+    text-decoration: none;
+    color: #333;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    transition: background 0.2s;
+    border-bottom: 1px solid #f0f0f0;
+    font-weight: 500;
+}
+
+:where(body.page-atividades) .card-menu-item:last-child {
+    border-bottom: none;
+}
+
+:where(body.page-atividades) .card-menu-item:hover {
+    background-color: #f5f5f5;
+}
+
+:where(body.page-atividades) .card-menu-item i {
+    margin-right: 10px;
+    width: 16px;
+    text-align: center;
+    color: #666;
+}
+
+/* Estilo específico para deletar */
+:where(body.page-atividades) .card-menu-item.delete {
+    color: #d32f2f;
+}
+:where(body.page-atividades) .card-menu-item.delete i {
+    color: #d32f2f;
+}
+:where(body.page-atividades) .card-menu-item.delete:hover {
+    background-color: #fff5f5;
+}
+
+/* --- CARD ORIGINAL --- */
+:where(body.page-atividades) a.post-link {
+    text-decoration: none;
+    color: inherit;
+    display: block;
+}
+
+:where(body.page-atividades) .post {
+    background: #229A28;
+    border-radius: 16px;
+    padding: 16px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+    color: #ffffff;
+}
+
+:where(body.page-atividades) .post-header {
+    display: flex;
+    align-items: center;
+    padding: 0;
+    margin-bottom: 12px;
+}
+
+:where(body.page-atividades) .post-header h3 { font-size: 15px; font-weight: 700; color: #ffffff; margin-bottom: 0; }
+:where(body.page-atividades) .post-header p { font-size: 12px; color: rgba(255, 255, 255, 0.8); margin-top: 2px; }
+
+:where(body.page-atividades) .avatar { 
+    width: 40px; height: 40px; border-radius: 50%; 
+    margin-right: 10px; object-fit: cover; border: 2px solid #fff; 
+}
+
+:where(body.page-atividades) .user-info { flex-grow: 1; }
+:where(body.page-atividades) .post-img { width: 100%; height: 200px; object-fit: cover; border-radius: 12px; margin-bottom: 12px; }
+:where(body.page-atividades) .post-body { padding: 0; }
+
+:where(body.page-atividades) .post-row-title {
+    display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 4px;
+}
+
+:where(body.page-atividades) .post-row-title h4 { 
+    font-size: 17px; font-weight: 700; color: #ffffff; margin-right: 10px; flex: 1; line-height: 1.2;
+}
+
+:where(body.page-atividades) .activity-date { 
+    display: flex; align-items: center; font-size: 13px; font-weight: 500; color: rgba(255, 255, 255, 0.9); white-space: nowrap; 
+}
+:where(body.page-atividades) .activity-date i { margin-right: 6px; font-size: 14px; }
+
+:where(body.page-atividades) .post-body .local { font-size: 13px; color: rgba(255, 255, 255, 0.85); margin-bottom: 8px; }
+:where(body.page-atividades) .post-body .description { font-size: 13px; line-height: 1.5; margin: 0; color: rgba(255, 255, 255, 0.9); font-weight: 400; }
+
+/* BOTÃO FLUTUANTE (FAB) */
+:where(body.page-atividades) .fab {
+    position: fixed; z-index: 1000; bottom: 90px; right: 20px;
+    width: 56px; height: 56px; background-color: #3A8517; 
+    border-radius: 50%; color: #fff; display: flex; 
+    justify-content: center; align-items: center; font-size: 24px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2); text-decoration: none; 
+    transition: transform 0.2s;
+}
+:where(body.page-atividades) .fab:active { transform: scale(0.9); }
+
+/* NAVBAR */
+:where(body.page-atividades) .bottombar {
+  background: #ffffff; display: flex; justify-content: space-around;
+  align-items: center; padding: 8px 0; position: fixed;
+  bottom: 0; left: 0; right: 0; width: 100%;
+  border-top: 1px solid #ddd; z-index: 10000;
+  box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+}
+
+:where(body.page-atividades) .bottombar .nav-btn {
+  background: transparent; border: none; color: #333;
+  text-decoration: none; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; font-size: 12px;
+  cursor: pointer; padding: 5px; flex: 1;
+}
+
+:where(body.page-atividades) .bottombar .nav-btn i { font-size: 22px; margin-bottom: 2px; height: 24px; display: flex; align-items: center; }
+
+:where(body.page-atividades) .bottombar .nav-btn.active { color: #ffffff; font-weight: bold; position: relative; }
+:where(body.page-atividades) .bottombar .nav-btn.active span { color: #ffffff; }
+:where(body.page-atividades) .bottombar .nav-btn.active::before {
+  content: ''; position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%, -50%); width: 80px; height: 40px;
+  background-color:#3A8517; border-radius: 999px; z-index: -1;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* ==========================================================================
+   Minhas avaliações (telas/usuario/minhas_avaliacoes.php)
+   Escopo: body.page-minhas-avaliacoes
+   ========================================================================== */
+
+.page-minhas-avaliacoes {
+        --cor-primaria: #178724;
+        --cor-perigo: #D92525;
+        --cor-detalhes: #3A8517;
+        --texto-claro: #FFFFFF;
+        --texto-escuro: #212529;
+        --texto-mutado: #6c757d;
+        --cor-do-form: #D1D5DB;
+        --fundo-claro: #F8F9FA;
+        --cor-divisor: #E9ECEF;
+    }
+    :where(body.page-minhas-avaliacoes), :where(body.page-minhas-avaliacoes) * { box-sizing: border-box; margin: 0; padding: 0; }
+    html:where(:has(> body.page-minhas-avaliacoes)),
+body:where(.page-minhas-avaliacoes) { font-family: 'Inter', sans-serif; color: var(--texto-escuro); background-color: var(--fundo-claro); }
+    body:where(.page-minhas-avaliacoes) { display: flex; flex-direction: column !important; min-height: 100vh; width: 100%; }
+    
+    :where(body.page-minhas-avaliacoes) .appbar { display: flex; align-items: center; justify-content: space-between; padding: 20px; background-color: var(--cor-primaria); color: white; width: 100%; position: sticky; top: 0; z-index: 100; flex-shrink: 0; }
+    :where(body.page-minhas-avaliacoes) .appbar h1 { font-size: 1.1rem; font-weight: 600; text-align: center; flex-grow: 1; margin: 0; }
+    :where(body.page-minhas-avaliacoes) .icon-btn { background: none; border: none; color: white; font-size: 1.2rem; cursor: pointer; padding: 5px; }
+
+    :where(body.page-minhas-avaliacoes) .app-content { flex: 1; padding: 20px; width: 100%; max-width: 600px; margin: 0 auto; padding-bottom: 90px; }
+
+    :where(body.page-minhas-avaliacoes) .bottombar { background: #ffffff; display: flex; justify-content: space-around; align-items: center; padding: 8px 0; position: fixed; bottom: 0; width: 100%; border-top: 1px solid #ddd; z-index: 1000; }
+    :where(body.page-minhas-avaliacoes) .bottombar .nav-btn { background: transparent; border: none; color: #333; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 12px; cursor: pointer; padding: 5px; flex: 1; text-decoration: none !important; outline: none; }
+    :where(body.page-minhas-avaliacoes) .bottombar .nav-btn i { font-size: 22px; margin-bottom: 2px; }
+    :where(body.page-minhas-avaliacoes) .bottombar .nav-btn.active { color: #fff; font-weight: bold; position: relative; }
+    :where(body.page-minhas-avaliacoes) .bottombar .nav-btn.active::before { content: ''; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 80px; height: 40px; background-color: var(--cor-detalhes); border-radius: 999px; z-index: -1; }
+
+/* Container da Lista */
+:where(body.page-minhas-avaliacoes) .reviews-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+/* Cartão de Avaliação */
+:where(body.page-minhas-avaliacoes) .review-card {
+    background-color: white;
+    border: 1px solid var(--cor-divisor);
+    border-radius: 12px;
+    padding: 16px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.03);
+    transition: transform 0.2s ease;
+}
+
+:where(body.page-minhas-avaliacoes) .review-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.06);
+}
+
+/* Cabeçalho do Cartão */
+:where(body.page-minhas-avaliacoes) .review-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 10px;
+}
+
+:where(body.page-minhas-avaliacoes) .review-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+/* Badge de Tipo (Evento vs Parque) */
+:where(body.page-minhas-avaliacoes) .type-badge {
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--texto-mutado);
+}
+
+:where(body.page-minhas-avaliacoes) .type-badge.evento { color: var(--cor-primaria); }
+:where(body.page-minhas-avaliacoes) .type-badge.parque { color: #F59E0B; /* Âmbar para parques */ }
+
+:where(body.page-minhas-avaliacoes) .review-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--texto-escuro);
+}
+
+:where(body.page-minhas-avaliacoes) .review-date {
+    font-size: 0.8rem;
+    color: var(--texto-mutado);
+    white-space: nowrap;
+}
+
+/* Estrelas */
+:where(body.page-minhas-avaliacoes) .review-stars {
+    margin-bottom: 10px;
+    font-size: 1rem;
+}
+
+:where(body.page-minhas-avaliacoes) .star-filled { color: #FFD700; /* Dourado */ }
+:where(body.page-minhas-avaliacoes) .star-empty { color: #E0E0E0; }
+
+/* Comentário */
+:where(body.page-minhas-avaliacoes) .review-comment {
+    font-size: 0.95rem;
+    line-height: 1.5;
+    color: #444;
+    margin-bottom: 12px;
+}
+
+/* Imagem da Avaliação */
+:where(body.page-minhas-avaliacoes) .review-image-container {
+    width: 100%;
+    height: 150px;
+    border-radius: 8px;
+    overflow: hidden;
+    background-color: #f0f0f0;
+    margin-top: 10px;
+}
+
+:where(body.page-minhas-avaliacoes) .review-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Estado Vazio */
+:where(body.page-minhas-avaliacoes) .empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+    text-align: center;
+    color: var(--texto-mutado);
+}
+
+:where(body.page-minhas-avaliacoes) .empty-state i {
+    font-size: 3rem;
+    margin-bottom: 16px;
+    opacity: 0.3;
+}
+
+:where(body.page-minhas-avaliacoes) .empty-state p {
+    font-size: 1rem;
+}
+
+/* ==========================================================================
+   Tela principal (telas/principal/telaprincipal.php)
+   Escopo: body.page-principal
+   ========================================================================== */
+
+/*
+ * ARQUIVO: telaprincipal.css
+ * Correções e estilos específicos da Tela Principal
+ */
+
+/* 1. CORREÇÃO DO LAYOUT PRINCIPAL */
+:where(body.page-principal) .app-content.home {
+    padding-left: 0;
+    padding-right: 0;
+    padding-top: 0;
+    /* Garante o espaço para a navbar fixa não cobrir o conteúdo */
+    padding-bottom: 88px !important; 
+}
+
+
+/* 2. BARRA DE BUSCA (STICKY) */
+:where(body.page-principal) .search-header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background-color: #ffffff; 
+    padding: 10px 12px;
+    margin-bottom: 10px;
+}
+
+:where(body.page-principal) .search-bar {
+    display: flex;
+    align-items: center;
+    background-color: #f0f2f5;
+    border-radius: 10px;
+    padding: 10px 15px;
+    position: relative; /* Importante para posicionamento */
+}
+
+/* Novo Estilo para o ícone "Voltar" (Seta) */
+:where(body.page-principal) .back-icon-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #555;
+    
+    margin-right: 10px;
+    
+    text-decoration: none;
+    border-radius: 50%; /* Círculo perfeito */
+    transition: background-color 0.2s;
+
+}
+
+:where(body.page-principal) .back-icon-link:hover {
+    background-color: #e0e0e0;
+    color: #333;
+}
+
+:where(body.page-principal) .back-icon-link i {
+    font-size: 16px;
+}
+
+/* Estilo do Container do Formulário */
+:where(body.page-principal) .search-form-container {
+    flex-grow: 1;
+    display: flex;
+    margin-right: 10px;
+    position: relative;
+}
+
+:where(body.page-principal) .search-form-container input {
+    width: 100%;
+    border: none;
+    background: transparent;
+    font-size: 16px;
+    outline: none;
+}
+
+:where(body.page-principal) .search-bar .fa-search {
+    color: #555;
+    font-size: 18px;
+    font-weight: bold;
+}
+
+/* Link do ícone de pesquisa */
+:where(body.page-principal) .search-icon-link,
+:where(body.page-principal) .search-icon-link:hover,
+:where(body.page-principal) .search-icon-link:visited {
+    color: #555;
+    text-decoration: none;
+}
+
+
+/* 3. SEÇÃO DE CATEGORIAS */
+:where(body.page-principal) .categories-section {
+    padding-left: 0; 
+}
+
+:where(body.page-principal) .categories-section h2 {
+    font-size: 20px;
+    margin-bottom: 5px;
+    padding-left: 12px;
+    padding-right: 12px;
+}
+
+:where(body.page-principal) .category-list {
+    display: flex;
+    overflow-x: auto;
+    /* Espaçamento para o efeito de zoom não cortar */
+    padding: 10px 12px 10px 12px; 
+    scrollbar-width: none;
+}
+:where(body.page-principal) .category-list::-webkit-scrollbar { display: none; }
+
+:where(body.page-principal) .category-item {
+    position: relative;
+    min-width: 90px; 
+    height: 90px;
+    margin-right: 10px;
+    border-radius: 8px;
+    overflow: hidden;
+    cursor: pointer;
+}
+:where(body.page-principal) .category-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+:where(body.page-principal) .category-label {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    text-align: center;
+    color: white;
+    font-size: 13px;
+    font-weight: bold;
+    padding: 4px 0;
+}
+
+/* Links de Categoria */
+:where(body.page-principal) a.category-item-link,
+:where(body.page-principal) a.category-item-link:hover {
+    text-decoration: none;
+    color: inherit;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+:where(body.page-principal) a.category-item-link:active {
+    transform: scale(0.95);
+}
+:where(body.page-principal) a.category-item-link.active .category-item {
+    transform: scale(1.05);
+    box-shadow: 0 0 0 3px var(--cor-primaria, #178724), 0 5px 10px rgba(0,0,0,0.1);
+}
+:where(body.page-principal) .categories-section:has(.category-item-link.active) a.category-item-link:not(.active) {
+    opacity: 0.6;
+}
+:where(body.page-principal) .categories-section:has(.category-item-link.active) a.category-item-link:not(.active):hover {
+    opacity: 1;
+}
+
+
+/* 4. FEED DE EVENTOS */
+:where(body.page-principal) .events-feed {
+    margin-top: 20px;
+    padding-left: 12px;
+    padding-right: 12px; 
+}
+
+/* Links de Eventos */
+:where(body.page-principal) a.event-card-link,
+:where(body.page-principal) a.event-card-link:hover {
+    text-decoration: none;
+    color: inherit;
+}
+
+:where(body.page-principal) .event-card {
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 15px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    cursor: pointer;
+}
+:where(body.page-principal) .event-card.featured {
+    position: relative;
+    height: 350px;
+    color: white;
+    background-size: cover;
+    background-position: center;
+}
+:where(body.page-principal) .event-card.featured::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: linear-gradient(to bottom, rgba(0,0,0,0.4) 0%, rgba(0,0,0,0) 40%, rgba(0,0,0,0.6) 100%);
+    z-index: 1; 
+}
+:where(body.page-principal) .event-card.featured .card-content {
+    position: relative;
+    z-index: 2;
+    padding: 15px;
+    height: 100%;
+    box-sizing: border-box; 
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between; 
+}
+:where(body.page-principal) .event-info h3 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: bold;
+    text-shadow: 1px 1px 3px rgba(0,0,0,0.7);
+}
+:where(body.page-principal) .event-info p {
+    margin: 5px 0 0;
+    font-size: 16px;
+    text-shadow: 1px 1px 3px rgba(0,0,0,0.7);
+}
+:where(body.page-principal) .event-host {
+    display: flex;
+    align-items: center;
+    background-color: rgba(102, 204, 51, 0.7); 
+    padding: 5px 10px;
+    border-radius: 20px;
+    width: fit-content;
+}
+:where(body.page-principal) .event-host img {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    margin-right: 8px;
+    border: 1px solid white;
+}
+:where(body.page-principal) .event-host span {
+    font-weight: bold;
+    font-size: 14px;
+    color: #ffffff; 
+}
+
+/* --- 5. LISTA DE SUGESTÕES (DROPDOWN) --- */
+:where(body.page-principal) .suggestions-dropdown {
+    display: none; /* JS muda para 'block' */
+    position: absolute;
+    top: 45px; /* Força a posição logo abaixo do input */
+    left: 0;
+    right: 0;
+    background-color: #ffffff;
+    border: 1px solid #ddd;
+    border-top: none;
+    border-radius: 0 0 10px 10px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    z-index: 10000 !important; /* Z-index altíssimo para garantir */
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+:where(body.page-principal) .suggestion-item {
+    padding: 12px 15px;
+    cursor: pointer;
+    font-size: 14px;
+    color: #333;
+    text-decoration: none;
+    border-bottom: 1px solid #f0f0f0;
+    background-color: #fff;
+    display: flex;
+    align-items: center;
+    transition: background-color 0.2s;
+}
+
+:where(body.page-principal) .suggestion-item:last-child {
+    border-bottom: none;
+    border-radius: 0 0 10px 10px;
+}
+
+:where(body.page-principal) .suggestion-item:hover {
+    background-color: #e8f5e9; /* Verde claro ao passar o mouse */
+    color: #178724;
+}
+
+:where(body.page-principal) .suggestion-item i {
+    margin-right: 10px;
+    color: #999;
+}
+
+/* ==========================================================================
+   Perfil e adicionar amigo (telas/perfil/*)
+   Escopo: body.page-perfil
+   ========================================================================== */
+
+/* --- RESET E BASE --- */
+:where(body.page-perfil), :where(body.page-perfil) * {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body:where(.page-perfil) {
+  margin: 0;
+  padding: 0;
+  font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  background-color: #ffffff;
+  padding-bottom: 80px;
+}
+
+/* --- HEADER (Topo Verde) --- */
+:where(body.page-perfil) .app-header {
+  background-color: #ffffff;
+  color: rgb(0, 0, 0);
+  height: 50px;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: none; 
+}
+
+:where(body.page-perfil) .app-header h1 {
+  position: absolute; 
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  font-size: 18px; /* Tamanho da fonte ajustado ligeiramente */
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+:where(body.page-perfil) .back-btn {
+  background: none;
+  border: none;
+  color: #333;
+  font-size: 24px;
+  cursor: pointer;
+  padding: 0;
+  z-index: 101;
+  display: flex;
+  align-items: center;
+}
+
+:where(body.page-perfil) .header-spacer {
+  width: 24px;
+  height: 24px;
+}
+
+/* --- ABAS (Tabs) --- */
+:where(body.page-perfil) .tabs-container {
+  display: flex;
+  background-color: #ffffff; 
+  position: sticky;
+  top: 50px;
+  z-index: 99;
+  padding-bottom: 0;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.1); 
+}
+
+:where(body.page-perfil) .tab-btn {
+  flex: 1;
+  background: transparent;
+  border: none;
+  color: rgba(0, 0, 0, 0.7);
+  padding: 10px 0; /* Padding reduzido */
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  position: relative;
+  transition: color 0.2s;
+  
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px; /* Pequeno espaçamento entre título e contador */
+}
+
+:where(body.page-perfil) .tab-btn.active {
+  color: rgb(0, 0, 0);
+}
+
+:where(body.page-perfil) .tab-btn.active::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%); 
+  width: 60%; 
+  height: 4px;
+  background-color: #18872B;
+  border-radius: 4px 4px 0 0;
+}
+
+/* --- BARRA DE PESQUISA --- */
+:where(body.page-perfil) .search-section {
+  padding: 20px 20px 5px 20px;
+  background-color: #ffffff;
+}
+
+:where(body.page-perfil) .search-container {
+  background-color: #f5f5f5;
+  border-radius: 30px;
+  display: flex;
+  align-items: center;
+  padding: 12px 20px;
+  box-shadow: inset 0 1px 2px rgba(0,0,0,0.05);
+}
+
+:where(body.page-perfil) .search-input {
+  border: none;
+  background: transparent;
+  flex-grow: 1;
+  font-size: 16px;
+  color: #333;
+  outline: none;
+  padding-right: 10px;
+}
+
+:where(body.page-perfil) .search-icon {
+  color: #000;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+/* --- LISTA DE AMIGOS / CONTAINER --- */
+:where(body.page-perfil) .friend-list-container {
+  padding: 25px 20px 0 20px;
+}
+
+:where(body.page-perfil) .friend-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 0;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+:where(body.page-perfil) .friend-content-left {
+  display: flex;
+  align-items: center;
+  flex-grow: 1;
+  cursor: pointer;
+}
+
+:where(body.page-perfil) .friend-avatar {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin-right: 15px;
+  border: 1px solid #eee;
+}
+
+:where(body.page-perfil) .friend-name {
+  font-size: 16px;
+  color: #000;
+  font-weight: 400;
+  display: block;
+}
+
+:where(body.page-perfil) .username-small {
+  font-size: 13px;
+  color: #888;
+  margin-top: 2px;
+  display: block;
+}
+
+/* Botões de Seguir */
+:where(body.page-perfil) .btn-follow {
+    border: none;
+    border-radius: 20px;
+    padding: 8px 20px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+    min-width: 110px;
+}
+
+:where(body.page-perfil) .btn-follow.nao-seguindo {
+    background-color: #18872B;
+    color: white;
+}
+
+:where(body.page-perfil) .btn-follow.seguindo {
+    background-color: #e0e0e0;
+    color: #333;
+}
+
+/* --- ESTILOS DOS CARTÕES DE EVENTO (FEED STYLE) --- */
+:where(body.page-perfil) .feed-event-card {
+    background-color: #18872B; /* Verde Spark */
+    color: white;
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+    cursor: pointer;
+    transition: transform 0.2s;
+    position: relative;
+}
+
+:where(body.page-perfil) .feed-event-card:active {
+    transform: scale(0.98);
+}
+
+:where(body.page-perfil) .feed-card-header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+:where(body.page-perfil) .feed-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 2px solid white;
+    object-fit: cover;
+    margin-right: 10px;
+}
+
+:where(body.page-perfil) .feed-user-info {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+:where(body.page-perfil) .feed-user-name {
+    font-weight: 700;
+    font-size: 15px;
+    line-height: 1.2;
+}
+
+:where(body.page-perfil) .feed-username {
+    font-size: 12px;
+    opacity: 0.9;
+}
+
+:where(body.page-perfil) .feed-image-container {
+    width: 100%;
+    height: 180px;
+    background-color: rgba(0,0,0,0.1);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 12px;
+}
+
+:where(body.page-perfil) .feed-event-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+:where(body.page-perfil) .feed-card-body {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+:where(body.page-perfil) .feed-title-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 2px;
+}
+
+:where(body.page-perfil) .feed-event-title {
+    font-size: 18px;
+    font-weight: 700;
+    margin: 0;
+    line-height: 1.2;
+    flex: 1;
+    padding-right: 10px;
+}
+
+:where(body.page-perfil) .feed-event-date {
+    font-size: 13px;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    border-radius: 6px;
+    font-weight: 600;
+}
+
+:where(body.page-perfil) .feed-event-location {
+    font-size: 13px;
+    opacity: 0.9;
+    margin: 0;
+    font-weight: 500;
+}
+
+:where(body.page-perfil) .feed-event-desc {
+    font-size: 13px;
+    line-height: 1.4;
+    margin-top: 8px;
+    opacity: 0.95;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* ==========================================================================
+   Favoritos (telas/favoritos/index.php)
+   Escopo: body.page-favoritos
+   ========================================================================== */
+
+:where(body.page-favoritos), :where(body.page-favoritos) * {
+    box-sizing: border-box;
+}
+
+body:where(.page-favoritos) {
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 100vh;
+    margin: 0;
+    background-color: #f4f5f4;
+    padding-bottom: 90px;
+}
+
+:where(body.page-favoritos) [hidden] {
+    display: none !important;
+}
+
+:where(body.page-favoritos) .main-content {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    align-items: center;
+    width: min(680px, 92vw);
+    padding-top: 40px;
+}
+
+:where(body.page-favoritos) .favorites-header {
+    text-align: center;
+}
+
+:where(body.page-favoritos) .favorites-header h1 {
+    margin: 0 0 4px;
+    font-size: 1.6em;
+    color: #2e5a12;
+}
+
+:where(body.page-favoritos) .favorites-count {
+    margin: 0;
+    color: #5f6b5f;
+    font-size: 0.9em;
+}
+
+/* Contêiner da Barra de Pesquisa */
+:where(body.page-favoritos) .search-container {
+    display: flex;
+    align-items: center;
+    background-color: #467833;
+    border-radius: 25px;
+    padding: 5px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    width: 100%;
+}
+
+:where(body.page-favoritos) .search-input {
+    flex-grow: 1;
+    border: none;
+    outline: none;
+    background-color: transparent;
+    padding: 10px 15px;
+    font-size: 16px;
+    color: white;
+    text-align: center;
+}
+
+:where(body.page-favoritos) .search-input::placeholder {
+    color: #ffffff;
+}
+
+:where(body.page-favoritos) .search-input:focus {
+    outline: 2px solid #2e5a12;
+    outline-offset: 2px;
+    border-radius: 20px;
+}
+
+:where(body.page-favoritos) .search-button {
+    background-color: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 10px 15px;
+    color: white;
+    font-size: 18px;
+    border-radius: 0 25px 25px 0;
+    transition: background-color 0.2s;
+}
+
+:where(body.page-favoritos) .search-button:hover,
+:where(body.page-favoritos) .search-button:focus-visible {
+    background-color: #4F8141;
+}
+
+/* Botão de adicionar favorito */
+:where(body.page-favoritos) .favorite-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    background-color: #3A8517;
+    border-radius: 25px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    width: min(300px, 100%);
+    padding: 8px;
+    transition: transform 0.2s, opacity 0.2s;
+}
+
+:where(body.page-favoritos) .favorite-container:hover,
+:where(body.page-favoritos) .favorite-container:focus-visible {
+    background-color: #357A15;
+    transform: translateY(-1px);
+}
+
+:where(body.page-favoritos) .plus-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid white;
+    border-radius: 50%;
+    height: 30px;
+    width: 30px;
+    color: white;
+    font-size: 16px;
+    margin-right: 12px;
+}
+
+:where(body.page-favoritos) .favorite-text {
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+}
+
+:where(body.page-favoritos) .favorites-status {
+    min-height: 20px;
+    margin: 0;
+    font-size: 0.85em;
+    color: #2e5a12;
+    text-align: center;
+}
+
+:where(body.page-favoritos) .favorites-status.is-error {
+    color: #b42318;
+}
+
+:where(body.page-favoritos) .favorites-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+}
+
+:where(body.page-favoritos) .favorite-card {
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+    background: #ffffff;
+    border: 1px solid #e0e8dd;
+    border-radius: 14px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    overflow: hidden;
+}
+
+:where(body.page-favoritos) .favorite-card-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    flex: 1;
+    min-width: 0;
+    text-decoration: none;
+    color: inherit;
+}
+
+:where(body.page-favoritos) .favorite-card-link:hover,
+:where(body.page-favoritos) .favorite-card-link:focus-visible {
+    background: #f2fbee;
+}
+
+:where(body.page-favoritos) .favorite-card-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    flex: 0 0 42px;
+    border-radius: 50%;
+    background: #e8f8e0;
+    color: #2e7d32;
+    font-size: 18px;
+}
+
+:where(body.page-favoritos) .favorite-card-info {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+}
+
+:where(body.page-favoritos) .favorite-card-name {
+    font-weight: 700;
+    color: #1f2d1f;
+    font-size: 1em;
+}
+
+:where(body.page-favoritos) .favorite-card-address {
+    color: #5f6b5f;
+    font-size: 0.85em;
+    overflow-wrap: anywhere;
+}
+
+:where(body.page-favoritos) .favorite-remove-button {
+    border: none;
+    background: transparent;
+    color: #b42318;
+    font-size: 17px;
+    padding: 0 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+:where(body.page-favoritos) .favorite-remove-button:hover,
+:where(body.page-favoritos) .favorite-remove-button:focus-visible {
+    background: #fdecec;
+}
+
+:where(body.page-favoritos) .favorite-remove-button:disabled {
+    opacity: 0.5;
+    cursor: wait;
+}
+
+:where(body.page-favoritos) .favorites-empty {
+    text-align: center;
+    background: #ffffff;
+    border: 1px dashed #c8d6c3;
+    border-radius: 14px;
+    padding: 30px 20px;
+    color: #4a584a;
+}
+
+:where(body.page-favoritos) .favorites-empty i {
+    font-size: 30px;
+    color: #467833;
+    margin-bottom: 10px;
+}
+
+:where(body.page-favoritos) .favorites-empty h2 {
+    margin: 0 0 6px;
+    font-size: 1.05em;
+    color: #2e5a12;
+}
+
+:where(body.page-favoritos) .favorites-empty p {
+    margin: 0 0 16px;
+    font-size: 0.9em;
+}
+
+:where(body.page-favoritos) .favorites-cta {
+    display: inline-block;
+    padding: 10px 18px;
+    border-radius: 999px;
+    background: #3A8517;
+    color: #ffffff;
+    text-decoration: none;
+    font-weight: 700;
+}
+
+/* --- ESTILOS DE NAVEGAÇÃO --- */
+:where(body.page-favoritos) .bottombar {
+    background: #ffffff;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    padding: 8px 0;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    border-top: 1px solid #ddd;
+    z-index: 1000;
+}
+
+:where(body.page-favoritos) .bottombar .nav-btn {
+    background: transparent;
+    border: none;
+    color: #333;
+    text-decoration: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    cursor: pointer;
+    padding: 5px;
+    flex: 1;
+}
+
+:where(body.page-favoritos) .bottombar .nav-btn i {
+    font-size: 22px;
+    margin-bottom: 2px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+}
+
+:where(body.page-favoritos) .bottombar .nav-btn span {
+    font-size: 12px;
+}
+
+:where(body.page-favoritos) .bottombar .nav-btn.active {
+    color: #467833;
+    font-weight: bold;
+    position: relative;
+}
+
+:where(body.page-favoritos) .bottombar .nav-btn.active::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 80px;
+    height: 40px;
+    background-color: #dcf8dc;
+    border-radius: 999px;
+    z-index: -1;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+:where(body.page-favoritos) .sidebar {
+    display: none;
+}
+
+:where(body.page-favoritos) .highlight-circle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #448019;
+    border-radius: 50%;
+    height: 40px;
+    width: 40px;
+    margin-bottom: 3px;
+}
+
+:where(body.page-favoritos) .highlight-circle i {
+    color: white;
+    font-size: 18px;
+    margin: 0;
+}
+
+/* ==========================================================================
+   Mapa (telas/mapa/index.php)
+   Escopo: body.page-mapa
+   ========================================================================== */
+
+/* =========================================================================
+    Estilos para Sistema de Avaliações de Parques
+    ========================================================================= */
+
+.page-mapa {
+  /* Aliases aos tokens globais */
+  --verde-claro: var(--spark-verde-claro);
+  --verde-selecao: var(--spark-verde-selecao);
+}
+
+/* --- CORREÇÕES CRUCIAIS PARA O LAYOUT DE SOBREPOSIÇÃO (Overlay) --- */
+
+/* --- CORREÇÕES ESSENCIAIS NO CSS --- */
+
+html:where(:has(> body.page-mapa)),
+body:where(.page-mapa) {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden; /* Evita rolagem desnecessária */
+}
+
+body:where(.page-mapa) {
+  position: relative; /* O pai para o mapa absoluto */
+  padding-bottom: 60px; /* Espaço para o rodapé */
+  font-family: 'Inter', sans-serif;
+}
+
+:where(body.page-mapa) h1,
+:where(body.page-mapa) h2,
+:where(body.page-mapa) h3,
+:where(body.page-mapa) p,
+:where(body.page-mapa) button,
+:where(body.page-mapa) input {
+  font-family: 'Inter', sans-serif;
+}
+
+/* O mapa deve preencher todo o corpo do documento, sob os elementos fixos */
+:where(body.page-mapa) #map {
+top: 0;
+left: 0;
+width: 100%;
+height: 100%; /* Garante que ele cubra toda a área do body */
+}
+
+/* O container de pesquisa e filtro agora é fixo/flutuante */
+:where(body.page-mapa) .search-and-filter-container {
+  /* Tornando-o fixo, ele flutua sobre o mapa e não interfere no layout */
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 20; /* Garante que fique acima do mapa e do painel de detalhes */
+
+  /* Estilos de Aparência */
+  background: transparent; /* Fundo transparente */
+  padding: 10px; /* Adiciona um padding para a barra não tocar a borda */
+
+  /* Garante que o conteúdo interno da barra de pesquisa se alinhe corretamente */
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap; /* Permite a quebra de linha em telas menores */
+  gap: 15px; /* Mantém o espaçamento entre a pesquisa e o botão de filtro */
+}
+
+/* Adiciona um fundo à própria barra de pesquisa para destacá-la no overlay */
+:where(body.page-mapa) .search-and-filter-container > div {
+  background-color: white; /* Dá um fundo branco apenas para a caixa de pesquisa */
+  padding: 8px; /* Padding interno para a caixa de pesquisa */
+  border-radius: 12px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  width: 100%; /* Permite que o flex-grow do input preencha o espaço */
+  box-sizing: border-box;
+}
+
+:where(body.page-mapa) .map-search-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+:where(body.page-mapa) .map-search-field {
+  flex: 1;
+  min-width: 0;
+}
+
+:where(body.page-mapa) .map-search-input {
+  width: 100%;
+  padding: 8px 14px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  font-size: 1rem;
+  color: #1f2937;
+  background: #ffffff;
+}
+
+:where(body.page-mapa) .map-filter-button {
+  padding: 8px 14px;
+  background-color: #e5e7eb;
+  color: #374151;
+  border: none;
+  border-radius: 8px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  cursor: pointer;
+  font-size: 1rem;
+}
+
+:where(body.page-mapa) .map-filter-button:hover {
+  background-color: #d1d5db;
+}
+
+:where(body.page-mapa) .map-search-input:focus-visible,
+:where(body.page-mapa) .map-filter-button:focus-visible {
+  outline: 3px solid #93c5fd;
+  outline-offset: 1px;
+}
+
+:where(body.page-mapa) .map-radius-input {
+  width: 100%;
+  accent-color: #65a30d;
+  background-color: #f5f5f4;
+}
+
+/* --- ESTILOS DE NAVEGAÇÃO --- */
+:where(body.page-mapa) .bottombar {
+  background: #ffffff;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  padding: 8px 0;
+  position: fixed;
+  bottom: 0; /* CORREÇÃO: Fixa a bottombar no fundo da tela */
+  width: 100%;
+  border-top: 1px solid #ddd;
+  z-index: 1000;
+}
+:where(body.page-mapa) .bottombar .nav-btn {
+  background: transparent;
+  border: none;
+  color: #333;
+  text-decoration: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  cursor: pointer;
+  padding: 5px;
+  flex: 1;
+}
+:where(body.page-mapa) .bottombar .nav-btn i {
+  font-size: 22px;
+  margin-bottom: 2px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+}
+:where(body.page-mapa) .bottombar .nav-btn span {
+  font-size: 12px;
+}
+:where(body.page-mapa) .bottombar .nav-btn.active {
+  color: #ffffff; /* Cor do texto e do ícone quando ativo */
+  font-weight: bold;
+  position: relative;
+}
+
+:where(body.page-mapa) .bottombar .nav-btn.active span {
+  color: #ffffff; /* Cor do texto específica, se desejar */
+}
+
+/* O EFEITO PRINCIPAL: um pseudo-elemento para o "pílula" de fundo */
+:where(body.page-mapa) .bottombar .nav-btn.active::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 80px; /* Largura da "pílula" */
+  height: 40px; /* Altura da "pílula" */
+  background-color: #3A8517; /* Cor do fundo verde-claro */
+  border-radius: 999px; /* Arredonda totalmente a borda */
+  z-index: -1; /* Coloca o elemento atrás do ícone e do texto */
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+:where(body.page-mapa) .sidebar {
+  display: none;
+}
+
+
+@media (min-width: 768px) {
+
+  :where(body.page-mapa) .barra-tarefas {
+    display: none;
+  }
+
+}
+
+
+:where(body.page-mapa) .filter-menu-hidden {
+  display: none;
+}
+
+:where(body.page-mapa) .filter-menu-visible {
+  display: block;
+  position: absolute;
+  top: 100%; /* Posiciona o menu abaixo do botão */
+  right: 0; /* Alinha o menu à direita do contêiner pai */
+  z-index: 25; /* Acima da barra de pesquisa */
+
+  /* Estilos de aparência para o menu */
+  background-color: white;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  padding: 15px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  min-width: 250px;
+  margin-top: 5px;
+}
+
+/* Estilos para os elementos internos do menu */
+:where(body.page-mapa) .filter-menu-visible label {
+  display: block;
+  margin-bottom: 8px;
+}
+
+:where(body.page-mapa) .apply-button {
+  width: 100%;
+  padding: 8px;
+  background-color: #39843C;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  margin-top: 10px;
+  cursor: pointer;
+}
+
+
+/* Estilo para o loader */
+:where(body.page-mapa) #loader-wrapper {
+position: fixed;
+top: 0;
+left: 0;
+width: 100%;
+height: 100%;
+background-color: #fff;
+display: flex;
+justify-content: center;
+align-items: center;
+flex-direction: column;
+z-index: 1000; /* Garante que ele fique na frente de tudo */
+}
+
+/* Exemplo de um spinner simples */
+:where(body.page-mapa) .loader {
+  border: 8px solid #f3f3f3;
+  border-top: 8px solid #3498db;
+  border-radius: 50%;
+  width: 60px;
+  height: 60px;
+  animation: spin 1s linear infinite;
+}
+
+/* Animação do spinner */
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* Classe para esconder elementos */
+:where(body.page-mapa) .hidden {
+  display: none;
+}
+
+
+/* ------------------------------------------------ */
+/* Painel de detalhes do parque */
+/* ------------------------------------------------ */
+
+/* Estilo geral do container de detalhes */
+:where(body.page-mapa) #park-details {
+/* Manter estilos de arrasto */
+touch-action: none;
+transform: translateY(0);
+transition: transform 0.3s ease-out, opacity 0.3s ease-out;
+z-index: 50; /* Z-index alto para ficar acima do mapa e da barra de pesquisa */
+cursor: grab;
+max-height: 85vh;
+min-height: 85vh;
+
+overflow-y: auto;
+
+/* Estilos do 'Card' */
+position: fixed;
+bottom: 60px; /* Altura da bottombar */
+width: 100%;
+background-color: white;
+box-shadow: 0 -4px 10px rgba(0, 0, 0, 0.2);
+border-top-left-radius: 20px;
+border-top-right-radius: 20px;
+padding: 0;
+box-sizing: border-box;
+}
+
+/* Estilo para a barra de topo (header) */
+:where(body.page-mapa) .details-header {
+  display: flex;
+  align-items: center;
+  text-align: center;
+  padding: 15px 10px; /* Aumenta o padding vertical para dar espaço ao "puxador" */
+  background-color: #178724;
+  color: white;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  border-top-left-radius: 20px;
+  border-top-right-radius: 20px;
+}
+
+:where(body.page-mapa) .details-header .back-arrow {
+  font-size: 20px;
+  margin-right: 15px;
+  cursor: pointer;
+}
+
+:where(body.page-mapa) .details-header h2 {
+  flex-grow: 1;
+  text-align: center;
+  margin: 0;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+:where(body.page-mapa) .back-arrow {
+  /* Para que a seta de volta não seja centralizada com o texto, */
+  /* ela precisa de posicionamento absoluto: */
+  position: absolute;
+  left: 15px; /* Ajuste a distância da esquerda conforme necessário */
+  top: 15px; /* Ajuste a distância do topo conforme necessário */
+  z-index: 10; /* Garante que ela fique acima de outros elementos */
+}
+
+
+/* Wrapper da imagem do parque com o botão de favorito */
+:where(body.page-mapa) .park-image-wrapper {
+  position: relative; /* CRUCIAL: Define o contexto para o botão absoluto */
+  padding: 15px 15px 0 15px;
+}
+
+/* Estilo para a imagem de capa */
+:where(body.page-mapa) .park-image-cover {
+  width: 100%; /* Ajustado para preencher o wrapper */
+  height: 200px;
+  object-fit: cover;
+  display: block;
+  border-radius: 12px; /* Arredonda as bordas */
+}
+/* Estilo para o conteúdo (abaixo da imagem) */
+:where(body.page-mapa) .park-content {
+  padding: 15px;
+}
+
+:where(body.page-mapa) .park-title-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+
+:where(body.page-mapa) .park-title-row h1 {
+  flex: 1;
+  margin: 0;
+}
+
+:where(body.page-mapa) .park-content h1 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #1f2937;
+  margin-bottom: 8px;
+}
+
+:where(body.page-mapa) .park-address {
+  font-size: 0.875rem;
+  color: #6b7280;
+  margin-bottom: 16px;
+}
+
+:where(body.page-mapa) .review-author {
+  font-weight: 700;
+  font-size: 0.875rem;
+  color: #1f2937;
+}
+
+:where(body.page-mapa) .review-text {
+  font-size: 0.75rem;
+  color: #4b5563;
+  margin-top: 4px;
+}
+
+:where(body.page-mapa) .review-date {
+  font-size: 0.75rem;
+  color: #9ca3af;
+  margin-top: 4px;
+}
+
+:where(body.page-mapa) .favorite-toggle-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  padding: 8px 12px;
+  border: 1px solid #3A8517;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #2e5a12;
+  font-size: 0.8em;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+:where(body.page-mapa) .favorite-toggle-button.active {
+  background: #3A8517;
+  color: #ffffff;
+}
+
+:where(body.page-mapa) .favorite-toggle-button:hover,
+:where(body.page-mapa) .favorite-toggle-button:focus-visible {
+  background: #eafbe2;
+}
+
+:where(body.page-mapa) .favorite-toggle-button.active:hover,
+:where(body.page-mapa) .favorite-toggle-button.active:focus-visible {
+  background: #368513;
+}
+
+:where(body.page-mapa) .favorite-toggle-button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+/* Estilos de iconografia e títulos */
+:where(body.page-mapa) .park-info-line {
+  display: flex;
+  align-items: center;
+  margin-bottom: 10px;
+  font-size: 14px;
+  color: #333;
+  flex-wrap: wrap; /* Adicionado para permitir quebrar linha se a tela for pequena */
+}
+
+:where(body.page-mapa) .park-info-line i {
+  color:#178724; /* Cor dos ícones, usando o verde principal */
+  margin-right: 10px;
+  width: 20px;
+  text-align: center;
+}
+
+:where(body.page-mapa) .section-title {
+  font-size: 1.1em; /* Ajustado para consistência com o JS */
+  font-weight: bold;
+  color: #333; /* Ajustado para consistência com o JS */
+  margin-top: 15px; /* Ajustado para consistência com o JS */
+  margin-bottom: 10px; /* Ajustado para consistência com o JS */
+  padding-left: 5px; /* Ajustado para consistência com o JS */
+}
+
+/* Estilo do botão "Criar avaliação" */
+:where(body.page-mapa) .create-review-button {
+  background-color:#178724;
+  color: white;
+  padding: 12px 20px;
+  border: none;
+  border-radius: 8px;
+  width: 100%;
+  text-align: center;
+  font-weight: bold;
+  cursor: pointer;
+  margin-top: 15px;
+  margin-bottom: 20px;
+}
+
+/* Estilo para avaliações e participantes */
+:where(body.page-mapa) .review-card {
+  background-color: #f9f9f9;
+  padding: 10px;
+  border-radius: 8px;
+  margin-top: 10px;
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+:where(body.page-mapa) .reviewer-photo {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+:where(body.page-mapa) .participant-photo {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin-right: 5px;
+}
+
+:where(body.page-mapa) .stars {
+  color: gold;
+  font-size: 14px;
+}
+
+/* Horário expandível */
+
+:where(body.page-mapa) .today-hours-display {
+  margin-left: 5px;
+  flex-grow: 1; /* Permite que o texto de horário ocupe o espaço */
+  font-weight: 500;
+}
+
+:where(body.page-mapa) .expand-hours-button {
+  background: none;
+  border: none;
+  color: #467833;
+  cursor: pointer;
+  text-decoration: none; /* Removido underline para melhor visual */
+  font-size: 0.85em;
+  padding: 0;
+  margin-left: 10px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+:where(body.page-mapa) .expand-hours-button i {
+  transition: transform 0.3s ease;
+  color: #467833;
+  width: auto; /* Sobrescreve a largura do ícone padrão */
+}
+
+:where(body.page-mapa) .expand-hours-button .rotate-180 {
+  transform: rotate(180deg);
+}
+
+:where(body.page-mapa) .full-hours-dropdown {
+  margin: 5px 0 15px 30px; /* Alinhamento com os outros itens da linha, com recuo */
+  padding: 10px;
+  border: 1px solid #eee;
+  border-radius: 8px;
+  background-color: #fcfcfc;
+  width: calc(100% - 30px); /* Ajusta a largura pelo recuo */
+  box-sizing: border-box;
+}
+
+:where(body.page-mapa) .full-hours-dropdown p {
+  margin: 3px 0;
+  font-size: 0.9em;
+  line-height: 1.4;
+}
+
+:where(body.page-mapa) .full-hours-dropdown .current-day {
+  font-weight: bold;
+  color: #178724;
+}
+
+/* Botão de criar evento */
+:where(body.page-mapa) .create-event-button {
+  position: absolute; /* MUDADO: De 'fixed' para 'absolute' */
+  top: 180px; /* Alinhamento com o topo do wrapper/imagem */
+  right: 9px; /* Distância da direita para centralizar o botão na borda direita da imagem */
+  width: 57px;
+  height: 57px;
+  background-color: #3A8517; /* Cor verde para destaque */
+  border-radius: 50%; /* Torna o botão circular */
+  color: rgb(255, 255, 255);
+  border: none;
+  display: flex; /* Para centralizar o conteúdo (o ícone) */
+  justify-content: center;
+  align-items: center;
+  font-size: 24px; /* Tamanho do ícone */
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); /* Sombra para dar profundidade */
+  cursor: pointer;
+  z-index: 100;
+}
+
+/* ====================================
+ * Carrossel de amenidades
+ * ==================================== */
+
+:where(body.page-mapa) .amenities-carousel-container {
+  /* Permite a rolagem horizontal */
+  overflow-x: auto;
+  overflow-y: hidden;
+  /* CRUCIAL PARA ARRASTO TOUCH/MOUSE */
+  touch-action: pan-x;
+
+  /* Esconde a barra de rolagem se desejar */
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE and Edge */
+  margin: 15px 0;
+  padding-bottom: 5px;
+}
+
+/* Esconde a barra de rolagem no Chrome/Safari/Opera */
+:where(body.page-mapa) .amenities-carousel-container::-webkit-scrollbar {
+  display: none;
+}
+
+:where(body.page-mapa) .amenities-carousel-track {
+  display: flex;
+  white-space: nowrap;
+  gap: 15px;
+  padding: 0 5px;
+
+  /* Adiciona um cursor visualmente indicativo de que é arrastável */
+  cursor: grab;
+}
+
+:where(body.page-mapa) .amenities-carousel-track:active {
+  /* Altera o cursor enquanto o usuário está clicando e arrastando */
+  cursor: grabbing;
+}
+
+:where(body.page-mapa) .amenity-item {
+  flex-shrink: 0;
+  width: 80px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+}
+
+:where(body.page-mapa) .amenity-item--action {
+  cursor: pointer;
+}
+
+:where(body.page-mapa) .amenity-icon-wrapper {
+  /* Estilo do círculo colorido */
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 5px;
+  background-color: #ddd;
+  transition: transform 0.2s;
+}
+/* Efeito de clique */
+:where(body.page-mapa) .amenity-item:active .amenity-icon-wrapper {
+  transform: scale(0.95);
+}
+
+:where(body.page-mapa) .amenity-icon {
+  /* Estilo do ícone dentro do círculo */
+  width: 35px;
+  height: 35px;
+}
+
+:where(body.page-mapa) .amenity-label {
+  /* Estilo do texto */
+  font-size: 0.75rem;
+  color: #333;
+  white-space: normal;
+  line-height: 1.2;
+}
+
+/* Títulos de seção e divisores para melhor organização */
+:where(body.page-mapa) .section-title {
+  font-size: 1.1em;
+  font-weight: bold;
+  color: #333;
+  margin-top: 15px;
+  margin-bottom: 10px;
+  padding-left: 5px;
+}
+
+:where(body.page-mapa) .section-divider {
+  border: none;
+  height: 1px;
+  background-color: #eee;
+  margin: 15px 0;
+}
+
+/* ====================================
+ * Modal de seleção completa de amenidades
+ * ==================================== */
+
+:where(body.page-mapa) #full-amenities-modal {
+position: fixed;
+top: 0;
+left: 0;
+width: 100%;
+height: 100%;
+background: rgba(0, 0, 0, 0.9);
+display: flex;
+justify-content: center;
+align-items: center;
+z-index: 9999;
+overflow-y: auto;
+}
+
+:where(body.page-mapa) .full-amenities-content-wrapper {
+  background: white;
+  padding: 20px;
+  border-radius: 10px;
+  width: 95%;
+  max-width: 600px;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+  display: flex;
+  flex-direction: column;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+:where(body.page-mapa) .full-amenities-header {
+  font-size: 1.5em;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+:where(body.page-mapa) .full-amenities-grid {
+  display: grid;
+  /* Grade em três colunas */
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
+  margin-bottom: 20px;
+  flex-grow: 1;
+}
+
+:where(body.page-mapa) .full-amenity-item {
+  text-align: center;
+  padding: 10px;
+  border-radius: 8px;
+  /* Efeito hover para indicar que é selecionável */
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+:where(body.page-mapa) .full-amenity-item:hover {
+  background-color: #f0f0f0;
+}
+
+:where(body.page-mapa) .full-amenity-icon-wrapper {
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  margin: 0 auto 5px auto;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: #f7f7f7; /* Cor de fundo clara para a tela de seleção */
+  border: 2px solid #ddd;
+}
+
+:where(body.page-mapa) .full-amenity-icon {
+  width: 35px;
+  height: 35px;
+}
+
+:where(body.page-mapa) .full-amenity-label {
+  font-size: 0.8em;
+  font-weight: 500;
+  color: #333;
+}
+
+:where(body.page-mapa) .full-amenities-save-button {
+  padding: 12px;
+  background-color: #3A8517;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: bold;
+  margin-bottom: 10px;
+}
+
+:where(body.page-mapa) .full-amenities-close-button {
+  padding: 10px;
+  background-color: #ccc;
+  color: #333;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+/* Estrelas do modal de avaliação */
+:where(body.page-mapa) #review-stars .fa-star {
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+:where(body.page-mapa) #review-stars .fa-star:hover {
+  transform: scale(1.2);
+}
+
+/* Card de avaliação */
+:where(body.page-mapa) .review-card {
+  display: flex;
+  gap: 12px;
+  padding: 15px;
+  background: #f9f9f9;
+  border-radius: 8px;
+  margin-bottom: 12px;
+  transition: box-shadow 0.2s ease;
+}
+
+:where(body.page-mapa) .review-card:hover {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+:where(body.page-mapa) .reviewer-photo {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+:where(body.page-mapa) .review-card .stars {
+  margin: 5px 0;
+  font-size: 0.9em;
+}
+
+:where(body.page-mapa) .review-card .stars i {
+  margin-right: 2px;
+}
+
+/* Botão de avaliar */
+:where(body.page-mapa) .write-review-button {
+  transition: all 0.3s ease;
+}
+
+:where(body.page-mapa) .write-review-button:hover {
+  background-color: #37850F;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(94, 217, 37, 0.3);
+}
+
+/* Modal de avaliação */
+:where(body.page-mapa) #add-review-modal textarea {
+  font-size: 0.95em;
+}
+
+:where(body.page-mapa) #add-review-modal textarea:focus {
+  outline: none;
+  border-color: #3A8517;
+  box-shadow: 0 0 0 3px rgba(94, 217, 37, 0.1);
+}
+
+/* Responsividade */
+@media (max-width: 600px) {
+
+  :where(body.page-mapa) #add-review-modal > div {
+    width: 95% !important;
+    padding: 20px !important;
+  }
+  
+  :where(body.page-mapa) #review-stars {
+    font-size: 1.8em !important;
+  }
+  
+  :where(body.page-mapa) .review-card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  
+  :where(body.page-mapa) .reviewer-photo {
+    margin-bottom: 8px;
+  }
+
+}
+
+/* ==========================================================================
+   Moderação de denúncias (telas/admin/denuncias.php)
+   Escopo: body.page-admin-denuncias
+   ========================================================================== */
+
+.page-admin-denuncias {
+    /* Aliases aos tokens globais */
+    --verde: var(--spark-verde-escuro);
+    --verde-claro: var(--spark-verde-selecao);
+    --fundo: var(--spark-verde-suave);
+    --texto: var(--spark-texto);
+    --mutado: var(--spark-texto-mutado);
+    --borda: var(--spark-borda-suave);
+    --branco: var(--spark-superficie);
+    --vermelho: var(--spark-perigo);
+    --amarelo: var(--spark-aviso);
+}
+
+:where(body.page-admin-denuncias), :where(body.page-admin-denuncias) * { box-sizing: border-box; }
+
+body:where(.page-admin-denuncias) {
+    margin: 0;
+    font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: var(--fundo);
+    color: var(--texto);
+    line-height: 1.5;
+}
+
+:where(body.page-admin-denuncias) .admin-header {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    justify-content: space-between;
+    align-items: center;
+    padding: 24px clamp(16px, 4vw, 40px);
+    background: var(--verde);
+    color: var(--branco);
+}
+
+:where(body.page-admin-denuncias) .admin-eyebrow {
+    display: inline-block;
+    font-size: .75rem;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    opacity: .85;
+    margin-bottom: 4px;
+}
+
+:where(body.page-admin-denuncias) .admin-header h1 { margin: 0 0 4px; font-size: clamp(1.35rem, 2.5vw, 1.8rem); }
+:where(body.page-admin-denuncias) .admin-subtitulo { margin: 0; font-size: .92rem; opacity: .92; max-width: 60ch; }
+
+:where(body.page-admin-denuncias) .btn-voltar {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--branco);
+    color: var(--verde);
+    text-decoration: none;
+    font-weight: 700;
+    padding: 10px 14px;
+    border-radius: 8px;
+}
+:where(body.page-admin-denuncias) .btn-voltar:hover { background: #F7FBF4; }
+:where(body.page-admin-denuncias) .btn-voltar:focus-visible,
+:where(body.page-admin-denuncias) .btn-acao:focus-visible,
+:where(body.page-admin-denuncias) a:focus-visible {
+    outline: 3px solid #ffbf47;
+    outline-offset: 2px;
+}
+
+:where(body.page-admin-denuncias) .admin-main {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 24px 16px 64px;
+}
+
+:where(body.page-admin-denuncias) .alerta {
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin: 0 0 18px;
+    font-weight: 600;
+}
+:where(body.page-admin-denuncias) .alerta.sucesso { background: #dff5d8; color: #1b5e20; border: 1px solid #a7d99b; }
+
+:where(body.page-admin-denuncias) .resumo {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 12px;
+    margin-bottom: 24px;
+}
+:where(body.page-admin-denuncias) .resumo-card {
+    background: var(--branco);
+    border: 1px solid var(--borda);
+    border-radius: 10px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+:where(body.page-admin-denuncias) .resumo-card span { font-size: .8rem; color: var(--mutado); }
+:where(body.page-admin-denuncias) .resumo-card strong { font-size: 1.6rem; color: var(--verde); }
+:where(body.page-admin-denuncias) .resumo-card.total { background: #eef6e8; }
+
+:where(body.page-admin-denuncias) .denuncia-card {
+    background: var(--branco);
+    border: 1px solid var(--borda);
+    border-left: 5px solid var(--amarelo);
+    border-radius: 12px;
+    padding: 18px;
+    margin-bottom: 18px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .04);
+}
+:where(body.page-admin-denuncias) .denuncia-card.status-aceita { border-left-color: var(--verde); }
+:where(body.page-admin-denuncias) .denuncia-card.status-rejeitada { border-left-color: #8a8f98; }
+:where(body.page-admin-denuncias) .denuncia-card.status-em_analise { border-left-color: #1d6fb8; }
+
+:where(body.page-admin-denuncias) .denuncia-topo {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+}
+:where(body.page-admin-denuncias) .denuncia-tags { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+:where(body.page-admin-denuncias) .tag {
+    display: inline-block;
+    font-size: .75rem;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: #eef1ea;
+    color: #394234;
+}
+:where(body.page-admin-denuncias) .tag.status-pendente { background: #fff3cd; color: #664d03; }
+:where(body.page-admin-denuncias) .tag.status-em_analise { background: #dbeafe; color: #1e40af; }
+:where(body.page-admin-denuncias) .tag.status-aceita { background: #dff5d8; color: #1b5e20; }
+:where(body.page-admin-denuncias) .tag.status-rejeitada { background: #eceff1; color: #455a64; }
+:where(body.page-admin-denuncias) .denuncia-id { font-size: .8rem; color: var(--mutado); }
+:where(body.page-admin-denuncias) .denuncia-data { font-size: .8rem; color: var(--mutado); }
+
+:where(body.page-admin-denuncias) .denuncia-corpo {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px;
+}
+:where(body.page-admin-denuncias) .bloco {
+    background: #fafbf8;
+    border: 1px solid var(--borda);
+    border-radius: 8px;
+    padding: 12px;
+}
+:where(body.page-admin-denuncias) .bloco h2 { margin: 0 0 8px; font-size: .95rem; color: var(--verde); }
+:where(body.page-admin-denuncias) .bloco p { margin: 0 0 6px; font-size: .9rem; }
+:where(body.page-admin-denuncias) .comentario {
+    margin: 8px 0 0;
+    padding: 10px 12px;
+    border-left: 3px solid var(--verde-claro);
+    background: var(--branco);
+    border-radius: 4px;
+    font-size: .9rem;
+    white-space: normal;
+}
+:where(body.page-admin-denuncias) .aviso-removida { color: var(--mutado); }
+:where(body.page-admin-denuncias) .imagem-link a { color: var(--verde); font-weight: 600; }
+:where(body.page-admin-denuncias) .resolvido-info { color: var(--mutado); }
+
+:where(body.page-admin-denuncias) .acoes-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--borda);
+}
+:where(body.page-admin-denuncias) .btn-acao {
+    border: 1px solid var(--borda);
+    background: var(--branco);
+    color: var(--texto);
+    padding: 8px 12px;
+    border-radius: 8px;
+    font: inherit;
+    font-size: .85rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+:where(body.page-admin-denuncias) .btn-acao:hover { background: #eef1ea; }
+:where(body.page-admin-denuncias) .btn-acao.aceitar { background: #e5f5de; border-color: #9bcf8a; color: #1b5e20; }
+:where(body.page-admin-denuncias) .btn-acao.rejeitar { background: #f1f3f5; }
+:where(body.page-admin-denuncias) .btn-acao.remover { background: #fde8e6; border-color: #f0b3ad; color: var(--vermelho); }
+
+:where(body.page-admin-denuncias) .vazio {
+    text-align: center;
+    background: var(--branco);
+    border: 1px dashed #b9c4ae;
+    border-radius: 12px;
+    padding: 40px 20px;
+    color: var(--mutado);
+}
+:where(body.page-admin-denuncias) .vazio i { font-size: 2rem; color: var(--verde-claro); margin-bottom: 8px; }
+:where(body.page-admin-denuncias) .vazio h2 { margin: 0 0 6px; font-size: 1.1rem; color: var(--texto); }
+:where(body.page-admin-denuncias) .vazio p { margin: 0; }
+
+/* ==========================================================================
+   Acesso negado (403 de telas/admin/denuncias.php)
+   Escopo: body.page-acesso-negado
+   ========================================================================== */
+
+body:where(.page-acesso-negado) {font-family:system-ui,sans-serif;background:#f6f8ff;color:#212529;display:flex;min-height:100vh;align-items:center;justify-content:center;margin:0;padding:20px}
+:where(body.page-acesso-negado) main {background:#fff;padding:28px;border-radius:12px;max-width:420px;text-align:center;box-shadow:0 10px 25px rgba(0,0,0,.12)}
+:where(body.page-acesso-negado) h1 {font-size:1.25rem;color:#b42318;margin:0 0 10px}
+:where(body.page-acesso-negado) p {margin:0 0 18px;line-height:1.5}
+:where(body.page-acesso-negado) a {display:inline-block;background:#448019;color:#fff;text-decoration:none;padding:10px 16px;border-radius:8px;font-weight:600}
+
+/* ==========================================================================
+   Sessão expirada (403 de includes/csrf.php)
+   Escopo: body.page-sessao-expirada
+   ========================================================================== */
+
+body:where(.page-sessao-expirada) {font-family:system-ui,sans-serif;background:#7CBD64;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;padding:20px}
+:where(body.page-sessao-expirada) .box {background:#fff;padding:32px;border-radius:12px;max-width:420px;text-align:center;box-shadow:0 10px 25px rgba(0,0,0,.15)}
+:where(body.page-sessao-expirada) h1 {font-size:20px;color:#2e5a12;margin:0 0 12px}
+:where(body.page-sessao-expirada) p {color:#444;line-height:1.5;margin:0 0 20px}
+:where(body.page-sessao-expirada) a {display:inline-block;background:#448019;color:#fff;text-decoration:none;padding:10px 18px;border-radius:8px;font-weight:600}
+
+/* ==========================================================================
+   Erro interno 500 (includes/http.php)
+   Escopo: body.page-erro-interno
+   ========================================================================== */
+
+body:where(.page-erro-interno) {font-family:system-ui,sans-serif;background:#F8F9FA;color:#212529;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;padding:20px}
+:where(body.page-erro-interno) .box {background:#fff;padding:28px;border-radius:12px;max-width:460px;text-align:center;box-shadow:0 10px 25px rgba(0,0,0,.12)}
+:where(body.page-erro-interno) h1 {font-size:1.25rem;color:#B42318;margin:0 0 10px}
+:where(body.page-erro-interno) p {line-height:1.5;margin:0 0 16px}
+:where(body.page-erro-interno) code {font-size:.85rem;color:#6c757d}
+
+/* ==========================================================================
+   Alterar senha (telas/usuario/alterar_senha.php)
+   Escopo: body.page-alterar-senha
+   ========================================================================== */
+
+/* Estilos Globais */
+.page-alterar-senha {
+    /* Aliases aos tokens globais */
+    --primary-green: var(--spark-verde-vivo);
+    --dark-green: var(--spark-verde);
+    --light-gray: var(--spark-fundo-neutro);
+    --text-color: var(--spark-texto);
+    --label-color: var(--spark-texto-mutado);
+    --border-color: var(--spark-borda);
+}
+
+:where(body.page-alterar-senha), :where(body.page-alterar-senha) * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body:where(.page-alterar-senha) {
+    font-family: 'Inter', sans-serif;
+    background-color: var(--dark-green);
+    color: var(--text-color);
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden; /* Evita a rolagem da página inteira */
+}
+
+/* ==========================================================================
+   Contato (telas/usuario/contato.php)
+   Escopo: body.page-contato
+   ========================================================================== */
+
+/* Define o fundo da página inteira */
+body:where(.page-contato) {
+    background-color: #ffffff;
+    min-height: 100vh; 
+}
+
+/* Variáveis de cores */
+.page-contato {
+    /* Aliases aos tokens globais */
+    --texto-claro: var(--spark-superficie);
+    --cor-primaria: var(--spark-verde);
+    --texto-mutado: var(--spark-texto-mutado);
+    --cor-divisor: var(--spark-borda);
+}
+
+/* 1. Cabeçalho (Appbar) */
+:where(body.page-contato) .appbar { 
+     background-color: #178724; /* Mesmo verde primário do global.css */
+    color: var(--texto-claro);
+    
+    /* Altura do cabeçalho */
+    padding-bottom: 150px; /* Aumenta o espaço inferior */
+
+    border-bottom: none;
+    justify-content: flex-start; /* Alinha itens à esquerda */
+    gap: 16px;
+        display: flex; /* Adicione se não estiver definido */
+    align-items: center; /* Centraliza verticalmente o conteúdo */
+    position: relative; 
+    overflow: visible; /* Garante que o avatar possa 'sair' da área do cabeçalho se necessário */
+}
+
+:where(body.page-contato) .appbar .icon-btn {
+    color: var(--texto-claro);
+    font-size: 20px;
+    position: relative; 
+    z-index: 1; 
+}
+:where(body.page-contato) .appbar h1 {
+    flex-grow: 1;
+    text-align: center;
+    /* Centralização do título */
+    margin-top: 20px;
+    margin-left: -40px; 
+    font-size: 20px;
+}
+
+/* 2. Conteúdo Principal (O "card" branco) */
+:where(body.page-contato) .app-content {
+    background-color: #FFFFFF;
+    position: relative;
+    z-index: 2;
+    /* Ajusta para o conteúdo começar na altura correta abaixo do avatar */
+    margin-top: -70px; 
+    padding: 100px 16px 60px 16px; 
+}
+
+/* 3. Seção do Perfil (Avatar) - POSICIONAMENTO */
+:where(body.page-contato) .profile-edit-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    
+    position: absolute; 
+    /* Ajuste de posicionamento vertical */
+    bottom: -40px; 
+    left: 50%; 
+    transform: translateX(-50%); 
+    z-index: 10; 
+}
+
+/* 3.1 Estilo do avatar */
+:where(body.page-contato) .avatar-contact { 
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 5px solid white; /* Borda branca para destacar */
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+
+
+/* 4. Estilos de Contato (Informações) - Mantidos do passo anterior */
+:where(body.page-contato) .contact-info {
+    margin-top: 20px;
+    padding: 10px 0;
+}
+
+:where(body.page-contato) .contact-info h2 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #333;
+    margin-bottom: 20px;
+}
+
+:where(body.page-contato) .contact-item {
+    margin-bottom: 24px;
+    position: relative;
+    padding-bottom: 8px; 
+    border-bottom: 1px solid var(--cor-divisor);
+}
+
+:where(body.page-contato) .contact-item .label {
+    display: block;
+    color: var(--texto-mutado);
+    font-size: 14px;
+    margin-bottom: 8px;
+}
+
+:where(body.page-contato) .contact-item .value {
+    display: flex;
+    align-items: center;
+    font-size: 16px;
+    color: #333;
+    font-weight: 500;
+    padding-bottom: 10px;
+}
+
+:where(body.page-contato) .contact-item .icon {
+    font-size: 20px;
+    color: var(--cor-primaria);
+    margin-right: 15px; 
+}
+
+:where(body.page-contato) .contact-item .value a {
+    color: #333; 
+    text-decoration: none;
+    font-weight: 500;
+}
+
+/* 5. Rodapé (Direitos Reservados) */
+:where(body.page-contato) .footer {
+    text-align: center;
+    color: #333;
+    box-shadow: none;
+    margin-bottom: 10px;
+}
+
+/* ==========================================================================
+   Editar perfil (telas/usuario/editar_perfil.php)
+   Escopo: body.page-editar-perfil
+   ========================================================================== */
+
+/* Fundo da página */
+body:where(.page-editar-perfil) {
+    background-color: #ffffff; /* Um cinza-azulado bem claro */
+}
+
+/* 1. Cabeçalho (Appbar) */
+:where(body.page-editar-perfil) .edit-appbar {
+    background-color: #178724; /* Mesmo verde primário do global.css */
+    color: var(--texto-claro);
+    
+    /* Altura do cabeçalho */
+    padding-bottom: 150px; /* Aumenta o espaço inferior */
+
+    border-bottom: none;
+    justify-content: flex-start; /* Alinha itens à esquerda */
+    gap: 16px;
+        display: flex; /* Adicione se não estiver definido */
+    align-items: center; /* Centraliza verticalmente o conteúdo */
+    position: relative; 
+    overflow: visible; /* Garante que o avatar possa 'sair' da área do cabeçalho se necessário */
+}
+
+:where(body.page-editar-perfil) .edit-appbar .icon-btn {
+    color: var(--texto-claro);
+    font-size: 20px;
+    position: relative; 
+    z-index: 1; 
+}
+:where(body.page-editar-perfil) .edit-appbar h1 {
+    flex-grow: 1;
+    text-align: center;
+    /* Mantido o ajuste negativo para centralizar */
+    margin-left: -40px; 
+}
+/* 2. Conteúdo Principal (O "card" branco) */
+:where(body.page-editar-perfil) .app-content {
+    background-color: #FFFFFF;
+    position: relative;
+    z-index: 2;
+    margin-top: 100px;
+}
+
+/* 3. Seção de edição do perfil (avatar) */
+:where(body.page-editar-perfil) .profile-edit-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 32px; /* Esta margem pode ser ajustada ou removida */
+    
+    /* Container da imagem */
+    position: absolute; 
+    bottom: -60px; /* Ajuste este valor. -60px puxa 60px para baixo (fora do header) */
+    left: 50%; /* Centraliza horizontalmente */
+    transform: translateX(-50%); /* Ajuste final para centralizar perfeitamente */
+    z-index: 10; /* Garante que a foto fique acima do conteúdo abaixo */
+}
+
+/* 1. Container de posicionamento */
+:where(body.page-editar-perfil) .avatar-container {
+    /* Permite posicionar os elementos filhos em relação ao container */
+    position: relative; 
+    display: inline-block; /* Garante que o container tenha apenas o tamanho da imagem */
+    margin-bottom: 16px; /* Mantém o espaçamento que estava no .avatar-large */
+}
+
+/* 2. Ícone/botão de upload (label) */
+:where(body.page-editar-perfil) .btn-upload-avatar {
+    /* Retira o ícone do fluxo normal */
+    position: absolute; 
+    
+    /* Posição no canto inferior direito */
+    bottom: 0; 
+    right: 0;
+    
+    /* Estilização para o ícone */
+    background-color: var(--cor-detalhes); /* Use a cor primária ou um fundo sólido */
+    color: #ffffff;
+    border-radius: 50%;
+    width: 46px; /* Tamanho do círculo do botão */
+    height: 46px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    
+    /* Ajuste fino se a borda da foto for grande */
+    transform: translate(5px, 30px); /* Move ligeiramente para fora da borda */
+}
+
+:where(body.page-editar-perfil) .btn-upload-avatar i {
+    font-size: 22px; /* Tamanho do ícone de câmera */
+    margin: 0; /* Remove margem desnecessária */
+}
+
+/* 3. Ajuste no Avatar */
+:where(body.page-editar-perfil) .avatar-large {
+    /* Mantém o estilo, mas pode remover o margin-bottom (movido para o .avatar-container) */
+    width: 200px;
+    height: 200px;
+    border-radius: 50%;
+    object-fit: cover;
+        transform: translate(0px, 70px); /* Move ligeiramente para fora da borda */
+
+}
+
+/* 4. Campos do Formulário (Estilo Minimalista) */
+:where(body.page-editar-perfil) .form-field-group {
+    margin-bottom: 24px;
+    position: relative;
+}
+
+:where(body.page-editar-perfil) .form-field-group label {
+    display: block;
+    color: var(--texto-mutado);
+    font-size: 14px;
+    margin-bottom: 8px;
+}
+
+:where(body.page-editar-perfil) .form-field-group input {
+    width: 100%;
+    border: none;
+    border-bottom: 1px solid var(--cor-divisor);
+    padding: 10px 4px;
+    font-size: 16px;
+    background-color: transparent;
+    transition: border-color 0.3s;
+}
+
+:where(body.page-editar-perfil) .form-field-group input:focus {
+    outline: none;
+    border-bottom: 2px solid var(--cor-primaria);
+}
+/* Estilo para campo readonly */
+:where(body.page-editar-perfil) .form-field-group input[readonly] {
+    color: var(--texto-mutado);
+    cursor: not-allowed;
+}
+
+
+/* 5. Botão Principal de Salvar */
+:where(body.page-editar-perfil) .btn-primary-large {
+    width: 100%;
+    padding: 16px;
+    background-color: #178724; /* Verde limão vibrante */
+    color: var(--texto-claro);
+    border: none;
+    border-radius: 12px;
+    font-size: 18px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 24px;
+    transition: background-color 0.2s;
+}
+
+:where(body.page-editar-perfil) .btn-primary-large:hover {
+    background-color: #4d7c0f;
+}
+
+/* Oculta a barra de navegação inferior nesta tela */
+:where(body.page-editar-perfil) .bottombar {
+    display: none;
+}
+
+/* ==========================================================================
+   Minha conta (telas/usuario/teladeusuario.php)
+   Escopo: body.page-usuario-conta
+   ========================================================================== */
+
+/* Cabeçalho da Página de Usuário */
+:where(body.page-usuario-conta) .user-header {
+    background-color: var(--cor-primaria);
+    color: var(--texto-claro);
+    padding: 24px 16px;
+    padding-top: 48px; /* Mais espaço no topo para status bar */
+}
+
+:where(body.page-usuario-conta) .user-header h1 {
+    font-size: 28px;
+    font-weight: 700;
+    margin-bottom: 24px;
+}
+
+:where(body.page-usuario-conta) .user-info {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+:where(body.page-usuario-conta) .user-info .avatar {
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+:where(body.page-usuario-conta) .user-meta span {
+    display: block;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+:where(body.page-usuario-conta) .user-meta h2 {
+    font-size: 20px;
+    font-weight: 600;
+    margin: 0;
+}
+
+:where(body.page-usuario-conta) .user-info .edit-link {
+    margin-left: auto;
+    color: white;
+    font-size: 22px;
+}
+
+/* Lista de Configurações */
+:where(body.page-usuario-conta) .settings-list {
+    background-color: #FFFFFF;
+}
+
+/* Item da Lista */
+:where(body.page-usuario-conta) .settings-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 0;
+    cursor: pointer;
+}
+:where(body.page-usuario-conta) .settings-list a:last-child .settings-item {
+    border-bottom: none;
+}
+
+:where(body.page-usuario-conta) .settings-divisor {
+    border-bottom: 2px solid var(--cor-divisor);
+    margin-top: 10px;
+    margin-bottom: 10px;
+    width: 100%;
+}
+
+:where(body.page-usuario-conta) .item-content {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    color: #B4B4B4;
+}
+
+:where(body.page-usuario-conta) .item-content-perigo {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    color: #B4B4B4;
+}
+
+:where(body.page-usuario-conta) .item-content-secundario {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    color: #B4B4B4;
+}
+
+:where(body.page-usuario-conta) .item-content .icon-circle {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    font-size: 14px;
+    color: var(--cor-icone-padrao);
+    background-color: var(--cor-detalhes);
+}
+
+:where(body.page-usuario-conta) .item-content-perigo .icon-circle {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    font-size: 14px;
+    color: var(--cor-icone-perigo);
+    background-color: var(--cor-detalhes);
+}
+
+:where(body.page-usuario-conta) .item-content-secundario .icon-circle {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    font-size: 14px;
+    color: var(--cor-icone-secundario);
+    background-color: var(--cor-detalhes);
+}
+
+:where(body.page-usuario-conta) .item-content span {
+    font-size: 16px;
+    font-weight: 500;
+}
+
+:where(body.page-usuario-conta) .settings-item .fa-angle-right {
+    color: #B4B4B4;
+}
+
+/* Variação para item de perigo (Sair) */
+:where(body.page-usuario-conta) .settings-item.danger .icon-circle {
+    background-color: var(--cor-perigo);
+}
+:where(body.page-usuario-conta) .settings-item.danger .item-content span {
+    color: var(--cor-perigo);
+}
+
+:where(body.page-usuario-conta) .angle {
+    color: #B4B4B4;
+
+}
+
+/* ==========================================================================
+   Perfil público (telas/usuario/usuario.php)
+   Escopo: body.page-usuario
+   ========================================================================== */
+
+/* --- RESET --- */
+:where(body.page-usuario), :where(body.page-usuario) * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body:where(.page-usuario) {
+  margin: 0; padding: 0;
+  font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  background-color: #ffffff;
+  padding-bottom: 80px;
+}
+
+/* --- HEADER --- */
+:where(body.page-usuario) .profile-header {
+    background-color: #18872B; 
+    padding-bottom: 50px; 
+    border-bottom-left-radius: 20px;
+    border-bottom-right-radius: 20px;
+    position: relative;
+    margin-bottom: 50px; 
+}
+
+:where(body.page-usuario) .header-top { padding: 20px; }
+
+:where(body.page-usuario) .back-btn {
+    background: none; border: none; color: white;
+    font-size: 24px; cursor: pointer;
+}
+
+:where(body.page-usuario) .avatar-container {
+    position: absolute;
+    bottom: -50px; 
+    left: 50%;
+    transform: translateX(-50%);
+    width: 110px; height: 110px;
+    background-color: #fff;
+    border-radius: 50%;
+    padding: 4px; 
+    box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+}
+
+:where(body.page-usuario) .profile-avatar {
+    width: 100%; height: 100%;
+    border-radius: 50%; object-fit: cover; background-color: #eee;
+}
+
+/* --- CONTEÚDO --- */
+:where(body.page-usuario) .profile-content { padding: 10px 20px; text-align: center; }
+
+:where(body.page-usuario) .profile-name { margin: 0; font-size: 22px; font-weight: 700; color: #333; }
+:where(body.page-usuario) .profile-username { margin: 2px 0 5px 0; color: #888; font-size: 14px; }
+:where(body.page-usuario) .member-since { font-size: 12px; color: #aaa; margin-bottom: 20px; }
+
+/* Estatísticas */
+:where(body.page-usuario) .stats-row {
+    display: flex; justify-content: space-around;
+    margin-bottom: 20px; padding: 0 20px;
+}
+
+:where(body.page-usuario) .stat-item { display: flex; flex-direction: column; align-items: center; }
+:where(body.page-usuario) .stat-number { font-size: 18px; font-weight: 700; color: #18872B; }
+:where(body.page-usuario) .stat-label { font-size: 12px; color: #666; }
+
+/* Botões */
+:where(body.page-usuario) .action-area { margin-bottom: 20px; }
+:where(body.page-usuario) .btn-action {
+    border: none; padding: 10px 30px; border-radius: 30px;
+    font-size: 15px; font-weight: 600; cursor: pointer;
+    width: 80%; max-width: 300px; transition: 0.2s;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+:where(body.page-usuario) .btn-seguir { background-color: #18872B; color: white; }
+:where(body.page-usuario) .btn-seguindo { background-color: #e0e0e0; color: #333; border: 1px solid #ccc; }
+:where(body.page-usuario) .btn-edit { background-color: transparent; border: 2px solid #18872B; color: #18872B; }
+
+:where(body.page-usuario) .divider { border: none; border-top: 1px solid #eee; margin: 20px 0; }
+
+/* --- EVENTOS --- */
+:where(body.page-usuario) .events-container { text-align: left; }
+:where(body.page-usuario) .event-section { margin-bottom: 30px; }
+
+:where(body.page-usuario) .section-title {
+    font-size: 16px; font-weight: 700;
+    margin-bottom: 15px; display: flex; align-items: center; gap: 8px;
+}
+:where(body.page-usuario) .title-created { color: #18872B; } 
+:where(body.page-usuario) .title-participating { color: #F57C00; } 
+
+:where(body.page-usuario) .cards-grid {
+    display: grid; grid-template-columns: 1fr; gap: 12px;
+}
+
+:where(body.page-usuario) .event-card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 12px;
+    display: flex; align-items: center; gap: 15px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    transition: transform 0.2s, box-shadow 0.2s; /* Suavização adicionada */
+    cursor: pointer; /* Mãozinha ao passar o mouse */
+}
+
+/* Efeito Hover para indicar clique */
+:where(body.page-usuario) .event-card:active { transform: scale(0.98); }
+:where(body.page-usuario) .event-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+/* Estilos específicos de borda */
+:where(body.page-usuario) .card-created { border-left: 4px solid #18872B; }
+:where(body.page-usuario) .card-participating { border-left: 4px solid #F57C00; }
+
+:where(body.page-usuario) .card-date {
+    background-color: #f0f0f0;
+    border-radius: 8px;
+    width: 50px; height: 50px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    font-weight: 700; color: #333; font-size: 14px;
+}
+
+:where(body.page-usuario) .card-info h4 {
+    margin: 0 0 4px 0; font-size: 15px; color: #333;
+}
+:where(body.page-usuario) .card-info .time {
+    font-size: 12px; color: #888; display: flex; align-items: center; gap: 5px;
+}
+
+:where(body.page-usuario) .empty-msg {
+    font-size: 13px; color: #aaa; font-style: italic; padding-left: 10px;
+}
+
+/* ==========================================================================
+   Componentes gerados por JavaScript
+   ========================================================================== */
+
+/* Utilitário compartilhado */
+.header-spacer {
+    width: 24px;
+}
+
+/* auth/recuperar-senha */
+:where(body.page-recuperar) #form_title {
+    font-size: 20pt;
+}
+
+:where(body.page-recuperar) #erro-servidor,
+:where(body.page-recuperar) #sucesso-servidor {
+    display: none;
+    padding: 10px;
+    border-radius: 5px;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+:where(body.page-recuperar) #erro-servidor {
+    color: #D32F2F;
+    background-color: #FFCDD2;
+}
+
+:where(body.page-recuperar) #sucesso-servidor {
+    color: #1B5E20;
+    background-color: #C8E6C9;
+}
+
+:where(body.page-recuperar) #email-error {
+    color: red;
+    font-size: 12px;
+    display: none;
+    width: 100%;
+    margin-top: 5px;
+}
+
+/* telas/evento */
+:where(body.page-evento) .confirmar-presenca-form {
+    margin: 0;
+}
+
+:where(body.page-evento) #imagemAvaliacao {
+    display: none;
+}
+
+/* telas/mapa */
+:where(body.page-mapa) .map-config-alert {
+    position: fixed;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 200;
+    background: #fff3cd;
+    color: #664d03;
+    border: 1px solid #ffecb5;
+    padding: 10px 16px;
+    border-radius: 8px;
+    max-width: 90%;
+    font-size: 14px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+:where(body.page-mapa) .is-hidden {
+    display: none;
+}
+
+:where(body.page-mapa) .map-modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.7);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+:where(body.page-mapa) .map-modal-overlay--review {
+    z-index: 8500;
+}
+
+:where(body.page-mapa) .map-modal-overlay--event {
+    z-index: 8000;
+}
+
+:where(body.page-mapa) .map-modal-card {
+    background: white;
+    width: 90%;
+    max-width: 450px;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+}
+
+:where(body.page-mapa) .map-modal-card--event {
+    padding: 20px;
+    max-width: 400px;
+    border-radius: 10px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+:where(body.page-mapa) .map-modal-title {
+    color: #333;
+}
+
+:where(body.page-mapa) .map-modal-title--review {
+    font-size: 1.3em;
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+:where(body.page-mapa) .map-modal-title--event {
+    font-size: 1.2em;
+    margin-bottom: 15px;
+}
+
+:where(body.page-mapa) .map-review-section {
+    margin-bottom: 20px;
+}
+
+:where(body.page-mapa) .map-review-rating {
+    text-align: center;
+}
+
+:where(body.page-mapa) .map-review-caption {
+    margin-bottom: 10px;
+    font-weight: bold;
+    color: #555;
+}
+
+:where(body.page-mapa) #review-stars {
+    font-size: 2em;
+    cursor: pointer;
+}
+
+:where(body.page-mapa) .review-rating-star {
+    color: #ddd;
+    margin: 0 3px;
+}
+
+:where(body.page-mapa) .review-rating-star.fa-solid {
+    color: gold;
+}
+
+:where(body.page-mapa) .map-review-label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 8px;
+    color: #555;
+}
+
+:where(body.page-mapa) .map-review-textarea {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    resize: vertical;
+    font-family: inherit;
+}
+
+:where(body.page-mapa) .map-review-submit {
+    width: 100%;
+    padding: 12px;
+    background-color: #3A8517;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+    margin-bottom: 10px;
+    font-size: 1em;
+}
+
+:where(body.page-mapa) .map-review-cancel {
+    width: 100%;
+    padding: 12px;
+    background-color: #ccc;
+    color: #333;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 1em;
+}
+
+:where(body.page-mapa) .map-event-field {
+    margin-bottom: 10px;
+}
+
+:where(body.page-mapa) .map-event-field--last {
+    margin-bottom: 20px;
+}
+
+:where(body.page-mapa) .map-event-label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+
+:where(body.page-mapa) .map-event-input {
+    width: 100%;
+    padding: 8px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+}
+
+:where(body.page-mapa) .map-event-textarea {
+    resize: none;
+}
+
+:where(body.page-mapa) .map-event-input--readonly {
+    background-color: #eee;
+}
+
+:where(body.page-mapa) .map-event-save {
+    width: 100%;
+    padding: 10px;
+    background-color: #3A8517;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+:where(body.page-mapa) .map-event-close {
+    width: 100%;
+    padding: 10px;
+    background-color: #ccc;
+    color: #333;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+:where(body.page-mapa) .amenity-icon-wrapper {
+    background-color: white;
+    border: 4px solid var(--amenity-color, #ddd);
+}
+
+:where(body.page-mapa) .amenity-count {
+    display: block;
+    font-size: 0.7em;
+    color: gray;
+}
+
+:where(body.page-mapa) .full-amenity-item .full-amenity-icon-wrapper {
+    background-color: white;
+    border: 4px solid var(--amenity-color, #ddd);
+}
+
+:where(body.page-mapa) .full-amenity-item.is-selected .full-amenity-icon-wrapper {
+    background-color: var(--amenity-color, #ddd);
+}
+
+:where(body.page-mapa) .full-amenity-item.is-selected .full-amenity-icon {
+    filter: brightness(0) invert(1);
+}
+
+:where(body.page-mapa) .review-star {
+    color: #ccc;
+}
+
+:where(body.page-mapa) .review-star.is-active {
+    color: gold;
+}
+
+:where(body.page-mapa) .review-report-button {
+    margin-top: 8px;
+    padding: 4px 8px;
+    border: 1px solid #f0b3ad;
+    border-radius: 6px;
+    background: #fde8e6;
+    color: #b42318;
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+:where(body.page-mapa) .park-reviews-empty {
+    text-align: center;
+    padding: 20px;
+    font-size: 0.875rem;
+    color: #6b7280;
+}
+
+:where(body.page-mapa) .park-website-link {
+    color: #467833;
+}
+
+:where(body.page-mapa) .park-reviews-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+:where(body.page-mapa) .reviews-count-title {
+    margin: 0;
+}
+
+:where(body.page-mapa) .write-review-button {
+    padding: 8px 15px;
+    background-color: #3A8517;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.9em;
+    font-weight: bold;
+}
+
+/* telas/perfil */
+:where(body.page-perfil) .tab-count {
+    font-size: 11px;
+    opacity: 0.8;
+}
+
+:where(body.page-perfil) .empty-feed-message {
+    text-align: center;
+    color: #888;
+    margin-top: 40px;
+}
+
+/* telas/principal */
+:where(body.page-principal) .category-label {
+    background-color: var(--category-color, transparent);
+}
+
+:where(body.page-principal) .event-card.featured {
+    background-image: var(--event-cover, none);
+}
+
+:where(body.page-principal) .results-message {
+    padding: 0 12px;
+    margin-bottom: 20px;
+}
+
+:where(body.page-principal) .results-message-subtitle {
+    color: #666;
+    margin-top: 5px;
+}
+
+:where(body.page-principal) .results-empty-title {
+    padding: 0 12px;
+}
+
+:where(body.page-principal) #sentinela {
+    height: 50px;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+:where(body.page-principal) #loading-icon {
+    color: #ccc;
+    display: none;
+}
+
+/* telas/usuario */
+:where(body.page-editar-perfil) #avatarUpload {
+    display: none;
+}
+
+/* Modal de denúncia de avaliação (assets/js/denuncias.js) */
+.spark-denuncia-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(0, 0, 0, 0.55);
+}
+
+.spark-denuncia-card {
+    background: #fff;
+    color: #212529;
+    width: 100%;
+    max-width: 460px;
+    border-radius: 12px;
+    padding: 22px;
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.25);
+    font-family: Inter, system-ui, sans-serif;
+}
+
+.spark-denuncia-titulo {
+    margin: 0 0 10px;
+    font-size: 1.15rem;
+    color: #2e5a12;
+}
+
+.spark-denuncia-descricao {
+    margin: 0 0 14px;
+    font-size: 0.9rem;
+    color: #555;
+    line-height: 1.4;
+}
+
+.spark-denuncia-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.spark-denuncia-label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #333;
+}
+
+.spark-denuncia-campo {
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    font: inherit;
+}
+
+.spark-denuncia-textarea {
+    resize: vertical;
+}
+
+.spark-denuncia-status {
+    margin: 0;
+    min-height: 1.2em;
+    font-size: 0.85rem;
+}
+
+.spark-denuncia-status.is-enviando {
+    color: #555;
+}
+
+.spark-denuncia-status.is-sucesso {
+    color: #1B5E20;
+}
+
+.spark-denuncia-status.is-erro {
+    color: #D32F2F;
+}
+
+.spark-denuncia-acoes {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+}
+
+.spark-denuncia-btn {
+    padding: 10px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.spark-denuncia-btn-cancelar {
+    border: 1px solid #ccc;
+    background: #f5f5f5;
+    color: #333;
+}
+
+.spark-denuncia-btn-enviar {
+    border: none;
+    background: #448019;
+    color: #fff;
+}
+
+/* ==========================================================================
+   Adicionar amigo (telas/perfil/adicionar_amigo.php)
+   Escopo: body.page-adicionar-amigo
+   ========================================================================== */
+
+:where(body.page-adicionar-amigo) .appbar {
+    padding: 20px;
+    justify-content: flex-start;
+    gap: 12px;
+}
+
+:where(body.page-adicionar-amigo) .appbar h1 {
+    flex-grow: 0;
+    margin: 0;
+}
+
+:where(body.page-adicionar-amigo) .back-button {
+    color: inherit;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+:where(body.page-adicionar-amigo) .search-box {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+:where(body.page-adicionar-amigo) .search-box input {
+    flex: 1;
+    min-width: 0;
+    border: 1px solid var(--cor-do-form);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-family: inherit;
+    font-size: 15px;
+}
+
+:where(body.page-adicionar-amigo) .search-box button {
+    border: none;
+    border-radius: 8px;
+    background: var(--cor-primaria);
+    color: #ffffff;
+    padding: 0 16px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+:where(body.page-adicionar-amigo) .friend-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+:where(body.page-adicionar-amigo) .friend-card .avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1px solid #eee;
+    flex-shrink: 0;
+}
+
+:where(body.page-adicionar-amigo) .user-info {
+    flex: 1;
+    min-width: 0;
+}
+
+:where(body.page-adicionar-amigo) .user-info h3 {
+    font-size: 15px;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+:where(body.page-adicionar-amigo) .user-info p {
+    font-size: 13px;
+    color: var(--texto-mutado);
+}
+
+:where(body.page-adicionar-amigo) .btn-add {
+    border: none;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    background: var(--cor-primaria);
+    color: #ffffff;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+:where(body.page-adicionar-amigo) .btn-add:disabled {
+    opacity: 0.6;
+    cursor: default;
+}
+
+:where(body.page-adicionar-amigo) .empty-message {
+    text-align: center;
+    color: var(--texto-mutado);
+    margin-top: 32px;
 }

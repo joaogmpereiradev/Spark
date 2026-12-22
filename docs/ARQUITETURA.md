@@ -9,7 +9,7 @@ O Spark é uma aplicação PHP 8 procedural, sem framework, servida por Apache (
 ```mermaid
 flowchart LR
     subgraph Cliente
-        B[Navegador<br/>HTML + CSS tokens + JS]
+        B[Navegador<br/>HTML + CSS único + JS]
     end
 
     subgraph Aplicação PHP
@@ -49,7 +49,7 @@ flowchart LR
 | Sessão | `auth/verificacao.php` | Bloqueia telas privadas quando não há `$_SESSION['id_usuario']` |
 | Telas e endpoints | `telas/**` | Renderização HTML, ações de eventos/perfil/mapa/favoritos/denúncias e respostas JSON |
 | Bibliotecas | `includes/` | `config.php` (`BASE_URL`, chave do Maps), `conexao.php`, `csrf.php`, `upload.php`, `email.php`, `http.php` |
-| Apresentação | `assets/`, `telas/**/**.css`, `*.js` | Tokens visuais (`assets/css/tokens.css`), foco visível, modal acessível de denúncia, CSRF automático em formulários |
+| Apresentação | `assets/css/style.css`, `assets/js/`, `*.js` | Folha de estilo única (tokens, foco visível e estilos de todas as telas), modal acessível de denúncia, CSRF automático em formulários |
 | Persistência | `database/banco-oficial.sql`, `uploads/` | Schema + seed oficial e arquivos de runtime |
 | Qualidade | `scripts/check.mjs`, `scripts/check-a11y.mjs`, `tests/` | Lint estático, acessibilidade, testes unitários PHP, suíte funcional HTTP e performance smoke |
 
@@ -224,7 +224,7 @@ erDiagram
 ## Testes e qualidade
 
 - **Estáticos:** `npm run check` (PHP lint, sintaxe JS/MJS, links Markdown e guarda de chaves Maps).
-- **Acessibilidade estática:** `npm run check:a11y` (audita `lang`, `title`, `alt`, labels/aria e foco/tokens CSS).
+- **Acessibilidade estática:** `npm run check:a11y` (audita `lang`, `title`, `alt`, labels/aria, folha única e foco visível no CSS).
 - **Unitários PHP:** `npm run test:unit` (runner próprio em `tests/unit/`, sem Composer/PHPUnit).
 - **Funcionais:** `npm test` (HTTP real com cookies, CSRF, MariaDB, uploads e e-mails em `storage/mail/`).
 - **Performance smoke:** `npm run test:perf` (latência/throughput/erros em endpoints de leitura, sem escrita de negócio).

@@ -17,7 +17,7 @@ Os primeiros cadastros e buscas usavam concatenação de SQL com `real_escape_st
 ## Consequências
 
 - Positivas: elimina injeção de SQL nas rotas ativas, evita conexões duplicadas e mantém o seed reproduzível.
-- Negativas: mais linhas por consulta e necessidade de lembrar `bind_param`/`close`; migração para PDO/Composer fica como evolução opcional (P3).
+- Negativas: mais linhas por consulta e necessidade de lembrar `bind_param`/`close`; migração para PDO/Composer fica como evolução futura opcional.
 
 ## Alternativas consideradas
 

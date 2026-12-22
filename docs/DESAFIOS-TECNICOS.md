@@ -1,6 +1,6 @@
-# Desafios técnicos reais
+# Desafios técnicos e decisões de engenharia
 
-Quatro problemas enfrentados durante a evolução do Spark, com contexto, solução e trade-offs. Servem para explicar decisões em entrevistas e mostrar raciocínio de engenharia.
+Quatro problemas enfrentados durante o desenvolvimento do Spark, com contexto, solução e trade-offs.
 
 ## 1. CSRF consistente em formulários HTML e endpoints `fetch`
 
@@ -30,10 +30,10 @@ Quatro problemas enfrentados durante a evolução do Spark, com contexto, soluç
 
 **Problema.** Erros internos apareciam em HTML/JSON, dificultando saber o que falhou sem expor stack trace/credenciais. Ao mesmo tempo, logs de aplicação não podem gravar senhas, tokens ou chaves.
 
-**Solução.** `includes/http.php` define `spark_request_id()` (aceita `X-Request-Id` válido ou gera hex), `spark_log()` em JSON Lines diário com redação de chaves sensíveis, e um handler de exceções que registra o erro e responde 500 genérico em HTML ou JSON, sempre com `X-Request-Id` na resposta. Eventos de negócio (`login.sucesso`, `denuncia.criada`, `moderacao.acao`) também são logados. O handler CLI grava no STDERR e retorna código 1, testado pelo runner unitário próprio.
+**Solução.** `includes/http.php` define `spark_request_id()` (aceita `X-Request-Id` válido ou gera hex), `spark_log()` em JSON Lines diário com redação de chaves sensíveis, e um handler de exceções que registra o erro e responde 500 genérico em HTML ou JSON, sempre com `X-Request-Id` na resposta. Eventos de negócio (`login.sucesso`, `denuncia.criada`, `moderacao.acao`) também são logados. O handler CLI grava no STDERR e retorna código 1, coberto pelo runner de testes unitários em `tests/unit/`.
 
 **Trade-off.** Logs em arquivo exigem rotação/coleta em produção e não substituem métricas/tracing distribuído; a implementação atual foi feita sem Monolog para manter zero dependências de runtime.
 
 ## Extra — autorização por recurso (IDOR) e consistência do seed
 
-A suíte funcional foi ampliada para provar que um usuário não remove favorito de outro, não aceita solicitação de amizade alheia, não modera denúncias sem `tipo = 'admin'` e não inscreve em evento inexistente. Também foi corrigido o modelo institucional: o cadastro e a fixture sintética de testes (`tests/fixtures/seed-testes.sql`) vinculam corretamente `Usuario` (`tipo = 'instituicao'`) e `Instituicao`, e os testes consultam o banco em vez de fixar IDs. O seed público (`database/banco-oficial.sql`) ficou sem contas, eventos ou avaliações de demonstração.
+A suíte funcional cobre a autorização por recurso: um usuário não remove favorito de outro, não aceita solicitação de amizade alheia, não modera denúncias sem `tipo = 'admin'` e não inscreve em evento inexistente. O cadastro institucional e a fixture sintética de testes (`tests/fixtures/seed-testes.sql`) vinculam `Usuario` (`tipo = 'instituicao'`) e `Instituicao`, e os testes consultam o banco em vez de fixar IDs. O seed oficial (`database/banco-oficial.sql`) contém apenas schema e dados públicos, sem contas, eventos ou avaliações de demonstração.

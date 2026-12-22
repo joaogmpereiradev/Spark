@@ -1,20 +1,19 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <link rel="stylesheet" href="../../assets/css/tokens.css">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-    <link rel="stylesheet" href="src/styles/styles.css">
     <title>Cadastrar Usuário</title>
+    <link rel="stylesheet" href="../../assets/css/style.css">
 </head>
-<body>
+<body class="page-cadastro">
     <main id="form_container">
         <div id="form_header">
             <h1 id="form_title"><span>Cadastrar Usuário</span></h1>
-            <button type="button" class="btn-default" aria-label="Voltar para o login" onclick="window.location.href='../login/login.php'">
+            <a class="btn-default" href="../login/login.php" aria-label="Voltar para o login">
                 <i class="fa-solid fa-right-to-bracket"></i>
-            </button>
+            </a>
         </div>
         
         <div class="radio-container-1 full-width">
@@ -24,7 +23,7 @@
                     <label for="user" class="form-label">Usuário</label>
                 </div>
                 <div class="radio-box">
-                    <input type="radio" name="form_type" id="institution" onclick="window.location.href='../cadastro-instituicao/cadastro-instituicao.html'">
+                    <input type="radio" name="form_type" id="institution" data-redirect="../cadastro-instituicao/cadastro-instituicao.html">
                     <label for="institution" class="form-label">Instituição</label>
                 </div>
             </div>
@@ -95,7 +94,7 @@
 
                  <div class="radio-container full-width">
                     <label class="form-label">Gênero</label>
-                    <div id="gender_inputs">
+                    <div id="gender_options">
                         <div class="radio-box"><input type="radio" name="gender" id="female" value="Feminino" required><label for="female">Feminino</label></div>
                         <div class="radio-box"><input type="radio" name="gender" id="male" value="Masculino"><label for="male">Masculino</label></div>
                         <div class="radio-box"><input type="radio" name="gender" id="other" value="Outro"><label for="other">Outro</label></div>
@@ -111,6 +110,7 @@
     </main>
 
     <script src="../../assets/js/csrf.js"></script>
-<script src="src/javascript/script.js"></script>
+    <script src="../../assets/js/form-navegacao.js"></script>
+    <script src="src/javascript/script.js"></script>
 </body>
 </html>

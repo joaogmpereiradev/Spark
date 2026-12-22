@@ -1,7 +1,5 @@
 <?php
-// =========================================================================
-// api.php - Canal de denúncias de avaliações (eventos e parques)
-// =========================================================================
+// Canal de denúncias de avaliações de eventos e parques.
 
 while (ob_get_level()) ob_end_clean();
 ob_start();

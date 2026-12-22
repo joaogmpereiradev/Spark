@@ -5,7 +5,8 @@
 // - <img alt="..."> (inclusive alt vazio para imagens decorativas)
 // - controles de formulário (input/select/textarea) com label com texto ou aria-label
 // - botões com texto acessível, aria-label ou title
-// - carregamento dos tokens globais (assets/css/tokens.css) e foco visível no CSS
+// - carregamento da folha de estilo única (assets/css/style.css) e foco visível no CSS
+// - existência de apenas um arquivo CSS ativo no projeto
 //
 // Uso: npm run check:a11y
 import fs from 'node:fs';
@@ -79,10 +80,10 @@ for (const file of walk(ROOT).sort()) {
     }
   }
 
-  // Tokens globais e foco visível nas telas com CSS
+  // Folha de estilo única e foco visível nas telas com CSS
   const hasStylesheet = /rel\s*=\s*["']?stylesheet/i.test(text);
-  if (hasStylesheet && !original.includes('assets/css/tokens.css')) {
-    failures.push(`${fileRel}: não carrega assets/css/tokens.css`);
+  if (hasStylesheet && !original.includes('assets/css/style.css')) {
+    failures.push(`${fileRel}: não carrega assets/css/style.css`);
   }
 
   // Imagens precisam de alt (alt vazio é válido para decorativas)
@@ -131,10 +132,31 @@ for (const file of walk(ROOT).sort()) {
   }
 }
 
-// Foco visível global em tokens.css
-const tokensPath = path.join(ROOT, 'assets', 'css', 'tokens.css');
-if (!fs.existsSync(tokensPath) || !/:focus-visible/.test(fs.readFileSync(tokensPath, 'utf8'))) {
-  failures.push('assets/css/tokens.css ausente ou sem regra :focus-visible');
+// Foco visível e folha de estilo única do projeto
+const stylesheetPath = path.join(ROOT, 'assets', 'css', 'style.css');
+if (!fs.existsSync(stylesheetPath) || !/:focus-visible/.test(fs.readFileSync(stylesheetPath, 'utf8'))) {
+  failures.push('assets/css/style.css ausente ou sem regra :focus-visible');
+}
+
+const activeCss = [];
+function walkCss(dir) {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (entry.isDirectory()) {
+      if (IGNORE_DIRS.has(entry.name)) continue;
+      walkCss(path.join(dir, entry.name));
+    } else if (entry.isFile() && /\.css$/i.test(entry.name)) {
+      activeCss.push(rel(path.join(dir, entry.name)));
+    }
+  }
+}
+walkCss(ROOT);
+for (const cssFile of activeCss) {
+  if (cssFile !== 'assets/css/style.css') {
+    failures.push(`${cssFile}: CSS ativo fora da folha única assets/css/style.css`);
+  }
+}
+if (!activeCss.includes('assets/css/style.css')) {
+  failures.push('assets/css/style.css não encontrado entre os CSS ativos');
 }
 
 console.log(`A11y: ${views} arquivos de tela auditados`);

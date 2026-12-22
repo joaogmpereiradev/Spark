@@ -30,8 +30,7 @@
                 .then(function (data) {
                     return data && data.token ? data.token : '';
                 })
-                .catch(function (erro) {
-                    console.error('CSRF:', erro);
+                .catch(function () {
                     return '';
                 });
         }

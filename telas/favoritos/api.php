@@ -1,7 +1,5 @@
 <?php
-// =========================================================================
-// api.php - API JSON de parques favoritos do usuário
-// =========================================================================
+// API JSON de parques favoritos do usuário.
 
 while (ob_get_level()) ob_end_clean();
 ob_start();

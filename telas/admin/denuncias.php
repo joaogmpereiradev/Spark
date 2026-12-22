@@ -16,12 +16,12 @@ if (!$admin || $admin['tipo'] !== 'admin') {
     http_response_code(403);
     header('Content-Type: text/html; charset=utf-8');
     echo '<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">'
-        . '<link rel="stylesheet" href="../../assets/css/tokens.css"><title>Acesso negado - Spark</title></head>'
-        . '<body style="font-family:system-ui,sans-serif;background:#f6f8ff;color:#212529;display:flex;min-height:100vh;align-items:center;justify-content:center;margin:0;padding:20px;">'
-        . '<main style="background:#fff;padding:28px;border-radius:12px;max-width:420px;text-align:center;box-shadow:0 10px 25px rgba(0,0,0,.12);">'
-        . '<h1 style="font-size:1.25rem;color:#b42318;margin:0 0 10px;">Acesso negado</h1>'
-        . '<p style="margin:0 0 18px;line-height:1.5;">Esta área é restrita à moderação (usuários administradores).</p>'
-        . '<a href="' . htmlspecialchars($url_base . 'telas/usuario/teladeusuario.php', ENT_QUOTES, 'UTF-8') . '" style="display:inline-block;background:#448019;color:#fff;text-decoration:none;padding:10px 16px;border-radius:8px;font-weight:600;">Voltar para a conta</a>'
+        . '<link rel="stylesheet" href="../../assets/css/style.css"><title>Acesso negado - Spark</title></head>'
+        . '<body class="page-acesso-negado">'
+        . '<main>'
+        . '<h1>Acesso negado</h1>'
+        . '<p>Esta área é restrita à moderação (usuários administradores).</p>'
+        . '<a href="' . htmlspecialchars($url_base . 'telas/usuario/teladeusuario.php', ENT_QUOTES, 'UTF-8') . '">Voltar para a conta</a>'
         . '</main></body></html>';
     $conn->close();
     exit();
@@ -215,14 +215,13 @@ $nomeAdmin = $admin['nome'] ?? 'Administrador';
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <link rel="stylesheet" href="../../assets/css/tokens.css">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Moderação de Denúncias - Spark</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-    <link rel="stylesheet" href="denuncias.css">
+    <link rel="stylesheet" href="../../assets/css/style.css">
 </head>
-<body>
+<body class="page-admin-denuncias">
     <header class="admin-header">
         <div>
             <span class="admin-eyebrow">Área restrita</span>
@@ -318,7 +317,7 @@ $nomeAdmin = $admin['nome'] ?? 'Administrador';
                         <button type="submit" name="acao" value="aceita" class="btn-acao aceitar">Aceitar denúncia</button>
                         <button type="submit" name="acao" value="rejeitada" class="btn-acao rejeitar">Rejeitar denúncia</button>
                         <?php if (!$removida): ?>
-                            <button type="submit" name="acao" value="remover" class="btn-acao remover" onclick="return confirm('Remover definitivamente esta avaliação? Esta ação não pode ser desfeita.');">Remover avaliação</button>
+                            <button type="submit" name="acao" value="remover" class="btn-acao remover" data-confirm="Remover definitivamente esta avaliação? Esta ação não pode ser desfeita.">Remover avaliação</button>
                         <?php endif; ?>
                     </form>
                 </article>
@@ -332,6 +331,7 @@ $nomeAdmin = $admin['nome'] ?? 'Administrador';
             </div>
         <?php endif; ?>
     </main>
+    <script src="../../assets/js/confirmacoes.js"></script>
 </body>
 </html>
 <?php $conn->close(); ?>

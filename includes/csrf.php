@@ -104,17 +104,13 @@ if (!function_exists('spark_iniciar_sessao')) {
         $voltar = isset($_SERVER['HTTP_REFERER']) && $_SERVER['HTTP_REFERER'] !== ''
             ? $_SERVER['HTTP_REFERER']
             : $base;
+        $cssUrl = rtrim($base, '/') . '/assets/css/style.css';
 
         echo '<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8">'
             . '<meta name="viewport" content="width=device-width, initial-scale=1.0">'
             . '<title>Sessão expirada - Spark</title>'
-            . '<style>body{font-family:system-ui,sans-serif;background:#7CBD64;display:flex;'
-            . 'align-items:center;justify-content:center;min-height:100vh;margin:0;padding:20px}'
-            . '.box{background:#fff;padding:32px;border-radius:12px;max-width:420px;text-align:center;'
-            . 'box-shadow:0 10px 25px rgba(0,0,0,.15)}h1{font-size:20px;color:#2e5a12;margin:0 0 12px}'
-            . 'p{color:#444;line-height:1.5;margin:0 0 20px}a{display:inline-block;background:#448019;'
-            . 'color:#fff;text-decoration:none;padding:10px 18px;border-radius:8px;font-weight:600}'
-            . '</style></head><body><div class="box">'
+            . '<link rel="stylesheet" href="' . htmlspecialchars($cssUrl, ENT_QUOTES, 'UTF-8') . '">'
+            . '</head><body class="page-sessao-expirada"><div class="box">'
             . '<h1>Sessão expirada</h1>'
             . '<p>Por segurança, esta ação precisa ser confirmada novamente. Volte, recarregue a página e tente outra vez.</p>'
             . '<a href="' . htmlspecialchars($voltar, ENT_QUOTES, 'UTF-8') . '">Voltar</a>'

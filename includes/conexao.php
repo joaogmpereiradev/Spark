@@ -17,17 +17,17 @@ $dbname = ($dbname !== false && $dbname !== '') ? $dbname : 'Spark';
 $port = ($port_env !== false && $port_env !== '') ? (int) $port_env : 3306;
 
 // Cria a conexão
-$conn = new mysqli($servername, $username, $password, $dbname, $port);
-
-// Verifica a conexão
-if ($conn->connect_error) {
-    die("Falha na conexão: " . $conn->connect_error);
+try {
+    $conn = new mysqli($servername, $username, $password, $dbname, $port);
+    $conn->set_charset('utf8mb4');
+} catch (mysqli_sql_exception $excecao) {
+    error_log('Falha ao conectar ao banco de dados: ' . $excecao->getMessage());
+    if (PHP_SAPI !== 'cli') {
+        http_response_code(500);
+        header('Content-Type: text/plain; charset=utf-8');
+    }
+    exit('Não foi possível conectar ao banco de dados.');
 }
-
-// Garante acentuação correta em todas as páginas
-$conn->set_charset("utf8mb4");
 
 // Alias usado por páginas que já utilizavam a variável $conexao
 $conexao = $conn;
-
-?>

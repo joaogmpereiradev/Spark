@@ -150,15 +150,13 @@ if (!function_exists('spark_http_resposta_erro_interno')) {
         if (!headers_sent()) {
             header('Content-Type: text/html; charset=utf-8');
         }
+        $baseUrl = defined('BASE_URL') ? BASE_URL : '/';
+        $cssUrl = rtrim($baseUrl, '/') . '/assets/css/style.css';
         echo '<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8">'
             . '<meta name="viewport" content="width=device-width, initial-scale=1.0">'
             . '<title>Erro interno - Spark</title>'
-            . '<style>body{font-family:system-ui,sans-serif;background:#F8F9FA;color:#212529;'
-            . 'display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;padding:20px}'
-            . '.box{background:#fff;padding:28px;border-radius:12px;max-width:460px;text-align:center;'
-            . 'box-shadow:0 10px 25px rgba(0,0,0,.12)}h1{font-size:1.25rem;color:#B42318;margin:0 0 10px}'
-            . 'p{line-height:1.5;margin:0 0 16px}code{font-size:.85rem;color:#6c757d}</style></head>'
-            . '<body><main class="box"><h1>Algo deu errado</h1>'
+            . '<link rel="stylesheet" href="' . htmlspecialchars($cssUrl, ENT_QUOTES, 'UTF-8') . '">'
+            . '</head><body class="page-erro-interno"><main class="box"><h1>Algo deu errado</h1>'
             . '<p>Não foi possível concluir esta ação agora. Tente novamente em instantes.</p>'
             . '<code>ID: ' . htmlspecialchars($requestId, ENT_QUOTES, 'UTF-8') . '</code>'
             . '</main></body></html>';

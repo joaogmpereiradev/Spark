@@ -1,80 +1,99 @@
 <?php
-// Inclui o arquivo de conexão
 require_once __DIR__ . '/../../includes/conexao.php';
 require_once __DIR__ . '/../../includes/csrf.php';
 
-// Verifica se o formulário foi submetido
-if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    spark_csrf_exigir();
-    // Recupera os dados do formulário (os prepared statements já escapam os valores)
-    $nome = trim($_POST['name']);
-    $username = trim($_POST['username']); // NOVO CAMPO
-    $data_nasc = $_POST['birthdate'];
-    $email = trim($_POST['email']);
-    $senha = $_POST['password'];
-    $confirm_senha = $_POST['confirm_password'];
-    $genero = $_POST['gender'] ?? 'Não informado';
-    $tipo = "comum";
-
-    // --- CORREÇÃO PRINCIPAL APLICADA AQUI ---
-    // Pega o CPF com máscara do formulário e remove todos os caracteres não numéricos
-    $cpf_com_mascara = $_POST['cpf'] ?? '';
-    $cpf = !empty($cpf_com_mascara) ? preg_replace('/[^0-9]/', '', $cpf_com_mascara) : null;
-
-    // --- VALIDAÇÕES PRIMÁRIAS ---
-    if (preg_match('/\s/', $username)) {
-        die("Erro: O nome de usuário não pode conter espaços. <a href='javascript:history.back()'>Tente novamente</a>.");
-    }
-    if (strlen($username) > 30) {
-        die("Erro: O nome de usuário não pode ter mais de 30 caracteres. <a href='javascript:history.back()'>Tente novamente</a>.");
-    }
-    if ($senha !== $confirm_senha) {
-        die("Erro: As senhas não coincidem. <a href='javascript:history.back()'>Tente novamente</a>.");
-    }
-    if (strlen($senha) < 6) {
-        die("Erro: A senha deve ter pelo menos 6 caracteres. <a href='javascript:history.back()'>Tente novamente</a>.");
-    }
-
-    // --- VERIFICAÇÃO DE DADOS DUPLICADOS ---
-    // Faz uma única consulta para verificar username, email e CPF
-    $stmt_check = $conn->prepare("SELECT username, email, cpf FROM Usuario WHERE username = ? OR email = ? OR (cpf IS NOT NULL AND cpf = ?)");
-    $stmt_check->bind_param("sss", $username, $email, $cpf);
-    $stmt_check->execute();
-    $result_check = $stmt_check->get_result();
-
-    if ($result_check->num_rows > 0) {
-        $existente = $result_check->fetch_assoc();
-        if ($existente['username'] === $username) {
-            die("Erro: Este nome de usuário já está em uso. <a href='javascript:history.back()'>Voltar</a>");
-        }
-        if ($existente['email'] === $email) {
-            die("Erro: Este e-mail já está cadastrado. <a href='javascript:history.back()'>Voltar</a>");
-        }
-        if ($cpf && $existente['cpf'] === $cpf) {
-            die("Erro: Este CPF já está cadastrado. <a href='javascript:history.back()'>Voltar</a>");
-        }
-    }
-    $stmt_check->close();
-    
-    // Se passou por todas as verificações, prossegue com a inserção
-    $senha_hashed = password_hash($senha, PASSWORD_DEFAULT);
-
-    $sql = "INSERT INTO Usuario (nome, username, tipo, email, senha, cpf, genero, data_nasc) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
-    $stmt = $conn->prepare($sql);
-    
-    // bind_param atualizado para 8 strings (ssssssss)
-    $stmt->bind_param("ssssssss", $nome, $username, $tipo, $email, $senha_hashed, $cpf, $genero, $data_nasc);
-
-    if ($stmt->execute()) {
-        // Redireciona para a tela de login após o sucesso
-        header('Location: ../login/login.php?cadastro=sucesso');
-        exit();
-    } else {
-        echo "Erro ao cadastrar: " . $stmt->error;
-    }
-
-    $stmt->close();
+function spark_falha_cadastro($mensagem)
+{
+    $url = htmlspecialchars(BASE_URL . 'auth/cadastro-usuario/cadastro-usuario.html', ENT_QUOTES, 'UTF-8');
+    $texto = htmlspecialchars($mensagem, ENT_QUOTES, 'UTF-8');
+    die("Erro: {$texto} <a href='{$url}'>Voltar</a>");
 }
 
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    header('Location: cadastro-usuario.html');
+    exit;
+}
+
+spark_csrf_exigir();
+
+$nome = trim((string) ($_POST['name'] ?? ''));
+$username = trim((string) ($_POST['username'] ?? ''));
+$data_nasc = (string) ($_POST['birthdate'] ?? '');
+$email = trim((string) ($_POST['email'] ?? ''));
+$senha = (string) ($_POST['password'] ?? '');
+$confirm_senha = (string) ($_POST['confirm_password'] ?? '');
+$genero = (string) ($_POST['gender'] ?? 'Não informado');
+$tipo = 'comum';
+
+$cpf_com_mascara = (string) ($_POST['cpf'] ?? '');
+$cpf = $cpf_com_mascara !== '' ? preg_replace('/[^0-9]/', '', $cpf_com_mascara) : null;
+
+if ($nome === '' || $username === '' || $email === '' || $data_nasc === '') {
+    spark_falha_cadastro('Preencha todos os campos obrigatórios.');
+}
+
+if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+    spark_falha_cadastro('Informe um e-mail válido.');
+}
+
+if (preg_match('/\s/', $username)) {
+    spark_falha_cadastro('O nome de usuário não pode conter espaços.');
+}
+
+if (strlen($username) > 30) {
+    spark_falha_cadastro('O nome de usuário não pode ter mais de 30 caracteres.');
+}
+
+if (strlen($username) < 3) {
+    spark_falha_cadastro('O nome de usuário deve ter pelo menos 3 caracteres.');
+}
+
+if ($senha !== $confirm_senha) {
+    spark_falha_cadastro('As senhas não coincidem.');
+}
+
+if (strlen($senha) < 6) {
+    spark_falha_cadastro('A senha deve ter pelo menos 6 caracteres.');
+}
+
+$stmt_check = $conn->prepare(
+    'SELECT username, email, cpf FROM Usuario WHERE username = ? OR email = ? OR (cpf IS NOT NULL AND cpf = ?)'
+);
+$stmt_check->bind_param('sss', $username, $email, $cpf);
+$stmt_check->execute();
+$result_check = $stmt_check->get_result();
+
+if ($result_check->num_rows > 0) {
+    $existente = $result_check->fetch_assoc();
+    $stmt_check->close();
+
+    if ($existente['username'] === $username) {
+        spark_falha_cadastro('Este nome de usuário já está em uso.');
+    }
+    if ($existente['email'] === $email) {
+        spark_falha_cadastro('Este e-mail já está cadastrado.');
+    }
+    if ($cpf && $existente['cpf'] === $cpf) {
+        spark_falha_cadastro('Este CPF já está cadastrado.');
+    }
+}
+$stmt_check->close();
+
+$senha_hashed = password_hash($senha, PASSWORD_DEFAULT);
+
+$stmt = $conn->prepare(
+    'INSERT INTO Usuario (nome, username, tipo, email, senha, cpf, genero, data_nasc) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
+);
+$stmt->bind_param('ssssssss', $nome, $username, $tipo, $email, $senha_hashed, $cpf, $genero, $data_nasc);
+
+if ($stmt->execute()) {
+    $stmt->close();
+    $conn->close();
+    header('Location: ../login/login.php?cadastro=sucesso');
+    exit;
+}
+
+spark_log('error', 'cadastro.usuario.falha', ['erro' => $stmt->error]);
+$stmt->close();
 $conn->close();
-?>
+spark_falha_cadastro('Não foi possível concluir o cadastro. Tente novamente.');

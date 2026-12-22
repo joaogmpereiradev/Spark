@@ -2,36 +2,12 @@
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
-    <link rel="stylesheet" href="../../assets/css/tokens.css">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login</title>
-    <link rel="stylesheet" href="style.css">
-    <style>
-        /* Estilo para a mensagem de erro */
-        .error-message {
-            color: #D32F2F; /* Vermelho escuro */
-            background-color: #FFCDD2; /* Fundo vermelho claro */
-            padding: 10px;
-            border-radius: 5px;
-            text-align: center;
-            font-size: 14px;
-            font-weight: 500;
-            margin-bottom: 20px; /* Espaço antes do botão */
-        }
-        .success-message {
-            color: #1B5E20;
-            background-color: #C8E6C9;
-            padding: 10px;
-            border-radius: 5px;
-            text-align: center;
-            font-size: 14px;
-            font-weight: 500;
-            margin-bottom: 20px;
-        }
-    </style>
+    <title>Login - Spark</title>
+    <link rel="stylesheet" href="../../assets/css/style.css">
 </head>
-<body>
+<body class="page-login">
     <div id="form_container">
         <div id="form_header">
             <h1 id="form_title">Login</h1>
@@ -54,18 +30,21 @@
                 </div>
             </div>
 
-            <?php
-                // --- NOVO BLOCO PHP PARA EXIBIR O ERRO ---
-                // Verifica se a URL contém o parâmetro 'erro=1'
-                if (isset($_GET['error']) && $_GET['error'] == 1) {
-                    // Se sim, exibe o span com a mensagem de erro
-                    echo '<span class="error-message">Usuário ou senha incorretos</span>';
-                }
+            <?php if (isset($_GET['error']) && $_GET['error'] === '1'): ?>
+                <span class="error-message">Usuário ou senha incorretos.</span>
+            <?php endif; ?>
 
-                if (isset($_GET['senha']) && $_GET['senha'] === 'alterada') {
-                    echo '<span class="success-message">Senha alterada com sucesso. Faça login com a nova senha.</span>';
-                }
-            ?>
+            <?php if (isset($_GET['erro']) && $_GET['erro'] === 'restrito'): ?>
+                <span class="error-message">Faça login para continuar.</span>
+            <?php endif; ?>
+
+            <?php if (isset($_GET['senha']) && $_GET['senha'] === 'alterada'): ?>
+                <span class="success-message">Senha alterada com sucesso. Faça login com a nova senha.</span>
+            <?php endif; ?>
+
+            <?php if (isset($_GET['cadastro']) && $_GET['cadastro'] === 'sucesso'): ?>
+                <span class="success-message">Cadastro realizado com sucesso. Faça login para continuar.</span>
+            <?php endif; ?>
 
             <button type="submit" class="btn-default">Entrar</button>
 
@@ -75,6 +54,9 @@
 
             <p class="mt-3 text-center">
                 Ainda não tem conta? <a href="../cadastro-usuario/cadastro-usuario.html">Cadastrar-se</a>
+            </p>
+            <p class="mt-3 text-center">
+                É uma instituição? <a href="../cadastro-instituicao/cadastro-instituicao.html">Cadastre-se aqui</a>
             </p>
         </form>
     </div>

@@ -1,49 +1,59 @@
 <?php
-header('Content-Type: application/json');
-session_start();
-
-// --- CONEXÃO ---
-require_once __DIR__ . '/../../includes/conexao.php';
-// VERIFICAÇÃO DE LOGIN CORRIGIDA
-if (!isset($_SESSION['id_usuario'])) { echo json_encode([]); exit; }
-$meuId = (int)$_SESSION['id_usuario']; // <--- CORRIGIDO
-
 require_once __DIR__ . '/../../includes/config.php';
-$url_base = BASE_URL;
-$termo = isset($_GET['q']) ? trim($_GET['q']) : '';
+require_once __DIR__ . '/../../includes/csrf.php';
+require_once __DIR__ . '/../../includes/conexao.php';
 
-if (strlen($termo) < 1) { echo json_encode([]); exit; }
+spark_iniciar_sessao();
+header('Content-Type: application/json; charset=utf-8');
 
-// SQL DE BUSCA
+if (empty($_SESSION['id_usuario'])) {
+    echo json_encode([], JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
+$meuId = (int) $_SESSION['id_usuario'];
+$urlBase = BASE_URL;
+$raizPublica = $_SERVER['DOCUMENT_ROOT'] . $urlBase;
+$avatarPadrao = $urlBase . 'uploads/avatars/default_avatar.jpg';
+
+$termo = isset($_GET['q']) ? trim((string) $_GET['q']) : '';
+if ($termo === '') {
+    echo json_encode([], JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
 $sql = "
-    SELECT 
-        u.idUsuario, 
-        u.nome, 
-        u.username, 
-        u.avatar_path,
-        (SELECT COUNT(*) FROM Seguidores s WHERE s.idSeguidor = ? AND s.idSeguido = u.idUsuario) as seguindo
-    FROM Usuario u
+    SELECT u.idUsuario, u.nome, u.username, u.avatar_path,
+           (SELECT COUNT(*) FROM Seguidores AS s
+            WHERE s.idSeguidor = ? AND s.idSeguido = u.idUsuario) AS seguindo
+    FROM Usuario AS u
     WHERE (u.nome LIKE ? OR u.username LIKE ?)
-      AND u.idUsuario <> ? 
+      AND u.idUsuario <> ?
+    ORDER BY u.nome ASC
     LIMIT 20
 ";
 
-$stmt = $conn->prepare($sql);
-$termoLike = "%" . $termo . "%";
-$stmt->bind_param("issi", $meuId, $termoLike, $termoLike, $meuId);
-
+$stmt = $conexao->prepare($sql);
+$termoLike = '%' . $termo . '%';
+$stmt->bind_param('issi', $meuId, $termoLike, $termoLike, $meuId);
 $stmt->execute();
 $result = $stmt->get_result();
 
 $usuarios = [];
 while ($row = $result->fetch_assoc()) {
-    $row['avatar'] = !empty($row['avatar_path']) ? $url_base . $row['avatar_path'] : $url_base . 'uploads/avatars/default_avatar.jpg';
+    $row['idUsuario'] = (int) $row['idUsuario'];
     $row['id'] = $row['idUsuario'];
-    $row['status_seguir'] = ($row['seguindo'] > 0) ? 'seguindo' : 'nao_seguindo';
+    $row['seguindo'] = (int) $row['seguindo'];
+    $row['status_seguir'] = $row['seguindo'] > 0 ? 'seguindo' : 'nao_seguindo';
+
+    $avatarRelativo = ltrim((string) ($row['avatar_path'] ?? ''), '/');
+    $row['avatar'] = ($avatarRelativo !== '' && is_file($raizPublica . $avatarRelativo))
+        ? $urlBase . $avatarRelativo
+        : $avatarPadrao;
+
     $usuarios[] = $row;
 }
-
-echo json_encode($usuarios);
 $stmt->close();
-$conn->close();
-?>
+$conexao->close();
+
+echo json_encode($usuarios, JSON_UNESCAPED_UNICODE);

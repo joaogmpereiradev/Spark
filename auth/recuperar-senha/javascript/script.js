@@ -1,4 +1,4 @@
-// Recuperação de senha: validação local da confirmação de e-mail e mensagens do servidor.
+// Recuperação de senha: confirmação local de e-mail e mensagens do servidor.
 document.addEventListener('DOMContentLoaded', function() {
     const params = new URLSearchParams(window.location.search);
     const erroServidor = document.getElementById('erro-servidor');
@@ -25,18 +25,15 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
 
-    // 1. Pega os elementos do formulário
     const form = document.getElementById('form');
     const emailInput = document.getElementById('email');
     const confirmEmailInput = document.getElementById('confirm_email');
     const emailErrorSpan = document.getElementById('email-error');
 
-    // 2. Adiciona um "ouvinte" de evento para o envio do formulário
     form.addEventListener('submit', function(event) {
         const email = emailInput.value;
         const confirmEmail = confirmEmailInput.value;
 
-        // 3. Verifica se os e-mails são diferentes
         if (email !== confirmEmail) {
             event.preventDefault();
             emailErrorSpan.textContent = 'Os e-mails digitados não são iguais.';

@@ -2,14 +2,13 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <link rel="stylesheet" href="../../assets/css/tokens.css">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Adicionar Amigo - Spark</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-    <link rel="stylesheet" href="src/perfil.css">
+    <link rel="stylesheet" href="../../assets/css/style.css">
 </head>
-<body>
+<body class="spark-app page-adicionar-amigo">
     <header class="appbar">
         <a href="perfil.php" class="back-button" aria-label="Voltar"><i class="fa-solid fa-chevron-left"></i></a>
         <h1>Adicionar Amigo</h1>

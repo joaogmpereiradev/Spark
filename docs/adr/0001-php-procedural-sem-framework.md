@@ -14,12 +14,12 @@ Manter PHP 8 procedural, dividido por responsabilidade:
 - `auth/` — fluxos de autenticação, cadastro, recuperação de senha e guard de sessão (`verificacao.php`).
 - `telas/` — páginas e endpoints agrupados por domínio (`principal/`, `evento/`, `perfil/`, `mapa/`, `favoritos/`, `denuncias/`, `admin/`, etc.).
 - `includes/` — bibliotecas compartilhadas (`config.php`, `conexao.php`, `csrf.php`, `upload.php`, `email.php`, `http.php`).
-- `assets/` — CSS global, tokens de design e JavaScript compartilhado.
+- `assets/` — folha de estilo única (`assets/css/style.css`), tokens de design e JavaScript compartilhado.
 - `scripts/` e `tests/` — verificação estática, acessibilidade, suíte funcional, testes unitários e performance.
 
 ## Consequências
 
-- Positivas: controle total do ciclo de requisição, zero dependências de runtime, leitura simples do fluxo e ótimo material para entrevistas sobre fundamentos.
+- Positivas: controle total do ciclo de requisição, zero dependências de runtime e leitura simples do fluxo.
 - Negativas: sem roteamento central nem injeção de dependências; o crescimento exige disciplina de convenções e pode motivar migração futura para Composer/PSR-4.
 
 ## Alternativas consideradas

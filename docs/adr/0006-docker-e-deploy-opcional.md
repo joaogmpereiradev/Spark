@@ -1,11 +1,11 @@
 # ADR 0006 — Docker Compose para ambiente local e deploy opcional por tag
 
 - **Data:** 2026-12-21
-- **Status:** Aceita (validação local do Docker pendente de ambiente com CLI)
+- **Status:** Aceita
 
 ## Contexto
 
-O projeto depende de PHP com extensões, MariaDB/MySQL e Apache com `.htaccess`. Configurar isso manualmente gera atrito para quem avalia o portfólio, e o deploy em produção precisa de um caminho reproduzível.
+O projeto depende de PHP com extensões, MariaDB/MySQL e Apache com `.htaccess`. Configurar isso manualmente gera atrito para quem for executar localmente, e o deploy em produção precisa de um caminho reproduzível.
 
 ## Decisão
 
@@ -17,9 +17,8 @@ O projeto depende de PHP com extensões, MariaDB/MySQL e Apache com `.htaccess`.
 ## Consequências
 
 - Positivas: onboarding em um comando (`docker compose up --build`), CI reproduzível e deploy auditável.
-- Negativas: o Docker não estava disponível na máquina de desenvolvimento, então o compose foi revisado estaticamente e precisa de validação manual; o workflow de deploy depende de um servidor preparado (ver `docs/DEPLOY.md`).
+- Negativas: o ambiente Docker exige Docker instalado para execução; o workflow de deploy depende de um servidor preparado (ver `docs/DEPLOY.md`).
 
 ## Alternativas consideradas
 
-- **Deploy apenas manual:** menos automação; o workflow preparado serve como diferencial de DevOps sem obrigar configuração imediata.
-- **PaaS gerenciado:** opção para quem quiser publicar uma demo pública opcional, sem exigir VPS (ver `docs/DEPLOY.md`).
+- **Deploy apenas manual:** menos automação; o workflow preparado cobre build da imagem e deploy SSH quando configurado.

@@ -1,15 +1,12 @@
 <?php
-// Inicia a sessão
-session_start();
+require_once __DIR__ . '/includes/config.php';
+require_once __DIR__ . '/includes/csrf.php';
 
-// Verifica se o usuário JÁ ESTÁ logado
-if (isset($_SESSION['id_usuario'])) {
-    // Se sim, redireciona para a tela principal
-    header("Location: telas/principal/telaprincipal.php");
-    exit();
-} else {
-    // Se não, redireciona para a tela de login
-    header("Location: auth/login/login.php");
-    exit();
-}
-?>
+spark_iniciar_sessao();
+
+$destino = !empty($_SESSION['id_usuario'])
+    ? 'telas/principal/telaprincipal.php'
+    : 'auth/login/login.php';
+
+header('Location: ' . BASE_URL . $destino);
+exit;

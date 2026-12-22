@@ -22,12 +22,12 @@ try {
     } else {
         $stmt = $conexao->prepare("DELETE FROM Amizades WHERE idUsuarioSolicitante = ? AND idUsuarioRecebedor = ?");
     }
-    $stmt->bind_param("ii", $idSolicitante, $idUsuarioLogado);
+    $stmt->bind_param('ii', $idSolicitante, $idUsuarioLogado);
 
-    if ($stmt->execute()) {
+    if ($stmt->execute() && $stmt->affected_rows > 0) {
         echo json_encode(['success' => true]);
     } else {
-        echo json_encode(['success' => false]);
+        echo json_encode(['success' => false, 'message' => 'Solicitação não encontrada.']);
     }
     $stmt->close();
 } catch (mysqli_sql_exception $exception) {

@@ -109,36 +109,19 @@ $conn->close();
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <link rel="stylesheet" href="../../assets/css/tokens.css">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-    <link rel="stylesheet" href="styles/styles.css">
     <title>Redefinir Senha</title>
-    <style>
-        .feedback-erro {
-            color: #D32F2F;
-            background-color: #FFCDD2;
-            padding: 10px;
-            border-radius: 5px;
-            text-align: center;
-            font-size: 14px;
-            font-weight: 500;
-        }
-        .texto-ajuda {
-            font-size: 13px;
-            color: #555;
-            text-align: center;
-        }
-    </style>
+    <link rel="stylesheet" href="../../assets/css/style.css">
 </head>
-<body>
+<body class="page-recuperar">
     <main id="form_container">
         <div id="form_header">
-            <h1 id="form_title" style="font-size: 20pt;">Redefinir Senha</h1>
-            <button type="button" class="btn-default" aria-label="Voltar para o login" onclick="window.location.href='../login/login.php'">
+            <h1 id="form_title">Redefinir Senha</h1>
+            <a class="btn-default" href="../login/login.php" aria-label="Voltar para o login">
                 <i class="fa-solid fa-right-to-bracket"></i>
-            </button>
+            </a>
         </div>
 
         <form action="redefinir-senha.php" id="form" method="POST">
