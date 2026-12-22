@@ -142,22 +142,6 @@ A suíte funcional grava dados e arquivos de teste; use um banco descartável ou
 - **Documentação viva:** [`docs/ORGANIZACAO.md`](docs/ORGANIZACAO.md) registra a estrutura e o histórico; [`docs/MELHORIAS-PARA-CURRICULO.md`](docs/MELHORIAS-PARA-CURRICULO.md) mantém o backlog priorizado; [`docs/ARQUITETURA.md`](docs/ARQUITETURA.md) traz diagramas de arquitetura e ER; [`docs/adr/`](docs/adr/README.md) registra as decisões.
 - **Reorganização final:** documentação em `docs/`, bibliotecas PHP em `includes/` e raiz enxuta com apenas entrypoints, configuração de exemplo, licença e README.
 
-## Documentação
-
-- [`docs/README.md`](docs/README.md) - índice da documentação técnica e de portfólio.
-- [`docs/ARQUITETURA.md`](docs/ARQUITETURA.md) - visão de componentes, ciclo de requisição, segurança e diagrama ER (Mermaid).
-- [`docs/DEPLOY.md`](docs/DEPLOY.md) - execução local (PHP/Docker/Apache), publicação opcional, CI/CD e release.
-- [`docs/MELHORIAS-PARA-CURRICULO.md`](docs/MELHORIAS-PARA-CURRICULO.md) - roadmap vivo, backlog priorizado, evidências e métricas.
-- [`docs/ORGANIZACAO.md`](docs/ORGANIZACAO.md) - mapa da estrutura ativa, convenções, arquivo morto e histórico de sessões.
-- [`docs/APRESENTACAO.md`](docs/APRESENTACAO.md) - roteiro de apresentação (2 min) e perguntas frequentes.
-- [`docs/DESAFIOS-TECNICOS.md`](docs/DESAFIOS-TECNICOS.md) - problemas reais e trade-offs.
-- [`docs/ROTEIRO-VIDEO-GIF.md`](docs/ROTEIRO-VIDEO-GIF.md) - roteiro para gravar vídeo/GIF de portfólio.
-- [`docs/POST-LINKEDIN.md`](docs/POST-LINKEDIN.md) - rascunho de post para LinkedIn.
-- [`docs/adr/`](docs/adr/README.md) - registros de decisões de arquitetura.
-- [`CHANGELOG.md`](CHANGELOG.md) - histórico resumido das mudanças do projeto.
-- [`database/README.md`](database/README.md) - observações de esquema, seed limpo e fixture sintética de testes.
-- [`tests/README.md`](tests/README.md) - pré-requisitos e variáveis dos testes funcionais, unitários e de performance.
-
 ## Licença
 
 Distribuído sob a licença [MIT](LICENSE).
