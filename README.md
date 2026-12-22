@@ -130,19 +130,33 @@ npm test
 npm run test:perf
 ```
 
-A suíte funcional grava dados e arquivos de teste; use um banco descartável ou reimporte o seed depois. O CI executa todas as verificações e testes em MariaDB a cada push/PR. Pré-requisitos e variáveis opcionais estão em [`tests/README.md`](tests/README.md).
+A suíte funcional grava dados e arquivos de teste; use um banco descartável ou reimporte `database/banco-oficial.sql` depois para voltar ao estado limpo. Por padrão, o teste de recuperação de senha lê os e-mails gerados em `storage/mail/` (transporte `file`); detalhes e variáveis opcionais estão em [`tests/README.md`](tests/README.md). O workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml) executa todas as verificações e a suíte em MariaDB a cada push/PR, importando o seed oficial e a fixture. O workflow [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) é opcional: publica a imagem no GHCR em tags `v*`/execução manual e faz deploy SSH somente se os secrets `DEPLOY_*` existirem (ver [`docs/DEPLOY.md`](docs/DEPLOY.md)).
+
+> **Limitações honestas:** o Docker Compose e o workflow de deploy SSH foram preparados e revisados estaticamente, mas não puderam ser executados nesta máquina (Docker CLI ausente / sem servidor de destino). Os testes unitários usam um runner PHP standalone versionado em `tests/unit/` em vez de PHPUnit/Composer. A publicação de uma demo pública é opcional e não exige VPS; a restrição da chave do Maps no Google Cloud segue como item manual do roadmap.
+
+## Decisões técnicas e aprendizados
+
+- **PHP procedural organizado em módulos**, sem framework, para consolidar fundamentos de HTTP, sessões, SQL e segurança antes de adotar abstrações de terceiros. Bibliotecas compartilhadas ficam em `includes/` e o código pode evoluir para Composer/PSR-4 quando fizer sentido.
+- **Configuração centralizada:** `BASE_URL` é detectada automaticamente em `includes/config.php`; credenciais do banco, chave do Maps e transporte de e-mail ficam fora do versionamento.
+- **Segurança como parte do fluxo:** CSRF, prepared statements, hash de senha, validação de upload, rate limit/token de recuperação, autorização por usuário/tipo e logs com redação de segredos foram aplicados de forma transversal e verificados por testes de runtime.
+- **Documentação viva:** [`docs/ORGANIZACAO.md`](docs/ORGANIZACAO.md) registra a estrutura e o histórico; [`docs/MELHORIAS-PARA-CURRICULO.md`](docs/MELHORIAS-PARA-CURRICULO.md) mantém o backlog priorizado; [`docs/ARQUITETURA.md`](docs/ARQUITETURA.md) traz diagramas de arquitetura e ER; [`docs/adr/`](docs/adr/README.md) registra as decisões.
+- **Reorganização final:** documentação em `docs/`, bibliotecas PHP em `includes/` e raiz enxuta com apenas entrypoints, configuração de exemplo, licença e README.
 
 ## Documentação
 
-- [`docs/README.md`](docs/README.md) — índice da documentação técnica.
-- [`docs/ARQUITETURA.md`](docs/ARQUITETURA.md) — visão de componentes, ciclo de requisição, segurança e modelo de dados.
-- [`docs/ORGANIZACAO.md`](docs/ORGANIZACAO.md) — estrutura de pastas, mapa das telas e convenções.
-- [`docs/DEPLOY.md`](docs/DEPLOY.md) — execução local, Docker, publicação e CI/CD.
-- [`docs/DESAFIOS-TECNICOS.md`](docs/DESAFIOS-TECNICOS.md) — problemas reais e decisões técnicas.
-- [`docs/adr/README.md`](docs/adr/README.md) — registros de decisões de arquitetura.
-- [`CHANGELOG.md`](CHANGELOG.md) — histórico de versões.
-- [`database/README.md`](database/README.md) — schema, seed oficial e fixture de testes.
-- [`tests/README.md`](tests/README.md) — execução dos testes.
+- [`docs/README.md`](docs/README.md) - índice da documentação técnica e de portfólio.
+- [`docs/ARQUITETURA.md`](docs/ARQUITETURA.md) - visão de componentes, ciclo de requisição, segurança e diagrama ER (Mermaid).
+- [`docs/DEPLOY.md`](docs/DEPLOY.md) - execução local (PHP/Docker/Apache), publicação opcional, CI/CD e release.
+- [`docs/MELHORIAS-PARA-CURRICULO.md`](docs/MELHORIAS-PARA-CURRICULO.md) - roadmap vivo, backlog priorizado, evidências e métricas.
+- [`docs/ORGANIZACAO.md`](docs/ORGANIZACAO.md) - mapa da estrutura ativa, convenções, arquivo morto e histórico de sessões.
+- [`docs/APRESENTACAO.md`](docs/APRESENTACAO.md) - roteiro de apresentação (2 min) e perguntas frequentes.
+- [`docs/DESAFIOS-TECNICOS.md`](docs/DESAFIOS-TECNICOS.md) - problemas reais e trade-offs.
+- [`docs/ROTEIRO-VIDEO-GIF.md`](docs/ROTEIRO-VIDEO-GIF.md) - roteiro para gravar vídeo/GIF de portfólio.
+- [`docs/POST-LINKEDIN.md`](docs/POST-LINKEDIN.md) - rascunho de post para LinkedIn.
+- [`docs/adr/`](docs/adr/README.md) - registros de decisões de arquitetura.
+- [`CHANGELOG.md`](CHANGELOG.md) - histórico resumido das mudanças do projeto.
+- [`database/README.md`](database/README.md) - observações de esquema, seed limpo e fixture sintética de testes.
+- [`tests/README.md`](tests/README.md) - pré-requisitos e variáveis dos testes funcionais, unitários e de performance.
 
 ## Licença
 
