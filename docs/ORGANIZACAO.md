@@ -94,7 +94,7 @@ Todas as telas carregam apenas a folha única `assets/css/style.css` (além de F
 - **Links internos:** usam `BASE_URL`, detectado automaticamente para raiz do domínio ou subpasta.
 - **Banco:** schema e dados públicos somente em `database/banco-oficial.sql`; dados de teste ficam em `tests/fixtures/seed-testes.sql` e nunca devem ser importados em produção.
 - **Assets:** CSS único em `assets/css/style.css`; JS compartilhado em `assets/js/`; imagens de runtime em `uploads/{avatars,categorias,eventos,avaliacoes}/`, com caminhos relativos à raiz do projeto.
-- **Documentação:** guias técnicos em `docs/`, apresentação e instruções de uso no `README.md`, histórico de versões no `CHANGELOG.md`.
+- **Documentação:** guias técnicos em `docs/`, instruções de uso no `README.md` e histórico de versões no `CHANGELOG.md`.
 
 ## Verificação
 

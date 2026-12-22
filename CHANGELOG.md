@@ -8,7 +8,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 - **CSS unificado:** `assets/css/style.css` é a única folha de estilo ativa do projeto, com tokens globais, acessibilidade, estilos de todas as telas escopados pela classe `page-*` do `<body>` e classes compartilhadas para os componentes gerados por JavaScript.
 - **Telas HTML/PHP e JavaScript:** as 22 páginas carregam apenas `assets/css/style.css` (além de Font Awesome/Google Maps quando necessário), com o escopo correto no `body`; blocos `<style>`, links duplicados de fontes e atributos `style` estáticos foram removidos. Restam inline apenas valores dinâmicos (cores de categoria/amenidade, imagem de capa e estados controlados por JS).
 - **Auditoria de acessibilidade:** `scripts/check-a11y.mjs` exige a folha única e a regra `:focus-visible` nela.
-- **Documentação:** removidos documentos de uso pessoal sem relação com o projeto; README, índice de `docs/`, guias técnicos, ADRs e changelog alinhados à estrutura atual.
+- **Documentação:** README, índice de `docs/`, guias técnicos, ADRs e changelog alinhados à estrutura atual.
 
 ### Removido
 - Folhas de estilo por tela, substituídas por `assets/css/style.css`.
